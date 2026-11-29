@@ -69,3 +69,11 @@ Forsøk kan slettes under «Tidligere forsøk» (kan ikke angres).
 - **Én øktstatus:** Hjem, fagsiden og øktpanelet leser samme lagrede økt (`oktPagaende`/`oktAktiv`). Økter lagret før øktløpet ble innført blir normalisert ved lesing.
 - **Mekanikk H25/H24 (47 deloppgaver):** hver side viser oppgaveteksten som tekst, hele figuren fra oppgavesettet og deretter svarfelt. Teksten og figurene lages av `verktoy/mek_tekst.py` (→ `mek_tekst.js`, `mek/figur/`), fasitutsnitt per deloppgave av `verktoy/mek_lf.py` (→ `mek_lf.js`, `mek/lfd/`).
 - **Testmodus:** legg `?testmodus` i adressen for å prøve siden med egen, tom lagring. Den vanlige historikken, historikkfilen og synk røres ikke.
+
+## Øktløp i matte og svaralternativer i mekanikk (29.11)
+
+- **Vekter talt opp på nytt** fra Ord25, Feb26 og Mai26 (oppgave for oppgave, se kommentaren over `OKT_TYPER`). Summen er 72 poeng.
+- **Rekkefølge:** et tema kommer aldri før temaene det bygger på (`pre`). Polar kommer før flate, trippel før fluks, fluks før Stokes/Green.
+- **Øvinger med frist:** det som gir mest på eksamen kommer først, og ett tema per økt (utledningen og EVM står alene).
+- **Utvalg:** «Grunnlag» er kuttet til Ø1.3–1.5, Delaunay starter med kodeoppgavene, og et lite utvalg validerte varianter er med i øktene (`varN`).
+- **Mekanikk:** alle svaralternativer er tekst og formler (`alt` i `mek_tekst.js`), aldri utklipp. Diagramalternativene vises som figur, og hver deloppgave har sitt eget diagramsett (N, V, M).

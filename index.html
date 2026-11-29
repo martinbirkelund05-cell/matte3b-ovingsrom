@@ -637,6 +637,10 @@ if(/[?&]testmodus/.test(location.search)){ const P='TEST_'; ['getItem','setItem'
 <script src="bank_mek.js"></script>
 <script src="mek_tekst.js"></script>
 <script src="mek_lf.js"></script>
+<script>
+// Svaralternativer i mekanikk vises som tekst og formler (mek_tekst.js), aldri som utklipp fra PDF-en.
+(function(){ const T = window.MEK_TEKST || {}; ((window.BANK_MEK||{}).questions||[]).forEach(q=>{ const a = T[q.id] && T[q.id].alt; if(a) a.forEach((l,i)=>{ if(l && q.fields[i]) q.fields[i].labels = l; }); }); })();
+</script>
 <script src="bank_fem.js"></script>
 <script src="bank_var.js"></script>
 <script src="vendor/math.js"></script>
@@ -1522,7 +1526,7 @@ function renderProve(main, s){
         const st = wrap.querySelector('.st');
         if(isAuto(f)){
           const ok = gradeField(f, readField(wrap, f)).ok;
-          wrap.classList.add(ok?'ok':'bad'); if(st) st.textContent = ok?'Riktig svar.':(f.kind==='pick'||f.kind==='mc' ? (f.labels&&f.labels[f.ans]&&/^Alternativ \d+$/.test(f.labels[f.ans]) ? 'Feil svar. Riktig er '+f.labels[f.ans]+'.' : 'Feil svar. Riktig alternativ er nr. '+(f.ans+1)+' ovenfra.') : 'Feil svar. Riktig svar er: '+f.ans); wrap.querySelectorAll('input,select').forEach(x=>x.disabled = true);
+          wrap.classList.add(ok?'ok':'bad'); if(st) st.textContent = ok?'Riktig svar.':(f.kind==='pick'||f.kind==='mc' ? (f.kind==='pick' && altNavn((f.labels||[])[f.ans]) ? 'Feil svar. Riktig er '+altNavn(f.labels[f.ans])+'.' : 'Feil svar. Riktig alternativ er nr. '+((f.kind==='pick'?pickRekke(f).indexOf(f.ans):f.ans)+1)+' ovenfra.') : 'Feil svar. Riktig svar er: '+f.ans); wrap.querySelectorAll('input,select').forEach(x=>x.disabled = true);
           qn++; if(ok) qg++; await recordAttempt(q,f,{ok,mode:'prove',hint:false,fasit:false}); s.fields[fieldKey(q.id,f.i)] = {r:ok?'ok':'feil', hint:0, ts:Date.now()};
         }
       }
@@ -1667,7 +1671,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '28.11 kl. 15.50';
+const APP_VER = '29.11 kl. 17.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2138,24 +2142,29 @@ function monsterHtml(){
 
 // ---------- Øktmotor: velger neste oppgave etter eksamensverdi per minutt ----------
 // Typer = oppgavetyper fra eksamensmønsteret. k = antall av 4 eksamenssett typen kom i. p = poeng (4 del 1, 9 del 2).
+// v = forventede poeng av 72, talt opp oppgave for oppgave i Ord25, Feb26 og Mai26 (9 × 4 p + 4 × 9 p per sett), snitt av de tre:
+//   del 2 (12 plasser): fluks/Gauss 3, utledning 2, flate 2, kode varme/EVM 2, Delaunay 1, Maxwell 1 (→ Stokes og Green), dobbeltintegral 1
+//   del 1 (27 plasser): felt 6, polar 4, arbeid 3, PDE 3, kurve 2, dobbel 2, trippel 2, og én hver av flate, kode, fluks, potensial, Delaunay
+//   Sympy/dblquad er halve flateoppgaven (c–d), så 3 av flatepoengene ligger på «pyint». «Nytt i år» og «annet» har ikke vært gitt og får et lavt anslag.
+// pre = temaer som må komme før. forst = oppgaver som tas først i temaet. behold = eneste oppgaver som er med i øktløpet. varN = antall varianter som er med i øktløpet.
 const OKT_TYPER = [
-  {id:'pyint',   navn:'Sympy, dblquad og tplquad',     k:3, p:9, pre:['dobbel'],          rx:/dblquad|tplquad|sympy/i, ikke:['flate']},
-  {id:'delaunay',navn:'Delaunay-kode',                 k:3, p:9, pre:[],                  rx:/delaunay|triangul/i, ikke:['flate']},
-  {id:'nytt',    navn:'Nytt i år: leapfrog, 2D, strømfunksjon', k:0, p:9, pre:['kode'], ids:['o6q3','o6q5','o6q6','o6q7','o6q8','o7q3'], pOverride:0.33},
-  {id:'kode',    navn:'Kode: varmelikning eller EVM',  k:3, p:9, pre:[],                  topics:['tidpde','evm','differ']},
-  {id:'pde',     navn:'PDE-løsning ved innsetting',    k:4, p:4, pre:[],                  topics:['pde']},
-  {id:'fluks',   navn:'Fluks og Gauss',                k:4, p:9, pre:['felt','flate'],    topics:['fluks','gauss']},
-  {id:'felt',    navn:'Div, curl og identiteter',      k:3, p:4, pre:[],                  topics:['felt']},
-  {id:'flate',   navn:'Parametrisk flate, N og areal', k:3, p:9, pre:['kurve'],           topics:['flate']},
-  {id:'utled',   navn:'Utledning av varmelikningen',   k:3, p:9, pre:[],                  topics:['bevaring']},
-  {id:'stokes',  navn:'Stokes og Green',               k:3, p:4, pre:['arbeid','felt'],   topics:['green','stokes']},
-  {id:'arbeid',  navn:'Linjeintegral og arbeid',       k:3, p:4, pre:['kurve'],           topics:['arbeid']},
-  {id:'polar',   navn:'Polarkoordinater',              k:3, p:4, pre:['dobbel'],          topics:['polar']},
-  {id:'trippel', navn:'Trippel, sylinder og kule',     k:3, p:4, pre:['dobbel','polar'],  topics:['trippel','sylkule']},
-  {id:'dobbel',  navn:'Dobbeltintegral og tyngdepunkt',k:3, p:4, pre:[],                  topics:['dobbel']},
-  {id:'potens',  navn:'Potensial, konservativt felt',  k:2, p:4, pre:['felt'],            topics:['konserv']},
-  {id:'kurve',   navn:'Kurve og buelengde',            k:2, p:4, pre:[],                  topics:['kurve']},
-  {id:'annet',   navn:'Grunnlag og annen numerikk',    k:0, p:4, pre:[],                  topics:['rep','numint']},
+  {id:'pyint',   navn:'Sympy, dblquad og tplquad',     k:3, p:9, pre:['dobbel','polar','trippel'], v:3,          rx:/dblquad|tplquad|sympy/i, ikke:['flate']},
+  {id:'delaunay',navn:'Delaunay-kode',                 k:3, p:9, pre:[], v:4.33, forst:['o2q18','o4q1'],                  rx:/delaunay|triangul/i, ikke:['flate']},
+  {id:'nytt',    navn:'Nytt i år: leapfrog, 2D, strømfunksjon', k:0, p:9, pre:['kode'], v:3, ids:['o6q3','o6q5','o6q6','o6q7','o6q8','o7q3']},
+  {id:'kode',    navn:'Kode: varmelikning eller EVM',  k:3, p:9, pre:[], v:7.33, varN:5,                  topics:['tidpde','evm','differ']},
+  {id:'pde',     navn:'PDE-løsning ved innsetting',    k:4, p:4, pre:[], v:4, varN:7,                  topics:['pde']},
+  {id:'fluks',   navn:'Fluks og Gauss',                k:4, p:9, pre:['felt','flate','trippel'], v:10.33, varN:2,    topics:['fluks','gauss']},
+  {id:'felt',    navn:'Div, curl og identiteter',      k:3, p:4, pre:['annet'], v:8, varN:4,                  topics:['felt']},
+  {id:'flate',   navn:'Parametrisk flate, N og areal', k:3, p:9, pre:['kurve','polar'], v:4.33, varN:2,           topics:['flate']},
+  {id:'utled',   navn:'Utledning av varmelikningen',   k:3, p:9, pre:[], v:6,                  topics:['bevaring']},
+  {id:'stokes',  navn:'Stokes og Green',               k:3, p:4, pre:['arbeid','felt','fluks'], v:3,   topics:['green','stokes']},
+  {id:'arbeid',  navn:'Linjeintegral og arbeid',       k:3, p:4, pre:['kurve'], v:4, varN:3,           topics:['arbeid']},
+  {id:'polar',   navn:'Polarkoordinater',              k:3, p:4, pre:['dobbel'], v:5.33, varN:2,          topics:['polar']},
+  {id:'trippel', navn:'Trippel, sylinder og kule',     k:3, p:4, pre:['dobbel','polar'], v:2.67, varN:2,  topics:['trippel','sylkule']},
+  {id:'dobbel',  navn:'Dobbeltintegral og tyngdepunkt', k:3, p:4, pre:[], v:5.67, varN:2,                  topics:['dobbel']},
+  {id:'potens',  navn:'Potensial, konservativt felt',  k:2, p:4, pre:['felt'], v:1.33,            topics:['konserv']},
+  {id:'kurve',   navn:'Kurve og buelengde',            k:2, p:4, pre:[], v:2.67, varN:2,                  topics:['kurve']},
+  {id:'annet',   navn:'Grunnlag og annen numerikk',    k:0, p:4, pre:[], v:0.5, behold:['o1q3','o1q4','o1q5'],                  topics:['rep','numint']},
 ];
 const OKT_MAL = 0.8, OKT_START_MIN = 25, OKT_EKSAMEN = '2026-12-16';
 // Motoren er felles for alle fag. OKT_FAG er faget den regner på akkurat nå.
@@ -2172,10 +2181,17 @@ function oktTyper(){
   }
   return OKT_ALLE[OKT_FAG];
 }
-const oktOrig = q => fagOf(q)!=='matte' || q.oving<=10;
+// Med i øktløpet: øvingsoppgavene (minus det som er valgt bort i temaet) og et lite utvalg validerte varianter per tema
+let OKT_LOPVAR = null;
+function oktLopVar(){ if(OKT_LOPVAR) return OKT_LOPVAR; OKT_LOPVAR = new Set();
+  OKT_TYPER.filter(t=>t.varN).forEach(t=>{ const kand = Q.filter(q=>fagOf(q)==='matte' && q.variant && !/^PX/.test(String(q.oving)) && !/^(Løst eksempel|Med hull)/.test(q.title||'') && oktTypeOf(q)===t.id).sort((a,b)=>String(a.oving).localeCompare(String(b.oving)) || a.nr-b.nr);
+    const grp = {}; kand.forEach(q=>{ const k = String(q.title).replace(/\s*\(\d+\)\s*$/,''); (grp[k] = grp[k]||[]).push(q); });   // jevnt fordelt på undertypene
+    const L = Object.values(grp); let i = 0, n = 0; while(n < t.varN && L.some(g=>g.length)){ const g = L[i++ % L.length]; if(g.length){ OKT_LOPVAR.add(g.shift().id); n++; } } });
+  return OKT_LOPVAR; }
+const oktOrig = q => { if(fagOf(q)!=='matte') return true; if(q.variant) return oktLopVar().has(q.id); if(!(q.oving<=10)) return false; const t = OKT_BY[oktTypeOf(q)]; return !(t && t.behold) || t.behold.includes(q.id); };
 const oktSc = x => OKT_FAG==='matte' ? `${x}/72` : `${x} %`;
 const oktSlutt = () => OKT_FAG==='matte' ? OKT_EKSAMEN : lastStudy(OKT_FAG);
-OKT_TYPER.forEach(t=>{ t.P = t.pOverride!=null ? t.pOverride : (t.k+1)/(4+2); t.V = t.P*t.p; });
+{ const VS = OKT_TYPER.reduce((a,t)=>a+t.v,0); OKT_TYPER.forEach(t=>{ t.V = 72*t.v/VS; t.P = t.V/t.p; }); }
 const OKT_BY = {}; OKT_TYPER.forEach(t=>OKT_BY[t.id]=t);
 let OKT_QTYPE = null, OKT_PXTYPE = null;
 function oktTypeOf(q){
@@ -2188,7 +2204,8 @@ function oktTypeOf(q){
   return OKT_QTYPE[q.id] || null;
 }
 // Rekkefølge i et tema: løst eksempel og «med hull» først (fading), så øvingene, så repetisjonsøvingene, så nye varianter
-const oktRank = q => q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? 1 : 2);
+const oktForst = q => { const t = OKT_BY[OKT_QTYPE && OKT_QTYPE[q.id]]; return t && t.forst && t.forst.includes(q.id); };
+const oktRank = q => q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
 const oktQs = tid => Q.filter(q=>oktTypeOf(q)===tid).sort((a,b)=>(oktRank(a)-oktRank(b)) || String(a.oving).localeCompare(String(b.oving), 'nb', {numeric:true}) || String(a.nr).localeCompare(String(b.nr), 'nb', {numeric:true}));
 const oktKey = f => f==='matte' ? 'okt' : 'okt_'+f;
 function oktState(f){ f = f || OKT_FAG; const r = (STATE.settings||{})[oktKey(f)] || {};
@@ -2401,9 +2418,11 @@ function oktLop(s, st, opt){
   const f = OKT_FAG, L = +s.lengde || 45, fk = oktFakt(s), est = q=>qEst0(q)*fk, t = todayStr(), plan = opt && opt.plan;
   const bomIDag = new Set(oktLogg(s).filter(x=>!x.ok && iso(new Date(x.start))===t).map(x=>x.q));
   const VV = st.reduce((a,x)=>a+x.t.V,0) || 1, brukt = new Set(), G = [];
-  const del = qs => { const ut = []; let c = [], m = 0; qs.forEach(q=>{ const e = est(q); if(c.length && m+e>L*1.15){ ut.push(c); c = []; m = 0; } c.push(q); m += e; }); if(c.length) ut.push(c); return ut; };
-  const legg = (g, qs) => { qs = qs.filter(q=>!brukt.has(q.id)); qs.sort((a,b)=>(bomIDag.has(a.id)?1:0)-(bomIDag.has(b.id)?1:0)); qs.forEach(q=>brukt.add(q.id));
-    g.okter = del(qs).map(c=>({qs:c, min:c.reduce((a,q)=>a+est(q),0), felt:c.reduce((a,q)=>a+q.fields.length,0), tittel:oktTittel(c)}));
+  const del = (qs, perType) => { const ut = []; let c = [], m = 0; qs.forEach(q=>{ const e = est(q); if(c.length && (m+e>L*1.15 || (perType && oktTypeOf(q)!==oktTypeOf(c[0])))){ ut.push(c); c = []; m = 0; } c.push(q); m += e; }); if(c.length) ut.push(c); return ut; };
+  const tV = q => (OKT_BY[oktTypeOf(q)]||{}).V || 0;
+  const legg = (g, qs) => { qs = qs.filter(q=>!brukt.has(q.id)); if(g.lev) qs.sort((a,b)=>tV(b)-tV(a));   // i en øving: det som gir mest på eksamen først, og ett tema per økt
+    qs.sort((a,b)=>(bomIDag.has(a.id)?1:0)-(bomIDag.has(b.id)?1:0)); qs.forEach(q=>brukt.add(q.id));
+    g.okter = del(qs, !!g.lev).map(c=>({qs:c, min:c.reduce((a,q)=>a+est(q),0), felt:c.reduce((a,q)=>a+q.fields.length,0), tittel:oktTittel(c)}));
     if(g.okter.length || g.ekstra) G.push(g); };
   if(!plan && (oktNatt(s) || s.feilModus)){ legg({id:'rep', tittel:'Repetisjon', under: 'oppgaver du bommet på, så fasit på, eller er i ferd med å glemme'}, [...new Set(dueFields(f).map(d=>d.q).filter(q=>oktTypeOf(q)))]); return G; }
   const levG = () => { if(f==='matte') matteLev().forEach(x=>legg({id:'lev'+x.n, lev:x.n, due:x.due, hard:true, tittel:`Øving ${x.n}`, under:`frist ${x.ft} · ${x.lost.length} av ${x.qs.length} løst`, ekstra:{tekst:'Lever i Capquiz', act:x.a.id}}, x.rest.slice())); };
@@ -2719,9 +2738,7 @@ function newFieldHtml(q, f, mode){
   if(f.kind==='pick' || f.kind==='mc'){
     const labels = f.kind==='mc' ? f.opts : (f.labels||[]);
     const textOnly = f.kind==='mc' || (labels.length && labels.every(l=>l && l.trim()));
-    const nr = l=>{ const m = /^Alternativ (\d+)$/.exec(l||''); return m ? +m[1] : /^ingen av/i.test(l||'') ? 1e6 : null; };
-    const numm = f.kind==='pick' && labels.length>6 && labels.every(l=>nr(l)!==null);   // «Alternativ 18, 12 …» vises i stigende rekkefølge
-    let rekke = f.opts.map((o,k)=>k); if(numm) rekke.sort((a,b)=>nr(labels[a])-nr(labels[b]));
+    const rekke = pickRekke(f), numm = rekke.sortert && labels.length>6;   // nummererte og bokstaverte alternativer vises i stigende rekkefølge
     const opts = rekke.map(k=>{ const o = f.opts[k], lab = labels[k];
       return `<label class="opt ${f.orient==='h'||numm?'h':''}"><input type="radio" name="${id}" value="${k}"><span class="ol">${textOnly? mdInline(lab) : zimg(o, lab||('Alternativ '+(k+1)), 'optimg')}</span></label>`; }).join('');
     return `<div class="fblock"><span class="fld pick" data-q="${q.id}" data-i="${f.i}" style="display:block">${multi?`<div>${tag}</div>`:''}<div class="opts ${f.orient==='h'||numm?'h':''}">${opts}</div><div class="row" style="margin-top:6px">${chk}<span class="st"></span></div><div class="mcfb" hidden></div></span></div>`;
@@ -2742,7 +2759,10 @@ function gradeField(f, val){
   if(f.kind==='choice') return {ok: val===f.ans};
   return checkExpr(val, f.ans, f.tol);
 }
-function optHtml(f, k){ if(k==null) return '–'; if(f.kind==='mc') return mdInline(f.opts[k]); const lab = (f.labels||[])[k]; return (lab? mdInline(lab)+' ' : '') + (f.opts&&f.opts[k]? zimg(f.opts[k], lab||'Alternativ', 'optimg') : ''); }
+function altNokkel(l){ l = String(l||''); let m = /^(?:Alternativ )?(\d+)(?:\)|$)/.exec(l); if(m) return +m[1]; m = /^(?:Alternativ )?([A-H])$/.exec(l); if(m) return m[1].charCodeAt(0)-64; return /^ingen av/i.test(l) ? 1e6 : null; }
+function altNavn(l){ const m = /^(?:Alternativ )?(\d+|[A-H])(?:\)|$)/.exec(String(l||'')); return m ? 'alternativ '+m[1] : null; }
+function pickRekke(f){ const L = f.labels||[], r = f.opts.map((o,k)=>k); if(f.kind==='pick' && L.length===r.length && L.every(l=>altNokkel(l)!==null)){ r.sort((a,b)=>altNokkel(L[a])-altNokkel(L[b])); r.sortert = true; } return r; }
+function optHtml(f, k){ if(k==null) return '–'; if(f.kind==='mc') return mdInline(f.opts[k]); const lab = (f.labels||[])[k]; return lab ? mdInline(lab) : (f.opts&&f.opts[k]? zimg(f.opts[k], 'Alternativ', 'optimg') : ''); }
 function newAnsHtml(f){
   if(f.kind==='pick' || f.kind==='mc') return optHtml(f, f.ans) + ((f.alt||[]).filter(x=>x!==f.ans).length ? `<div class="small">Godtas også: ${(f.alt||[]).filter(x=>x!==f.ans).map(x=>optHtml(f,x)).join(' ')}</div>` : '');
   if(f.kind==='expr' && f.tex) return `$${f.tex} = ${String(f.ans).replace('.',',')}\\ ${f.unitTex? (/\\/.test(f.unitTex)? f.unitTex : '\\text{'+f.unitTex+'}') : ''}$${f.tol?` <span class="small muted">(godtas ± ${String(f.tol).replace('.',',')})</span>`:''}`;
@@ -3674,7 +3694,11 @@ function fagRute(f){ const P = PLAN_CACHE || buildPlan();
   return kutt.length ? `<span class="pill warn" title="${esc(kutt.map(p=>splitTitle(p.a.t)[0]).join(' · '))}">For lite tid: ${fmtMin(min)} kuttes</span>` : `<span class="pill good">I rute</span>`; }
 // Hvilket tema hver matteøkt i planen handler om
 function oktBlokkRekke(st){ const s = oktState(), f0 = oktFokus(s, st);
-  return st.filter(x=>x.igjen>0).sort((a,b)=>((b.t.id===f0)-(a.t.id===f0)) || ((b.preOk?1:0)-(a.preOk?1:0)) || (b.perMin-a.perMin)); }
+  const inn = st.filter(x=>x.igjen>0).sort((a,b)=>((b.t.id===f0)-(a.t.id===f0)) || ((b.preOk?1:0)-(a.preOk?1:0)) || (b.perMin-a.perMin));
+  // Et tema kommer aldri før temaene det bygger på (så lenge de har oppgaver igjen)
+  const ut = [], igjen = new Set(inn.map(x=>x.t.id)); let rest = inn.slice();
+  while(rest.length){ const i = rest.findIndex(x=>!(x.t.pre||[]).some(p=>igjen.has(p))); const x = rest.splice(i<0?0:i, 1)[0]; ut.push(x); igjen.delete(x.t.id); }
+  return ut; }
 function oktGjortHtml(){ const t = todayStr(); return FAG_ORDER.map(f=>{ const L = oktLogg(oktState(f)).filter(x=>x.min && iso(new Date(x.start))===t); if(!L.length) return '';
   const tema = [...new Set(L.map(x=>(OKT_BY[x.type]||{}).navn).filter(Boolean))];
   return `<div class="it done okt-gjort"><span class="cb on" aria-hidden="true">✓</span><span>${fagDot(f)}<strong>${esc(FAG[f].kort)}-økt</strong> · ${fmtMin(Math.round(L.reduce((a,x)=>a+x.min,0)))} · ${L.filter(x=>x.ok).length}/${L.length} riktig<br><span class="small muted">${esc(tema.join(', '))}</span></span></div>`; }).join(''); }
@@ -3813,7 +3837,7 @@ function renderDiagnose(main){
   const sjekk = OKT_FORKLAR[t.id];
   main.innerHTML = `${pyTabs('okt')}<div class="card hero"><div class="row between"><span class="small muted">Diagnose · ${d.i+1} av ${L.length}</span><a href="#" class="small" id="dg-hopp">Hopp over diagnosen</a></div>
     <div class="prog" style="margin:8px 0 12px"><i style="width:${Math.round(d.i/L.length*100)}%"></i></div>
-    <h1 class="hero-t">${esc(t.navn)}</h1><p class="muted" style="margin:0 0 12px">Kom i ${t.k} av 4 eksamenssett · ${t.p} p.</p>
+    <h1 class="hero-t">${esc(t.navn)}</h1><p class="muted" style="margin:0 0 12px">Kom i ${t.k} av 4 eksamenssett · ventet ${t.V.toFixed(1).replace('.',',')} av 72 poeng.</p>
     ${q ? `<p style="margin:0 0 12px">Løs én kort oppgave uten hint eller fasit. Svaret ditt avgjør startnivået.</p>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" id="dg-ta">Ta testoppgaven</button><button class="btn ghost" data-dv="nei">Kan ikke dette ennå</button></div>`
       : `<p style="margin:0 0 8px">Dette er en lang del 2-oppgave, så her vurderer du deg selv. Kunne du gjort dette på eksamen uten hjelp?</p>
