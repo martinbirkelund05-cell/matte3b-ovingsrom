@@ -633,16 +633,16 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 if(/[?&]testmodus/.test(location.search)){ const P='TEST_'; ['getItem','setItem','removeItem'].forEach(m=>{ const o=Storage.prototype[m]; Storage.prototype[m]=function(k,...a){ return o.call(this, P+k, ...a); }; });
   window.TESTMODUS = true; document.addEventListener('DOMContentLoaded', ()=>{ const d=document.createElement('div'); d.textContent='Testmodus – egen, tom historikk. Fjern «?testmodus» fra adressen for vanlig bruk.'; d.style.cssText='background:#fde68a;color:#422006;font-size:12px;padding:3px 10px;text-align:center'; document.body.prepend(d); }); }
 </script>
-<script src="bank.js"></script>
-<script src="bank_mek.js"></script>
-<script src="mek_tekst.js"></script>
-<script src="mek_lf.js"></script>
+<script src="bank.js?v=2911b"></script>
+<script src="bank_mek.js?v=2911b"></script>
+<script src="mek_tekst.js?v=2911b"></script>
+<script src="mek_lf.js?v=2911b"></script>
 <script>
 // Svaralternativer i mekanikk vises som tekst og formler (mek_tekst.js), aldri som utklipp fra PDF-en.
 (function(){ const T = window.MEK_TEKST || {}; ((window.BANK_MEK||{}).questions||[]).forEach(q=>{ const a = T[q.id] && T[q.id].alt; if(a) a.forEach((l,i)=>{ if(l && q.fields[i]) q.fields[i].labels = l; }); }); })();
 </script>
-<script src="bank_fem.js"></script>
-<script src="bank_var.js"></script>
+<script src="bank_fem.js?v=2911b"></script>
+<script src="bank_var.js?v=2911b"></script>
 <script src="vendor/math.js"></script>
 <script>
 window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: false }, options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','input'] }, svg: { fontCache: 'global' } };
@@ -1671,7 +1671,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '29.11 kl. 17.30';
+const APP_VER = '29.11 kl. 17.45';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
