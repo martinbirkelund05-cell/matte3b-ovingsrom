@@ -69,6 +69,9 @@ FELLES_SETN = {'mH25-2b': 2, 'mH25-3a': 1, 'mH25-4a': 3}   # antall setninger i 
 
 def sig(im):
     g = np.asarray(im.convert('L').resize((24,24)), dtype=float); return g, im.width/im.height
+def sig2(im): return np.asarray(im.convert('L').resize((64,64)), dtype=float)
+def samme(a, b):   # samme bilde (brukes for gjenbruk av fil) – strengt, ellers blandes like diagramoppsett sammen
+    return abs(a.width-b.width) <= 2 and abs(a.height-b.height) <= 2 and np.abs(sig2(a)-sig2(b)).mean() < 1.0
 def lik(a, b): return abs(a[1]-b[1])/b[1] < 0.012 and np.abs(a[0]-b[0]).mean() < 12
 
 def rens(linjer, q):
@@ -95,6 +98,26 @@ def fiks(t, regler):
         t = ny
     return t
 
+B28 = ['FL^2/EI','FL^2/2EI','FL^2/6EI','5FL^2/3EI','FL^2/3EI','FL^2/24EI','2FL^2/3EI','5FL^2/16EI','FL^3/EI','2FL^3/EI','3FL^3/EI','FL^3/6EI','5FL^3/6EI','7FL^3/6EI','FL^3/3EI','2FL^3/3EI',
+       '4FL^3/3EI','5FL^3/3EI','7FL^3/3EI','FL^3/2EI','3L^3/2EI','7L^3/2EI','5L^3/2EI','FL^4/8EI','FL^3/48EI','FL^3/16EI','FL^3/8EI','5FL^3/384EI']
+def br(t, pre=''):
+    a, b = t.split('/'); return f'${pre}\\dfrac{{{a}}}{{{b}}}$'
+def nummerert(liste, pre=''): return {str(i+1): (f'${pre}{x}$' if '/' not in x else br(x, pre)) for i, x in enumerate(liste)}
+# Alternativer som i PDF-en står som bilde/tabell. Nøkkel = alternativnummeret i oppgaven; kontrollert mot PDF og løsningsforslag.
+ALT_NR = {
+ 'mH25-5b': [nummerert(B28)], 'mH25-5c': [nummerert(B28)], 'mH25-5d': [nummerert(B28)], 'mH25-5e': [nummerert(B28)],
+ 'mH24-5b': [nummerert(['0','FL^3/3EI','FL^3/2EI','FL^3/8EI','FL^3/384EI','FL^3/16EI','FL^3/48EI'], 'w_B = ')],
+ 'mH24-5c': [nummerert(['0','FL^2/EI','FL^2/2EI','FL^2/6EI','FL^2/16EI','FL^2/3EI'], '\\phi_B = ')],
+}
+# Alternativer som bare fantes som (dårlige) bildeutsnitt: full liste i samme rekkefølge som i banken
+ALT_LISTE = {
+ 'mH24-3b': [['$A_x = 0$','$A_x = -\\dfrac{qL}{8}$','$A_x = \\dfrac{qL}{4}$','$A_x = \\dfrac{qL}{2}$'],
+             ['$A_z = 0$','$A_z = \\dfrac{qL}{4}$','$A_z = \\dfrac{qL}{8}$','$A_z = \\dfrac{qL}{2}$'],
+             ['$C_z = \\dfrac{3qL}{2}$','$C_z = \\dfrac{qL}{4}$','$C_z = qL$','$C_z = \\dfrac{qL}{10}$'],
+             ['$C_x = 0$','$C_x = \\dfrac{qL}{8}$','$C_x = \\dfrac{qL}{3}$','$C_x = \\dfrac{qL}{5}$'],
+             ['$D_z = 2qL$','$D_z = \\dfrac{qL}{2}$','$D_z = \\dfrac{qL}{4}$','$D_z = \\dfrac{2qL}{3}$']],
+}
+UTEN_TABELLFIGUR = set(ALT_NR)   # tabellen med uttrykk er erstattet av alternativene over
 ut = {}; figs_laget = 0
 for ex in ['H25', 'H24']:
     d, S = hent(ex)
@@ -116,9 +139,9 @@ for ex in ['H25', 'H24']:
     lagret = []  # (signatur, filnavn, w, h) for gjenbruk av like figurer
     def lagre(f, navn):
         global figs_laget
-        for s, fn, w, h in lagret:
-            if lik(f['s'], s): return {'src': fn, 'w': w, 'h': h}
-        fn = f'mek/figur/{navn}.png'; f['im'].save(fn, optimize=True); figs_laget += 1; lagret.append((f['s'], fn, f['im'].width, f['im'].height)); return {'src': fn, 'w': f['im'].width, 'h': f['im'].height}
+        for im0, fn, w, h in lagret:
+            if samme(f['im'], im0): return {'src': fn, 'w': w, 'h': h}
+        fn = f'mek/figur/{navn}.png'; f['im'].save(fn, optimize=True); figs_laget += 1; lagret.append((f['im'], fn, f['im'].width, f['im'].height)); return {'src': fn, 'w': f['im'].width, 'h': f['im'].height}
     for nr in sorted(S):
         qid = f'm{ex}-{nr}'
         if qid not in QBY: continue
@@ -139,7 +162,18 @@ for ex in ['H25', 'H24']:
         elif qid in FELLES_FRA:
             kilde = ut[FELLES_FRA[qid]]['tekst']; n = FELLES_SETN[FELLES_FRA[qid]]
             fellestekst = ' '.join(re.split(r'(?<=[.])\s+(?=[A-ZÆØÅ]|[a-g]\) )', kilde)[:n])
-        ut[qid] = {'tekst': tekst, 'felles': fellestekst, 'figs': [dict(lagre(f, f'{qid[1:]}_{i+1}'), felles=(f in felles)) for i, f in enumerate(alle)], 'side': q['src']['page']}
+        if qid in UTEN_TABELLFIGUR: alle = [f for f in alle if f in felles]
+        alt = None
+        if qid in ALT_NR:
+            alt = []
+            for fi, kart in enumerate(ALT_NR[qid]):
+                labs = []
+                for l in q['fields'][fi]['labels']:
+                    m = re.match(r'^Alternativ (\d+)$', l); labs.append(f"{m.group(1)}) {kart[m.group(1)]}" if m else l[0].upper()+l[1:])
+                alt.append(labs)
+        if qid in ALT_LISTE:
+            alt = ALT_LISTE[qid]; assert all(len(a) == len(f['opts']) for a, f in zip(alt, q['fields']))
+        ut[qid] = {**({'alt': alt} if alt else {}), 'tekst': tekst, 'felles': fellestekst, 'figs': [dict(lagre(f, f'{qid[1:]}_{i+1}'), felles=(f in felles)) for i, f in enumerate(alle)], 'side': q['src']['page']}
 json.dump(ut, open('/tmp/mek_tekst.json','w'), ensure_ascii=False, indent=1)
 open('mek_tekst.js','w',encoding='utf-8').write('// Laget av verktoy/mek_tekst.py fra de originale eksamens-PDF-ene. Ikke rediger for hånd.\nwindow.MEK_TEKST = ' + json.dumps(ut, ensure_ascii=False) + ';\n')
 print('deloppgaver:', len(ut), 'av', len(Q), '| figurfiler:', figs_laget)
