@@ -81,3 +81,7 @@ Forsøk kan slettes under «Tidligere forsøk» (kan ikke angres).
 ## Uten øvingsfrister (30.11)
 
 Fristene på Capquiz-øvingene styrer ingenting lenger. Matteøktene ordnes etter forventede eksamenspoeng som gjenstår i temaet (andel av eksamen × det du ikke kan ennå), og forkunnskapene legges rett foran det viktigste temaet som trenger dem.
+
+## Pensumandel som faktor (30.11)
+
+Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel av pensum, ganget med det som gjenstår til 80 % mestring. Pensumandelen (`pe` i `OKT_TYPER`) er snittet av andel kompendiesider, forelesninger og øvingspoeng. Poengprognosen bruker fortsatt bare eksamensandelen.

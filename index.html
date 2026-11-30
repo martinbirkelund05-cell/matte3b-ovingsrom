@@ -1683,7 +1683,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '30.11 kl. 14.10';
+const APP_VER = '30.11 kl. 14.50';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2158,25 +2158,28 @@ function monsterHtml(){
 //   del 2 (12 plasser): fluks/Gauss 3, utledning 2, flate 2, kode varme/EVM 2, Delaunay 1, Maxwell 1 (→ Stokes og Green), dobbeltintegral 1
 //   del 1 (27 plasser): felt 6, polar 4, arbeid 3, PDE 3, kurve 2, dobbel 2, trippel 2, og én hver av flate, kode, fluks, potensial, Delaunay
 //   Sympy/dblquad er halve flateoppgaven (c–d), så 3 av flatepoengene ligger på «pyint». «Nytt i år» og «annet» har ikke vært gitt og får et lavt anslag.
+// pe = temaets andel av pensum, i poeng av 72: snittet av andelen kompendiesider, andelen forelesninger og andelen øvingspoeng (øving 1–7).
+//   Hvert pensumtema (BANK.topics) er fordelt på typene etter øvingsoppgavene sine. Kap. 0 (repetisjon fra Matte 1/2) er holdt utenfor.
+// W = vekten som styrer rekkefølgen: 2/3 eksamen (V) + 1/3 pensum (pe). Tre eksamenssett er lite, så pensum demper tilfeldige utslag. V brukes fortsatt alene til poengprognosen.
 // pre = temaer som må komme før. forst = oppgaver som tas først i temaet. behold = eneste oppgaver som er med i øktløpet. varN = antall varianter som er med i øktløpet.
 const OKT_TYPER = [
-  {id:'pyint',   navn:'Sympy, dblquad og tplquad',     k:3, p:9, pre:['dobbel','polar','trippel'], v:3,          rx:/dblquad|tplquad|sympy/i, ikke:['flate']},
-  {id:'delaunay',navn:'Delaunay-kode',                 k:3, p:9, pre:[], v:4.33, forst:['o2q18','o4q1'],                  rx:/delaunay|triangul/i, ikke:['flate']},
-  {id:'nytt',    navn:'Nytt i år: leapfrog, 2D, strømfunksjon', k:0, p:9, pre:['kode'], v:3, ids:['o6q3','o6q5','o6q6','o6q7','o6q8','o7q3']},
-  {id:'kode',    navn:'Kode: varmelikning eller EVM',  k:3, p:9, pre:[], v:7.33, varN:5,                  topics:['tidpde','evm','differ']},
-  {id:'pde',     navn:'PDE-løsning ved innsetting',    k:4, p:4, pre:[], v:4, varN:7,                  topics:['pde']},
-  {id:'fluks',   navn:'Fluks og Gauss',                k:4, p:9, pre:['felt','flate','trippel'], v:10.33, varN:2,    topics:['fluks','gauss']},
-  {id:'felt',    navn:'Div, curl og identiteter',      k:3, p:4, pre:[], v:8, varN:4,                  topics:['felt']},
-  {id:'flate',   navn:'Parametrisk flate, N og areal', k:3, p:9, pre:['kurve','polar'], v:4.33, varN:2,           topics:['flate']},
-  {id:'utled',   navn:'Utledning av varmelikningen',   k:3, p:9, pre:[], v:6,                  topics:['bevaring']},
-  {id:'stokes',  navn:'Stokes og Green',               k:3, p:4, pre:['arbeid','felt','fluks'], v:3,   topics:['green','stokes']},
-  {id:'arbeid',  navn:'Linjeintegral og arbeid',       k:3, p:4, pre:['kurve'], v:4, varN:3,           topics:['arbeid']},
-  {id:'polar',   navn:'Polarkoordinater',              k:3, p:4, pre:['dobbel'], v:5.33, varN:2,          topics:['polar']},
-  {id:'trippel', navn:'Trippel, sylinder og kule',     k:3, p:4, pre:['dobbel','polar'], v:2.67, varN:2,  topics:['trippel','sylkule']},
-  {id:'dobbel',  navn:'Dobbeltintegral og tyngdepunkt', k:3, p:4, pre:[], v:5.67, varN:2,                  topics:['dobbel']},
-  {id:'potens',  navn:'Potensial, konservativt felt',  k:2, p:4, pre:['felt'], v:1.33,            topics:['konserv']},
-  {id:'kurve',   navn:'Kurve og buelengde',            k:2, p:4, pre:[], v:2.67, varN:2,                  topics:['kurve']},
-  {id:'annet',   navn:'Grunnlag og annen numerikk',    k:0, p:4, pre:[], v:0.5, behold:['o1q3','o1q4','o1q5'],                  topics:['rep','numint']},
+  {id:'pyint',   navn:'Sympy, dblquad og tplquad',     k:3, p:9, pre:['dobbel','polar','trippel'], v:3, pe:2.49,          rx:/dblquad|tplquad|sympy/i, ikke:['flate']},
+  {id:'delaunay',navn:'Delaunay-kode',                 k:3, p:9, pre:[], v:4.33, pe:1.6, forst:['o2q18','o4q1'],                  rx:/delaunay|triangul/i, ikke:['flate']},
+  {id:'nytt',    navn:'Nytt i år: leapfrog, 2D, strømfunksjon', k:0, p:9, pre:['kode'], v:3, pe:6.29, ids:['o6q3','o6q5','o6q6','o6q7','o6q8','o7q3']},
+  {id:'kode',    navn:'Kode: varmelikning eller EVM',  k:3, p:9, pre:[], v:7.33, pe:7.89, varN:5,                  topics:['tidpde','evm','differ']},
+  {id:'pde',     navn:'PDE-løsning ved innsetting',    k:4, p:4, pre:[], v:4, pe:3.4, varN:7,                  topics:['pde']},
+  {id:'fluks',   navn:'Fluks og Gauss',                k:4, p:9, pre:['felt','flate','trippel'], v:10.33, pe:6.95, varN:2,    topics:['fluks','gauss']},
+  {id:'felt',    navn:'Div, curl og identiteter',      k:3, p:4, pre:[], v:8, pe:4.11, varN:4,                  topics:['felt']},
+  {id:'flate',   navn:'Parametrisk flate, N og areal', k:3, p:9, pre:['kurve','polar'], v:4.33, pe:3.94, varN:2,           topics:['flate']},
+  {id:'utled',   navn:'Utledning av varmelikningen',   k:3, p:9, pre:[], v:6, pe:2.15,                  topics:['bevaring']},
+  {id:'stokes',  navn:'Stokes og Green',               k:3, p:4, pre:['arbeid','felt','fluks'], v:3, pe:5.92,   topics:['green','stokes']},
+  {id:'arbeid',  navn:'Linjeintegral og arbeid',       k:3, p:4, pre:['kurve'], v:4, pe:2.15, varN:3,           topics:['arbeid']},
+  {id:'polar',   navn:'Polarkoordinater',              k:3, p:4, pre:['dobbel'], v:5.33, pe:3.82, varN:2,          topics:['polar']},
+  {id:'trippel', navn:'Trippel, sylinder og kule',     k:3, p:4, pre:['dobbel','polar'], v:2.67, pe:8.27, varN:2,  topics:['trippel','sylkule']},
+  {id:'dobbel',  navn:'Dobbeltintegral og tyngdepunkt', k:3, p:4, pre:[], v:5.67, pe:4.68, varN:2,                  topics:['dobbel']},
+  {id:'potens',  navn:'Potensial, konservativt felt',  k:2, p:4, pre:['felt'], v:1.33, pe:2.44,            topics:['konserv']},
+  {id:'kurve',   navn:'Kurve og buelengde',            k:2, p:4, pre:[], v:2.67, pe:2.72, varN:2,                  topics:['kurve']},
+  {id:'annet',   navn:'Grunnlag og annen numerikk',    k:0, p:4, pre:[], v:0.5, pe:3.19, behold:['o1q3','o1q4','o1q5','o1q10','o2q7','o2q8'],                  topics:['rep','numint']},
 ];
 const OKT_MAL = 0.8, OKT_START_MIN = 25, OKT_EKSAMEN = '2026-12-16';
 // Motoren er felles for alle fag. OKT_FAG er faget den regner på akkurat nå.
@@ -2203,7 +2206,7 @@ function oktLopVar(){ if(OKT_LOPVAR) return OKT_LOPVAR; OKT_LOPVAR = new Set();
 const oktOrig = q => { if(fagOf(q)!=='matte') return true; if(q.variant) return oktLopVar().has(q.id); if(!(q.oving<=10)) return false; const t = OKT_BY[oktTypeOf(q)]; return !(t && t.behold) || t.behold.includes(q.id); };
 const oktSc = x => OKT_FAG==='matte' ? `${x}/72` : `${x} %`;
 const oktSlutt = () => OKT_FAG==='matte' ? OKT_EKSAMEN : lastStudy(OKT_FAG);
-{ const VS = OKT_TYPER.reduce((a,t)=>a+t.v,0); OKT_TYPER.forEach(t=>{ t.V = 72*t.v/VS; t.P = t.V/t.p; }); }
+{ const VS = OKT_TYPER.reduce((a,t)=>a+t.v,0), PS = OKT_TYPER.reduce((a,t)=>a+t.pe,0); OKT_TYPER.forEach(t=>{ t.V = 72*t.v/VS; t.P = t.V/t.p; t.PE = 72*t.pe/PS; t.W = (2*t.V + t.PE)/3; }); }
 const OKT_BY = {}; OKT_TYPER.forEach(t=>OKT_BY[t.id]=t);
 let OKT_QTYPE = null, OKT_PXTYPE = null;
 function oktTypeOf(q){
@@ -2260,7 +2263,7 @@ function oktStats(s){
     const igjen = tren.filter(Boolean).length, tempo = oktTempo(t.id, s);
     const preOk = t.pre.every(p=>{ const pq = oktQs(p).filter(oktOrig); return !pq.length || pq.map(oktQM).reduce((a,b)=>a+b,0)/pq.length >= 0.5; });
     // Det du kan fra før, går raskere: oppgaver uten egne svar teller mindre tid etter diagnosen
-    const restMin = qs.reduce((a,q,i)=> a + (tren[i] ? qEst0(q)*fk*(harData[i] || pr==null ? 1 : 1-0.6*pr) : 0), 0), gevinst = t.V*Math.max(0, OKT_MAL-m);
+    const restMin = qs.reduce((a,q,i)=> a + (tren[i] ? qEst0(q)*fk*(harData[i] || pr==null ? 1 : 1-0.6*pr) : 0), 0), gevinst = (t.W!=null ? t.W : t.V)*Math.max(0, OKT_MAL-m);
     return {t, n:qs.length, m, igjen, tempo, restMin, preOk, gevinst, perMin: restMin ? gevinst/restMin : 0, niva: oktNiva(oktQs(t.id))};
   }).filter(x=>x.n);
 }
@@ -2441,7 +2444,7 @@ function oktLop(s, st, opt){
   const levG = () => { if(f==='matte') matteLev().forEach(x=>legg({id:'lev'+x.n, lev:x.n, due:x.due, hard:true, tittel:`Øving ${x.n}`, under:`frist ${x.ft} · ${x.lost.length} av ${x.qs.length} løst`, ekstra:{tekst:'Lever i Capquiz', act:x.a.id}}, x.rest.slice())); };
   const lostIDag = new Set(oktLogg(s).filter(x=>x.ok && iso(new Date(x.start))===t).map(x=>x.q));   // løst riktig i dag: kommer ikke igjen samme dag, selv om eldre bom holder mestringen nede
   const utrent = q => (questionScore(q)||0) < OKT_MAL && !lostIDag.has(q.id);
-  const temaG = x => legg({id:x.t.id, tema:x.t.id, tittel:x.t.navn, under:`${Math.round(x.t.V/VV*100)} % av ${f==='fem'?'pensum':'eksamen'}`}, oktQs(x.t.id).filter(q=>utrent(q) && (oktOrig(q) || (oktRank(q)===0 && x.m<0.5))));
+  const temaG = x => legg({id:x.t.id, tema:x.t.id, tittel:x.t.navn, under: x.t.W!=null ? `teller ${Math.round(x.t.W/72*100)} % · eksamen ${Math.round(x.t.V/72*100)} %, pensum ${Math.round(x.t.PE/72*100)} %` : `${Math.round(x.t.V/VV*100)} % av ${f==='fem'?'pensum':'eksamen'}`}, oktQs(x.t.id).filter(q=>utrent(q) && (oktOrig(q) || (oktRank(q)===0 && x.m<0.5))));
   // Kontrolltester som forfaller i dag: korte, og først i køen (etter øvinger med frist)
   const ktG = () => { const kt = {}, qs = [];
     st.forEach(x=>{ const k = oktKontroll(s, x.t.id); if(!k || !k.neste || ktDag(k.neste) > t) return; const q = kontrollQ(s, x.t.id); if(q && !brukt.has(q.id) && !kt[q.id]){ kt[q.id] = x.t.id; qs.push(q); } });
@@ -2594,10 +2597,10 @@ function renderOkt(main){
 // Tydelig linje over oppgaven i en økt: hvor oppgaven er fra, hvilket tema, hvor mye temaet teller, og egen score i temaet
 function oktMetaHtml(s, qid){ const q = QBY[qid]; if(!q) return '';
   const st = oktStats(s), x = st.find(y=>y.t.id===s.cur.type) || st.find(y=>y.t.id===oktTypeOf(q)); if(!x) return '';
-  const VS = st.reduce((a,y)=>a+(y.t.V||0),0) || 1, andel = Math.round(100*(x.t.V||0)/VS), m = Math.round(100*(x.m||0)), lost = x.n - x.igjen;
+  const VS = st.reduce((a,y)=>a+(y.t.V||0),0) || 1, andel = x.t.W!=null ? Math.round(100*x.t.W/72) : Math.round(100*(x.t.V||0)/VS), m = Math.round(100*(x.m||0)), lost = x.n - x.igjen;
   const kilde = q.src && q.src.oppg ? `${ovName(q.oving)} · oppgave ${q.src.oppg}` : `${ovName(q.oving)}${q.nr!=null?' · oppgave '+q.nr:''}`;
   const farge = m>=80 ? 'ok' : m>=50 ? 'mid' : 'lav';
-  return `<div class="okt-meta"><span class="om"><span class="om-l">Fra</span><a href="#oving-${esc(String(q.oving))}">${esc(kilde)}</a></span><span class="om"><span class="om-l">Tema</span><strong>${esc(x.t.navn)}</strong></span><span class="om"><span class="om-l">Teller</span><strong>${andel} %</strong> ${OKT_FAG==='fem'?'av pensum':'av eksamen'}</span><span class="om ${farge}"><span class="om-l">Din score i temaet</span><strong>${m} %</strong><span class="om-bar"><i style="width:${m}%"></i></span><span class="small">${lost} av ${x.n} oppgaver løst</span></span></div>`; }
+  return `<div class="okt-meta"><span class="om"><span class="om-l">Fra</span><a href="#oving-${esc(String(q.oving))}">${esc(kilde)}</a></span><span class="om"><span class="om-l">Tema</span><strong>${esc(x.t.navn)}</strong></span><span class="om"><span class="om-l">Teller</span><strong>${andel} %</strong> ${x.t.W!=null ? `<span class="small">eksamen ${Math.round(100*x.t.V/72)} %, pensum ${Math.round(100*x.t.PE/72)} %</span>` : (OKT_FAG==='fem'?'av pensum':'av eksamen')}</span><span class="om ${farge}"><span class="om-l">Din score i temaet</span><strong>${m} %</strong><span class="om-bar"><i style="width:${m}%"></i></span><span class="small">${lost} av ${x.n} oppgaver løst</span></span></div>`; }
 function oktBarHtml(qid){
   const s = oktState(); if(!s.cur || s.cur.q!==qid) return '';
   if(s.cur.diag){ const L = diagListe(); return `<div class="okt-bar"><span><strong>Diagnose</strong> · ${((s.diag||{}).i||0)+1} av ${L.length} · ${esc((OKT_BY[s.cur.type]||{}).navn||'')} · uten hint og fasit</span><span class="row" style="gap:8px"><button class="btn small primary" id="okt-neste">Neste i diagnosen →</button></span></div>`; }
@@ -3719,7 +3722,7 @@ function fagRute(f){ const P = PLAN_CACHE || buildPlan();
   return kutt.length ? `<span class="pill warn" title="${esc(kutt.map(p=>splitTitle(p.a.t)[0]).join(' · '))}">For lite tid: ${fmtMin(min)} kuttes</span>` : `<span class="pill good">I rute</span>`; }
 // Hvilket tema hver matteøkt i planen handler om
 function oktBlokkRekke(st){ const s = oktState(), f0 = oktFokus(s, st);
-  // Viktigst først: forventede eksamenspoeng du har igjen å hente i temaet (andel av eksamen × det du ikke kan ennå).
+  // Viktigst først: temaets vekt (2/3 andel av eksamen + 1/3 andel av pensum) × det du ikke kan ennå.
   const vekt = x => x.gevinst!=null ? x.gevinst : x.perMin;
   const inn = st.filter(x=>x.igjen>0).sort((a,b)=>((b.t.id===f0)-(a.t.id===f0)) || (vekt(b)-vekt(a)) || (b.t.V-a.t.V));
   // Et tema kommer aldri før temaene det bygger på: forkunnskapene legges rett foran det viktigste temaet som trenger dem.
@@ -3866,7 +3869,7 @@ function renderDiagnose(main){
   const sjekk = OKT_FORKLAR[t.id];
   main.innerHTML = `${pyTabs('okt')}<div class="card hero"><div class="row between"><span class="small muted">Diagnose · ${d.i+1} av ${L.length}</span><a href="#" class="small" id="dg-hopp">Hopp over diagnosen</a></div>
     <div class="prog" style="margin:8px 0 12px"><i style="width:${Math.round(d.i/L.length*100)}%"></i></div>
-    <h1 class="hero-t">${esc(t.navn)}</h1><p class="muted" style="margin:0 0 12px">Kom i ${t.k} av 4 eksamenssett · ventet ${t.V.toFixed(1).replace('.',',')} av 72 poeng.</p>
+    <h1 class="hero-t">${esc(t.navn)}</h1><p class="muted" style="margin:0 0 12px">Kom i ${t.k} av 4 eksamenssett · ventet ${t.V.toFixed(1).replace('.',',')} av 72 poeng · ${Math.round(t.PE/72*100)} % av pensum.</p>
     ${q ? `<p style="margin:0 0 12px">Løs én kort oppgave uten hint eller fasit. Svaret ditt avgjør startnivået.</p>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" id="dg-ta">Ta testoppgaven</button><button class="btn ghost" data-dv="nei">Kan ikke dette ennå</button></div>`
       : `<p style="margin:0 0 8px">Dette er en lang del 2-oppgave, så her vurderer du deg selv. Kunne du gjort dette på eksamen uten hjelp?</p>
