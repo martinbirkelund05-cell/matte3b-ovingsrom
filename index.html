@@ -1671,7 +1671,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '30.11 kl. 09.40';
+const APP_VER = '30.11 kl. 10.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2210,6 +2210,7 @@ const oktQs = tid => Q.filter(q=>oktTypeOf(q)===tid).sort((a,b)=>(oktRank(a)-okt
 const oktKey = f => f==='matte' ? 'okt' : 'okt_'+f;
 function oktState(f){ f = f || OKT_FAG; const r = (STATE.settings||{})[oktKey(f)] || {};
   const s = Object.assign({fokus:'auto', bland:true, minDag:180, log:[], cur:null, autoFokus:null, lengde:45}, r, {fag:f});
+  if(f==='matte' && !s.rangV2){ s.fokus = 'auto'; s.autoFokus = null; s.rangV2 = 1; }   // rangeringen er lagt om: temavalg lagret før omleggingen nullstilles én gang
   // Alle visninger leser økten herfra. Økter lagret før øktløpet kom (bare «cur», ingen oppgaveliste) gjøres om til en økt med den ene oppgaven.
   if(s.cur && Object.keys(QBY).length){ const q = QBY[s.cur.q];
     if(!q) { s.cur = null; s.sesjon = null; }
@@ -2262,9 +2263,7 @@ function oktVelgFokus(st){
 }
 function oktFokus(s, st){
   if(s.fokus!=='auto') return s.fokus;
-  const cur = s.autoFokus && st.find(x=>x.t.id===s.autoFokus);
-  if(cur && cur.igjen>0 && cur.m<OKT_MAL) return cur.t.id;
-  return oktVelgFokus(st);
+  return oktVelgFokus(st);   // alltid etter rangeringen – et tidligere automatisk valg henger ikke igjen
 }
 // Neste oppgave: hver 5. fra repetisjonslista (andre typer) hvis «bland inn» er på, ellers neste umestrede i fokustypen.
 function oktSliter(s, fokus){ const l = oktLogg(s).filter(x=>x.type===fokus).slice(-2); return l.length===2 && l.every(x=>!x.ok); }
@@ -2543,7 +2542,7 @@ function renderOkt(main){
   <div class="card okt-hero">
     ${slT?`<div class="okt-sliter">To bom på rad i ${esc(OKT_BY[slT].navn)}. Før du går videre: ${erM?'les det løste eksempelet':'se gjennom løsningsforslaget'}${erM&&slQ&&slQ.refs&&slQ.refs[0]?` i <a href="#komp-${esc(slQ.refs[0].key)}">kompendiet §${esc(slQ.refs[0].key)}</a>`:''}${erM?', og gå gjennom «Steg for steg» på':' til'} <a href="#q-${esc(sisteL.q)}">oppgaven du bommet på</a>.${slX&&slX.t.pre.length?` Sitter ikke grunnlaget, bytt tema til forkunnskapen: ${slX.t.pre.map(p=>`<button class="btn small sec" data-fokus="${p}">${esc(OKT_BY[p].navn)}</button>`).join(' ')}`:''}</div>`:''}
     ${fkT?`<div class="okt-forklar"><strong>Forklar for makker (10 min).</strong> Forklar høyt, uten notater: <ul>${OKT_FORKLAR[fkT].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Det du ikke får forklart, er det du må øve mer på. <button class="btn small sec" id="okt-forklart">Forklart</button></div>`:''}
-    ${ses ? `<div class="small muted">${iGang?(erAktiv?'Økt i gang':'Pauset økt'):'Anbefalt økt'}${!iGang&&nx?' · '+esc(nx.hvorfor):''}</div><h1 style="margin:2px 0 6px">${esc(ses.tittel)}</h1>
+    ${ses ? `<div class="small muted">${iGang?(erAktiv?'Økt i gang':'Pauset økt'):(s.fokus && s.fokus!=='auto' ? 'Tema du har valgt selv' : 'Anbefalt økt')}${!iGang&&nx?' · '+esc(nx.hvorfor):''}</div><h1 style="margin:2px 0 6px">${esc(ses.tittel)}</h1>
     <p class="okt-meta">${iGang?`<span>ca. ${fmtT(ses.min)} igjen</span><span>${oktDelTekst(s)}</span>`:`<span>ca. ${fmtT(ses.min)}</span><span>${ses.qs.length} ${ses.qs.length===1?'oppgave':'oppgaver'} · ${ses.qs.reduce((a,q)=>a+q.fields.length,0)} deloppgaver</span>`}${ref?`<span>${ref}</span>`:''}<span>Bidrar til: ${esc(ses.mal)}</span></p>
     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary big" id="okt-start">${iGang?(erAktiv?'Fortsett økt':'Gjenoppta økt'):'Start økt'}</button>${iGang?'<button class="btn ghost" id="okt-slutt">Avslutt for i dag</button>':''}</div>
     ${iGang?'':`<div class="okt-ctl small"><span>Lengde:</span> ${[[15,'15 min'],[25,'25 min'],[45,'45 min'],[60,'1 t']].map(([m,l])=>`<button class="chip ${(+s.lengde||45)===m?'on':''}" data-lengde="${m}">${l}</button>`).join('')}</div>`}`
