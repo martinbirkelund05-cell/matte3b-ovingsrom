@@ -77,3 +77,7 @@ Forsøk kan slettes under «Tidligere forsøk» (kan ikke angres).
 - **Øvinger med frist:** det som gir mest på eksamen kommer først, og ett tema per økt (utledningen og EVM står alene).
 - **Utvalg:** «Grunnlag» er kuttet til Ø1.3–1.5, Delaunay starter med kodeoppgavene, og et lite utvalg validerte varianter er med i øktene (`varN`).
 - **Mekanikk:** alle svaralternativer er tekst og formler (`alt` i `mek_tekst.js`), aldri utklipp. Diagramalternativene vises som figur, og hver deloppgave har sitt eget diagramsett (N, V, M).
+
+## Uten øvingsfrister (30.11)
+
+Fristene på Capquiz-øvingene styrer ingenting lenger. Matteøktene ordnes etter forventede eksamenspoeng som gjenstår i temaet (andel av eksamen × det du ikke kan ennå), og forkunnskapene legges rett foran det viktigste temaet som trenger dem.

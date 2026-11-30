@@ -633,16 +633,16 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 if(/[?&]testmodus/.test(location.search)){ const P='TEST_'; ['getItem','setItem','removeItem'].forEach(m=>{ const o=Storage.prototype[m]; Storage.prototype[m]=function(k,...a){ return o.call(this, P+k, ...a); }; });
   window.TESTMODUS = true; document.addEventListener('DOMContentLoaded', ()=>{ const d=document.createElement('div'); d.textContent='Testmodus – egen, tom historikk. Fjern «?testmodus» fra adressen for vanlig bruk.'; d.style.cssText='background:#fde68a;color:#422006;font-size:12px;padding:3px 10px;text-align:center'; document.body.prepend(d); }); }
 </script>
-<script src="bank.js?v=2911b"></script>
-<script src="bank_mek.js?v=2911b"></script>
-<script src="mek_tekst.js?v=2911b"></script>
-<script src="mek_lf.js?v=2911b"></script>
+<script src="bank.js?v=3011a"></script>
+<script src="bank_mek.js?v=3011a"></script>
+<script src="mek_tekst.js?v=3011a"></script>
+<script src="mek_lf.js?v=3011a"></script>
 <script>
 // Svaralternativer i mekanikk vises som tekst og formler (mek_tekst.js), aldri som utklipp fra PDF-en.
 (function(){ const T = window.MEK_TEKST || {}; ((window.BANK_MEK||{}).questions||[]).forEach(q=>{ const a = T[q.id] && T[q.id].alt; if(a) a.forEach((l,i)=>{ if(l && q.fields[i]) q.fields[i].labels = l; }); }); })();
 </script>
-<script src="bank_fem.js?v=2911b"></script>
-<script src="bank_var.js?v=2911b"></script>
+<script src="bank_fem.js?v=3011a"></script>
+<script src="bank_var.js?v=3011a"></script>
 <script src="vendor/math.js"></script>
 <script>
 window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: false }, options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','input'] }, svg: { fontCache: 'global' } };
@@ -658,7 +658,7 @@ let Q = [], QBY = {}, TOPICS = {};
 let STATE = { attempts: {}, exams: {}, sessions: {}, todos: {}, notes: {}, settings: {}, svar: {}, pugg: {} };
 let store = null;
 const LS_KEY = 'm3b_state_v2';
-const OVINFO = {11:'Python og Matte 1/2-repetisjon (variant av øving 1)',12:'Dobbeltintegral og polar (variant av øving 2)',13:'Trippelintegral, sylinder og kule (variant av øving 3)',14:'Kurver, flater, vektorfelt (variant av øving 4)',15:'Green, Gauss, Stokes (variant av øving 5)',1:'Repetisjon og Python-oppsett',2:'Dobbeltintegral og polarkoordinater',3:'Trippelintegral, sylinder- og kulekoordinater',4:'Kurver, flater, vektorfelt og fluks',5:'Konservative felt, Green, Gauss, Stokes',6:'PDE: løsninger, differanser og leapfrog · frist 29. nov',7:'Endelig volum-metode · frist 29. nov'};
+const OVINFO = {11:'Python og Matte 1/2-repetisjon (variant av øving 1)',12:'Dobbeltintegral og polar (variant av øving 2)',13:'Trippelintegral, sylinder og kule (variant av øving 3)',14:'Kurver, flater, vektorfelt (variant av øving 4)',15:'Green, Gauss, Stokes (variant av øving 5)',1:'Repetisjon og Python-oppsett',2:'Dobbeltintegral og polarkoordinater',3:'Trippelintegral, sylinder- og kulekoordinater',4:'Kurver, flater, vektorfelt og fluks',5:'Konservative felt, Green, Gauss, Stokes',6:'PDE: løsninger, differanser og leapfrog',7:'Endelig volum-metode'};
 const PAGE_OFFSET = 3; // pdf-side = trykt side + 3
 const OVS = [1,2,3,4,5,6,7], REPS = [11,12,13,14,15];
 const ovName = n => (window.__SETS && window.__SETS[n]) ? window.__SETS[n].navn : n>10 ? 'Repetisjon '+(n-10) : 'Øving '+n;
@@ -1671,7 +1671,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '29.11 kl. 17.45';
+const APP_VER = '30.11 kl. 09.40';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2154,7 +2154,7 @@ const OKT_TYPER = [
   {id:'kode',    navn:'Kode: varmelikning eller EVM',  k:3, p:9, pre:[], v:7.33, varN:5,                  topics:['tidpde','evm','differ']},
   {id:'pde',     navn:'PDE-løsning ved innsetting',    k:4, p:4, pre:[], v:4, varN:7,                  topics:['pde']},
   {id:'fluks',   navn:'Fluks og Gauss',                k:4, p:9, pre:['felt','flate','trippel'], v:10.33, varN:2,    topics:['fluks','gauss']},
-  {id:'felt',    navn:'Div, curl og identiteter',      k:3, p:4, pre:['annet'], v:8, varN:4,                  topics:['felt']},
+  {id:'felt',    navn:'Div, curl og identiteter',      k:3, p:4, pre:[], v:8, varN:4,                  topics:['felt']},
   {id:'flate',   navn:'Parametrisk flate, N og areal', k:3, p:9, pre:['kurve','polar'], v:4.33, varN:2,           topics:['flate']},
   {id:'utled',   navn:'Utledning av varmelikningen',   k:3, p:9, pre:[], v:6,                  topics:['bevaring']},
   {id:'stokes',  navn:'Stokes og Green',               k:3, p:4, pre:['arbeid','felt','fluks'], v:3,   topics:['green','stokes']},
@@ -2248,14 +2248,14 @@ function oktStats(s){
     const preOk = t.pre.every(p=>{ const pq = oktQs(p).filter(oktOrig); return !pq.length || pq.map(oktQM).reduce((a,b)=>a+b,0)/pq.length >= 0.5; });
     // Det du kan fra før, går raskere: oppgaver uten egne svar teller mindre tid etter diagnosen
     const restMin = qs.reduce((a,q,i)=> a + (tren[i] ? qEst0(q)*fk*(harData[i] || pr==null ? 1 : 1-0.6*pr) : 0), 0), gevinst = t.V*Math.max(0, OKT_MAL-m);
-    return {t, n:qs.length, m, igjen, tempo, restMin, preOk, perMin: restMin ? gevinst/restMin : 0, niva: oktNiva(oktQs(t.id))};
+    return {t, n:qs.length, m, igjen, tempo, restMin, preOk, gevinst, perMin: restMin ? gevinst/restMin : 0, niva: oktNiva(oktQs(t.id))};
   }).filter(x=>x.n);
 }
 const OKT_SISTE_UKE = '2026-12-13';
 const oktSisteUke = () => OKT_FAG==='matte' && todayStr() >= OKT_SISTE_UKE;
 const oktNatt = s => false;
 function oktVelgFokus(st){
-  const kand = st.filter(x=>x.igjen>0 && (!oktSisteUke() || x.m>=0.2)).sort((a,b)=>b.perMin-a.perMin);
+  const kand = st.filter(x=>x.igjen>0 && (!oktSisteUke() || x.m>=0.2)).sort((a,b)=>(b.gevinst-a.gevinst) || (b.perMin-a.perMin));
   const best = kand[0]; if(!best) return null;
   if(!best.preOk){ const svak = best.t.pre.map(p=>st.find(x=>x.t.id===p)).filter(x=>x && x.m<0.5 && x.igjen>0).sort((a,b)=>b.perMin-a.perMin)[0]; if(svak) return svak.t.id; }
   return best.t.id;
@@ -3655,7 +3655,9 @@ function pxSession(k){ return Object.values(STATE.sessions).filter(s=>s.oving===
 
 // Alt motoren planlegger: mekanikk- og FEM-innhold, egne oppgaver, repetisjon, matteøkter og prøveeksamener
 const fristTxt = d => { const n = daysTo(d); return n<=0 ? 'i dag' : n===1 ? 'i morgen' : fmtD(d); };
-function matteLev(){ const t = todayStr();
+// Fristene på øvingene styrer ikke lenger noe: øktene ordnes bare etter hvor mye temaet teller på eksamen og hvor mye som gjenstår.
+function matteLev(){ return []; }
+function matteLevGammel(){ const t = todayStr();
   return ACTS.filter(a=>a.fag==='matte' && /^Lever øving (\d+)/.test(a.t)).map(a=>{ const n = +a.t.match(/øving (\d+)/)[1], fr = (a.t.match(/frist (\d+)\. nov/)||[])[1];
     const uke = PLAN.find(w=>w.items.some(i=>i.id===a.id)); let due = fr ? '2026-11-'+String(fr).padStart(2,'0') : (uke ? uke.end : a.due); const passert = due < t; if(passert) due = t;
     const qs = Q.filter(q=>q.oving===n && !q.variant && fagOf(q)==='matte' && q.maxp!=null), lost = qs.filter(q=>(questionScore(q)||0)>=OKT_MAL);
@@ -3694,10 +3696,14 @@ function fagRute(f){ const P = PLAN_CACHE || buildPlan();
   return kutt.length ? `<span class="pill warn" title="${esc(kutt.map(p=>splitTitle(p.a.t)[0]).join(' · '))}">For lite tid: ${fmtMin(min)} kuttes</span>` : `<span class="pill good">I rute</span>`; }
 // Hvilket tema hver matteøkt i planen handler om
 function oktBlokkRekke(st){ const s = oktState(), f0 = oktFokus(s, st);
-  const inn = st.filter(x=>x.igjen>0).sort((a,b)=>((b.t.id===f0)-(a.t.id===f0)) || ((b.preOk?1:0)-(a.preOk?1:0)) || (b.perMin-a.perMin));
-  // Et tema kommer aldri før temaene det bygger på (så lenge de har oppgaver igjen)
-  const ut = [], igjen = new Set(inn.map(x=>x.t.id)); let rest = inn.slice();
-  while(rest.length){ const i = rest.findIndex(x=>!(x.t.pre||[]).some(p=>igjen.has(p))); const x = rest.splice(i<0?0:i, 1)[0]; ut.push(x); igjen.delete(x.t.id); }
+  // Viktigst først: forventede eksamenspoeng du har igjen å hente i temaet (andel av eksamen × det du ikke kan ennå).
+  const vekt = x => x.gevinst!=null ? x.gevinst : x.perMin;
+  const inn = st.filter(x=>x.igjen>0).sort((a,b)=>((b.t.id===f0)-(a.t.id===f0)) || (vekt(b)-vekt(a)) || (b.t.V-a.t.V));
+  // Et tema kommer aldri før temaene det bygger på: forkunnskapene legges rett foran det viktigste temaet som trenger dem.
+  const ut = [], by = {}; inn.forEach(x=>by[x.t.id]=x); const lagt = new Set();
+  const legg = (x, sti) => { if(lagt.has(x.t.id) || sti.has(x.t.id)) return; sti.add(x.t.id);
+    (x.t.pre||[]).map(p=>by[p]).filter(Boolean).sort((a,b)=>vekt(b)-vekt(a)).forEach(p=>legg(p, sti)); lagt.add(x.t.id); ut.push(x); };
+  inn.forEach(x=>legg(x, new Set()));
   return ut; }
 function oktGjortHtml(){ const t = todayStr(); return FAG_ORDER.map(f=>{ const L = oktLogg(oktState(f)).filter(x=>x.min && iso(new Date(x.start))===t); if(!L.length) return '';
   const tema = [...new Set(L.map(x=>(OKT_BY[x.type]||{}).navn).filter(Boolean))];
