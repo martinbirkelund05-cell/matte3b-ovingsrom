@@ -222,6 +222,7 @@ textarea.code{width:100%;min-height:160px;font-family:var(--mono);font-size:13px
 .steps .st-s code{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:1px 4px;border-radius:4px}
 .stref{text-decoration:none;font-size:11px}
 .figbox{margin:12px 0 0;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff}
+.oppgfig{display:block;max-width:min(100%,440px);height:auto;margin:8px 0;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:zoom-in}
 .figbox img{display:block;max-width:min(100%,560px);height:auto;margin:0 auto}
 /* kompendiumvisning */
 .pv{border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
@@ -633,16 +634,20 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 if(/[?&]testmodus/.test(location.search)){ const P='TEST_'; ['getItem','setItem','removeItem'].forEach(m=>{ const o=Storage.prototype[m]; Storage.prototype[m]=function(k,...a){ return o.call(this, P+k, ...a); }; });
   window.TESTMODUS = true; document.addEventListener('DOMContentLoaded', ()=>{ const d=document.createElement('div'); d.textContent='Testmodus – egen, tom historikk. Fjern «?testmodus» fra adressen for vanlig bruk.'; d.style.cssText='background:#fde68a;color:#422006;font-size:12px;padding:3px 10px;text-align:center'; document.body.prepend(d); }); }
 </script>
-<script src="bank.js?v=3011a"></script>
-<script src="bank_mek.js?v=3011a"></script>
-<script src="mek_tekst.js?v=3011a"></script>
-<script src="mek_lf.js?v=3011a"></script>
+<script src="bank.js?v=3011b"></script>
+<script src="bank_mek.js?v=3011b"></script>
+<script src="mek_tekst.js?v=3011b"></script>
+<script src="mek_lf.js?v=3011b"></script>
 <script>
 // Svaralternativer i mekanikk vises som tekst og formler (mek_tekst.js), aldri som utklipp fra PDF-en.
 (function(){ const T = window.MEK_TEKST || {}; ((window.BANK_MEK||{}).questions||[]).forEach(q=>{ const a = T[q.id] && T[q.id].alt; if(a) a.forEach((l,i)=>{ if(l && q.fields[i]) q.fields[i].labels = l; }); }); })();
 </script>
-<script src="bank_fem.js?v=3011a"></script>
-<script src="bank_var.js?v=3011a"></script>
+<script>
+// Figurer til øvingsoppgavene: Capquiz-eksporten har bare tekst. Disse er tegnet på nytt fra opplysningene i oppgaveteksten (uten løsningshint).
+window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1};
+</script>
+<script src="bank_fem.js?v=3011b"></script>
+<script src="bank_var.js?v=3011b"></script>
 <script src="vendor/math.js"></script>
 <script>
 window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: false }, options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','input'] }, svg: { fontCache: 'global' } };
@@ -1172,7 +1177,7 @@ function mdVar(t){
 function renderText(q, mode){
   if(q.variant) return mdVar(q.text).replace(/\{\{f(\d+)\}\}/g, (m,i)=>fieldHtml(q, +i, mode));
   let t = esc(q.text);
-  t = t.replace(/\[BILDE:\s*([^\]]*)\]/g, (m,alt)=>`<span class="fig">Figur${alt.trim()?': '+alt.trim():''} (vises i Capquiz)</span>`);
+  t = t.replace(/\.?\[BILDE:\s*([^\]]*)\]/g, (m,alt)=> (window.OPPGFIG||{})[q.id] ? `<img class="oppgfig zoom" src="fig/oppg_${q.id}.png" alt="Figur til oppgaven${alt.trim()?': '+esc(alt.trim()):''}" title="Klikk for å forstørre">` : `<span class="fig">Figur${alt.trim()?': '+alt.trim():''} (finnes bare i Capquiz)</span>`);
   const lines = t.split('\n'); const out=[]; let code=[];
   const isCode = l => /^(import |from |def |for |if\(|if |elif |else:|return |print\(|plt\.|np\.|sp\.|pts|tri |p = |q = |r = |u = |v = |n = |avg|x = |y = |f = |z = |dx|dy|dA|svar|area|numSim|numHit|xmin|xmax|ymin|ymax|numx|numy|numval|a = |b = |c = |t = |xv|yv|I = |x,y|velx|vely|Muv|triangles|R = |rho_hat|#|\s{4}\S)/.test(l) && !/\\\(|\\\[|\$/.test(l);
   const flush = ()=>{ if(code.length){ out.push('<pre>'+code.join('\n')+'</pre>'); code=[]; } };
@@ -1671,7 +1676,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '30.11 kl. 10.00';
+const APP_VER = '30.11 kl. 11.10';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
