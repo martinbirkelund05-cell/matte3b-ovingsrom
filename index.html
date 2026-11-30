@@ -1676,7 +1676,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '30.11 kl. 11.30';
+const APP_VER = '30.11 kl. 13.15';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2345,12 +2345,14 @@ function kontrollQ(s, tid){ const k = oktKontroll(s, tid) || {};
 function ktTekst(k){ if(!k) return ''; if(k.status==='rep') return `Trenger repetisjon (bom på kontrolltest ${fmtD(ktDag(k.bom||Date.now()))}). ${k.neste ? 'Ny kontroll '+fmtD(ktDag(k.neste)) : 'Ny kontroll kommer etter målrettet trening'}.`;
   return `Sist bekreftet ${fmtD(ktDag(k.sist))} · Neste kontroll ${fmtD(ktDag(k.neste))}.`; }
 // Registrerer en oppgave i økten. Brukes både fra oppgavesiden og fra «Avslutt» i økt-seksjonen.
+// Løst nå: siste forsøk på hvert felt er gjort i dette besøket, er riktig og er uten vist fasit. (Mestringstallet veier inn eldre bom og kan være lavt selv om oppgaven nettopp ble løst.)
+function oktRettNa(s, q){ if(!s.cur) return false; return q.fields.every(f=>{ const a = STATE.attempts[fieldKey(q.id,f.i)], r = a && a.hist && a.hist.length ? a.hist[a.hist.length-1] : null; return r && r[0]>=s.cur.start && r[1] && !r[4]; }); }
 function oktLoggQ(s, q, arsak){
   const akt = AKT.min(q.id), min = Math.min(120, akt>0.05 ? akt : (Date.now()-s.cur.start)/60000), sc = questionScore(q); AKT.null(q.id);
   const rader = q.fields.map(f=>{ const a = STATE.attempts[fieldKey(q.id,f.i)]; const r = a && a.hist && a.hist.length ? a.hist[a.hist.length-1] : null; return r && r[0]>=s.cur.start ? r : null; });
   const svart = rader.some(Boolean), selv = rader.every(r=>r && r[1]===1 && !r[3] && !r[4]);
   const tid = s.cur.kontroll || null, type = s.cur.type;
-  s.log = (s.log||[]).concat([{q:q.id, type, okt:s.oktId, start:s.cur.start, min, ok: tid ? (selv?1:0) : (sc!=null && sc>=OKT_MAL ? 1 : 0), arsak: arsak||null, kt: tid?1:0}]);
+  s.log = (s.log||[]).concat([{q:q.id, type, okt:s.oktId, start:s.cur.start, min, ok: tid ? (selv?1:0) : (oktRettNa(s, q) || (sc!=null && sc>=OKT_MAL) ? 1 : 0), arsak: arsak||null, kt: tid?1:0}]);
   s.kontroll = s.kontroll || {};
   if(tid && svart){ const k = Object.assign({}, oktKontroll(s, tid) || {intervall:2}); delete k.utledet; k.q = q.id;
     if(selv){ const i = KT_INT.indexOf(k.intervall); k.intervall = k.status==='rep' ? 2 : KT_INT[Math.min(KT_INT.length-1, (i<0?0:i)+1)]; k.sist = Date.now(); k.neste = Date.now() + k.intervall*864e5; k.status = 'ok'; k.trent = 0; }
@@ -2430,7 +2432,8 @@ function oktLop(s, st, opt){
     if(g.okter.length || g.ekstra) G.push(g); };
   if(!plan && (oktNatt(s) || s.feilModus)){ legg({id:'rep', tittel:'Repetisjon', under: 'oppgaver du bommet på, så fasit på, eller er i ferd med å glemme'}, [...new Set(dueFields(f).map(d=>d.q).filter(q=>oktTypeOf(q)))]); return G; }
   const levG = () => { if(f==='matte') matteLev().forEach(x=>legg({id:'lev'+x.n, lev:x.n, due:x.due, hard:true, tittel:`Øving ${x.n}`, under:`frist ${x.ft} · ${x.lost.length} av ${x.qs.length} løst`, ekstra:{tekst:'Lever i Capquiz', act:x.a.id}}, x.rest.slice())); };
-  const utrent = q => (questionScore(q)||0) < OKT_MAL;
+  const lostIDag = new Set(oktLogg(s).filter(x=>x.ok && iso(new Date(x.start))===t).map(x=>x.q));   // løst riktig i dag: kommer ikke igjen samme dag, selv om eldre bom holder mestringen nede
+  const utrent = q => (questionScore(q)||0) < OKT_MAL && !lostIDag.has(q.id);
   const temaG = x => legg({id:x.t.id, tema:x.t.id, tittel:x.t.navn, under:`${Math.round(x.t.V/VV*100)} % av ${f==='fem'?'pensum':'eksamen'}`}, oktQs(x.t.id).filter(q=>utrent(q) && (oktOrig(q) || (oktRank(q)===0 && x.m<0.5))));
   // Kontrolltester som forfaller i dag: korte, og først i køen (etter øvinger med frist)
   const ktG = () => { const kt = {}, qs = [];
@@ -2611,7 +2614,7 @@ function oktBindBar(main, q){
     location.hash = '#q-'+nid; };
   // Ikke riktig: spør hvorfor (bommeliste med årsak) før vi går videre
   const neste = ()=>{ const sc = questionScore(q);
-    if(sc!=null && sc>=OKT_MAL) return videre(null);
+    if((sc!=null && sc>=OKT_MAL) || oktRettNa(oktState(), q)) return videre(null);   // alt riktig nå: rett videre, uten spørsmål om hva som gikk galt
     const sf = oktState(); const alt = (sf.log||[]).find(x=>x.kilde==='felt' && x.q===q.id && sf.cur && x.start>=sf.cur.start && x.arsak);
     if(alt) return videre(alt.arsak);
     const html = `<span class="small"><strong>Hva gikk galt?</strong></span> ${Object.entries(OKT_ARSAK).map(([k,a])=>`<button class="btn small sec" data-arsak="${k}">${a.navn}</button>`).join(' ')} <button class="btn small ghost" data-arsak="">Ikke prøvd</button>`;
