@@ -94,4 +94,4 @@ Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel
 - Svarantydningen på arket vises aldri i oppgaven; den ligger bak «Vis svarantydningen» og under fasit.
 - Sju oppgaver har satte formler i løpende tekst (10-1, 10-4, 11-1, 12-1, 12-2, 13-4, 14-2). De vises som utsnitt av arket, med svarantydningen hvitet ut.
 - Øving 8 har ikke oppgaveark i emnemappen og er fortsatt «regn på papir». Øving 12 har ikke løsningsforslag, og øving 6 oppgave 2 og 3 heller ikke; der vises bare kontrollsvaret.
-- I økter kommer «Viktig oppgave» fra øvingene først, deretter eksamensoppgavene, deretter frivillige øvingsoppgaver.
+- I økter kommer eksamensoppgavene først. Deretter øvingene som ligner mest på eksamen (øving 7, 9-5, 10–14 og 4-1), med «Viktig oppgave» foran frivillige. Grunnleggende øvinger kommer sist, og de tre oppgavene som finnes i to øvinger (6-4, 6-5, 11-4) kommer helt til slutt.

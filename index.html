@@ -1688,7 +1688,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '01.12 kl. 13.15';
+const APP_VER = '01.12 kl. 13.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2225,7 +2225,11 @@ function oktTypeOf(q){
 }
 // Rekkefølge i et tema: løst eksempel og «med hull» først (fading), så øvingene, så repetisjonsøvingene, så nye varianter
 const oktForst = q => { const t = OKT_BY[OKT_QTYPE && OKT_QTYPE[q.id]]; return t && t.forst && t.forst.includes(q.id); };
-const oktRank = q => q.ovark ? (/^Viktig/.test(q.merke||'') ? 0.8 : 1.2) : q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
+// Mekanikkøvinger: eksamensoppgavene kommer først. Deretter øvingene som ligner mest på eksamen (ramme med diagram, bøyespenning, nedbøyning, vanntrykk, torsjon),
+// med «Viktig oppgave» foran frivillige. Grunnleggende øvinger kommer sist, og oppgaver som er gitt i to øvinger tas bare én gang tidlig.
+const OV_NAER = /^mOv(07|10|11|12|13|14)-|^mOv09-5$|^mOv04-1$/, OV_DUP = /^mOv(06-4|06-5|11-4)$/;
+const ovRank = q => OV_DUP.test(q.id) ? 1.9 : (OV_NAER.test(q.id) ? 1.1 : 1.4) + (/^Viktig/.test(q.merke||'') ? 0 : 0.2);
+const oktRank = q => q.ovark ? ovRank(q) : q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
 const oktQs = tid => Q.filter(q=>oktTypeOf(q)===tid).sort((a,b)=>(oktRank(a)-oktRank(b)) || String(a.oving).localeCompare(String(b.oving), 'nb', {numeric:true}) || String(a.nr).localeCompare(String(b.nr), 'nb', {numeric:true}));
 const oktKey = f => f==='matte' ? 'okt' : 'okt_'+f;
 function oktState(f){ f = f || OKT_FAG; const r = (STATE.settings||{})[oktKey(f)] || {};
