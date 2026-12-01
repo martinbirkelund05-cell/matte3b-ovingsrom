@@ -312,6 +312,7 @@ ul.plain{margin:4px 0;padding-left:18px}
 .it.act .tx{min-width:0}
 .srcline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 .qtext.wide{max-width:none}
+.ovtekst p.delopp{margin-top:10px}.ovtekst p.punkt{margin:2px 0 2px 18px}.qfig.ark{border:0;padding:0}.qfig.ark img{margin:0}.svarant{margin:8px 0 12px;font-size:14px}.svarant summary{cursor:pointer;color:var(--accent)}.svarant img{display:block;margin-top:6px;border:1px solid var(--line);border-radius:6px;background:#fff}.dellab{font-size:13px;font-weight:600;margin:10px 0 2px}
 .qfelles{border-left:3px solid var(--line,#cbd5e1);padding:2px 0 2px 10px;margin:6px 0 10px}.qfelles .small{display:block;margin-bottom:2px}.qfigs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}.qfig{margin:0;flex:1 1 300px;max-width:100%;background:#fff;border:1px solid var(--line,#e2e8f0);border-radius:6px;padding:6px;box-sizing:border-box}.qfig img{display:block;width:auto;max-width:100%;height:auto;max-height:78vh;margin:0 auto}.qfig figcaption{font-size:12px;color:#64748b;margin-top:4px;text-align:center}.qfig.bred{flex-basis:100%}
 .segimg{margin:4px 0 8px}.segimg img,.introbox img,.lfimg img{max-width:100%;height:auto;border-radius:4px;background:#fff;display:block}
 img.zoom{cursor:zoom-in}
@@ -641,20 +642,24 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 if(/[?&]testmodus/.test(location.search)){ const P='TEST_'; ['getItem','setItem','removeItem'].forEach(m=>{ const o=Storage.prototype[m]; Storage.prototype[m]=function(k,...a){ return o.call(this, P+k, ...a); }; });
   window.TESTMODUS = true; document.addEventListener('DOMContentLoaded', ()=>{ const d=document.createElement('div'); d.textContent='Testmodus – egen, tom historikk. Fjern «?testmodus» fra adressen for vanlig bruk.'; d.style.cssText='background:#fde68a;color:#422006;font-size:12px;padding:3px 10px;text-align:center'; document.body.prepend(d); }); }
 </script>
-<script src="bank.js?v=0112a"></script>
-<script src="bank_mek.js?v=0112a"></script>
-<script src="mek_tekst.js?v=0112a"></script>
-<script src="mek_lf.js?v=0112a"></script>
+<script src="bank.js?v=0112b"></script>
+<script src="bank_mek.js?v=0112b"></script>
+<script src="mek_tekst.js?v=0112b"></script>
+<script src="mek_lf.js?v=0112b"></script>
+<script src="mek_ov.js?v=0112b"></script>
 <script>
 // Svaralternativer i mekanikk vises som tekst og formler (mek_tekst.js), aldri som utklipp fra PDF-en.
+// Mekanikkøvingene (oppgaveark + løsningsforslag) legges inn som egne sett, ett per øving, på samme måte som eksamenssettene.
+(function(){ const O = window.MEK_OV, B = window.BANK_MEK; if(!O || !B) return; Object.assign(B.sets, O.sets); O.questions.forEach(q=>{ q.minutter = Math.min(30, 8 + 4*q.fields.length); }); B.questions = B.questions.concat(O.questions);
+  window.MEK_TEKST = Object.assign(window.MEK_TEKST||{}, O.tekst); window.MEK_LF = Object.assign(window.MEK_LF||{}, O.lf); })();
 (function(){ const T = window.MEK_TEKST || {}; ((window.BANK_MEK||{}).questions||[]).forEach(q=>{ const a = T[q.id] && T[q.id].alt; if(a) a.forEach((l,i)=>{ if(l && q.fields[i]) q.fields[i].labels = l; }); }); })();
 </script>
 <script>
 // Figurer til øvingsoppgavene: Capquiz-eksporten har bare tekst. Disse er tegnet på nytt fra opplysningene i oppgaveteksten (uten løsningshint).
 window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1};
 </script>
-<script src="bank_fem.js?v=0112a"></script>
-<script src="bank_var.js?v=0112a"></script>
+<script src="bank_fem.js?v=0112b"></script>
+<script src="bank_var.js?v=0112b"></script>
 <script src="vendor/math.js"></script>
 <script>
 window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: false }, options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','input'] }, svg: { fontCache: 'global' } };
@@ -1683,7 +1688,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '01.12 kl. 10.40';
+const APP_VER = '01.12 kl. 14.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2220,7 +2225,7 @@ function oktTypeOf(q){
 }
 // Rekkefølge i et tema: løst eksempel og «med hull» først (fading), så øvingene, så repetisjonsøvingene, så nye varianter
 const oktForst = q => { const t = OKT_BY[OKT_QTYPE && OKT_QTYPE[q.id]]; return t && t.forst && t.forst.includes(q.id); };
-const oktRank = q => q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
+const oktRank = q => q.ovark ? (/^Viktig/.test(q.merke||'') ? 0.8 : 1.2) : q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
 const oktQs = tid => Q.filter(q=>oktTypeOf(q)===tid).sort((a,b)=>(oktRank(a)-oktRank(b)) || String(a.oving).localeCompare(String(b.oving), 'nb', {numeric:true}) || String(a.nr).localeCompare(String(b.nr), 'nb', {numeric:true}));
 const oktKey = f => f==='matte' ? 'okt' : 'okt_'+f;
 function oktState(f){ f = f || OKT_FAG; const r = (STATE.settings||{})[oktKey(f)] || {};
@@ -2721,6 +2726,7 @@ function isNew(q){ return fagOf(q)!=='matte'; }
 function srcHtml(q){
   if(q.ovpdf) return `<div class="srcline"><span class="pill good">Øving fra emnet</span> <a class="btn small sec" href="${esc(q.ovpdf)}" target="_blank" rel="noopener">Åpne løsningsforslaget</a></div>`;
   if(q.egen) return `<div class="srcline"><span class="pill mute">Egenlaget treningsspørsmål</span> ${q.type?`<span class="pill">${esc(q.type)}</span>`:''} <span class="small">Kilde: <a href="${q.src.pdf}" target="_blank" rel="noopener">${esc(q.src.doc)}, ${esc(q.src.label)}</a></span></div>`;
+  if(q.ovark) return `<div class="srcline"><span class="pill good">Øving fra emnet</span> <span class="small">${esc(SETS[q.oving].navn)}, oppgave ${esc(q.src.oppg)}${q.merke?' · '+esc(q.merke):''} · <a href="${q.src.pdf}#page=${q.src.page}" target="_blank" rel="noopener">${esc(q.src.doc)}, s. ${q.src.page}</a></span></div>`;
   if(q.src) return `<div class="srcline"><span class="pill good">Original eksamensoppgave</span> <span class="small">Oppgave ${esc(q.src.oppg)} · ${q.maxp} poeng · <a href="${q.src.pdf}#page=${q.src.page}" target="_blank" rel="noopener">${esc(q.src.doc)}, s. ${q.src.page}</a></span></div>`;
   return '';
 }
@@ -2729,6 +2735,13 @@ function mekTekstHtml(t){ return String(t||'').replace(/\s(?=\d\)\s?[A-ZÆØÅ])
 function renderSegs(q, mode){
   let html = srcHtml(q);
   const mt = window.MEK_TEKST && MEK_TEKST[q.id];
+  if(mt && mt.blokker){ // øving: tekst og figurer i samme rekkefølge som på arket, deretter ett svarfelt per deloppgave
+    const fig = b => `<figure class="qfig bred${b.ark?' ark':''}"><img class="zoom" src="${esc(b.src)}" width="${b.w}" height="${b.h}" style="max-width:min(100%,${Math.round(b.w/(b.ark?1.55:2.1))}px)" alt="${b.ark?'Oppgaven':'Figur'} til ${esc(SETS[q.oving].navn)}, oppgave ${esc(q.src.oppg)}" title="Klikk for å forstørre"><figcaption>${b.ark?'Utsnitt av oppgavearket (formlene i teksten kan ikke gjengis som tekst)':'Figur fra oppgavearket'} · klikk for å forstørre</figcaption></figure>`;
+    html += `<div class="qprompt ovtekst">${mt.blokker.map(b=> b.t==='fig' ? fig(b) : `<p${/^[a-j]\)/.test(b.txt)?' class="delopp"':/^•/.test(b.txt)?' class="punkt"':''}>${mdInline(b.txt)}</p>`).join('')}</div>`;
+    if(mt.svfig && mt.svfig.length) html += `<details class="svarant"><summary>Vis svarantydningen fra oppgavearket (kontrollsvar)</summary>${mt.svfig.map(f=>`<img src="${esc(f.src)}" width="${f.w}" height="${f.h}" style="max-width:min(100%,${Math.round(f.w/2.1)}px);height:auto" alt="Svarantydning fra oppgavearket">`).join('')}</details>`;
+    q.fields.forEach(f=>{ html += (f.del ? `<div class="dellab">Deloppgave ${esc(f.del)})</div>` : '') + newFieldHtml(q, f, mode); });
+    return html;
+  }
   if(mt){ // 1) oppgavetekst som tekst, 2) hele figuren, 3) svarfelt
     if(mt.felles) html += `<div class="qfelles"><span class="small muted">Felles opplysninger for oppgave ${esc(String(q.src.oppg).replace(/\(.*/,''))}</span>${mekTekstHtml(mt.felles)}</div>`;
     html += `<div class="qprompt">${mekTekstHtml(mt.tekst)}</div>`;
@@ -2800,17 +2813,20 @@ function newFasitHtml(q, f){
   let h = '';
   if(q.note) h += `<p class="warnnote" style="margin:0 0 10px">${mdInline(q.note)}</p>`;
   if(q.lf){
-    h += `<h4>Offisielt løsningsforslag</h4><p class="small" style="margin:0 0 6px"><a href="${q.lf.pdf}#page=${q.lf.pages[0]}" target="_blank" rel="noopener">${esc(q.lf.doc)}, s. ${q.lf.pages.join(', ')}</a> · ${esc(q.lf.oppg)}${q.src?`, del ${esc(q.src.oppg)}`:''}. Forklaringen følger fremgangsmåten der.</p>`;
-    h += `<p class="rightanswer">Fasit${q.fields.length>1?' – felt '+f.i:''}: ${newAnsHtml(f)}</p>`;
-    if(q.fields.length>1) h += `<details style="margin:0 0 10px"><summary class="small" style="cursor:pointer">Fasit for alle felt i deloppgaven</summary><div class="stack" style="gap:4px;margin-top:6px">${q.fields.map(x=>`<div><span class="small">Felt ${x.i}:</span> ${newAnsHtml(x)}</div>`).join('')}</div></details>`;
+    h += `<h4>Offisielt løsningsforslag</h4><p class="small" style="margin:0 0 6px"><a href="${q.lf.pdf}#page=${q.lf.pages[0]}" target="_blank" rel="noopener">${esc(q.lf.doc)}, s. ${q.lf.pages.join(', ')}</a> · ${esc(q.lf.oppg)}${q.src&&!q.ovark?`, del ${esc(q.src.oppg)}`:''}. Forklaringen følger fremgangsmåten der.</p>`;
+    if(q.ovark){ const mt2 = MEK_TEKST[q.id]; if(mt2 && mt2.svfig.length) h += `<p class="small" style="margin:0 0 4px">Kontrollsvar fra oppgavearket:</p>${mt2.svfig.map(x=>`<img src="${esc(x.src)}" width="${x.w}" height="${x.h}" style="max-width:min(100%,${Math.round(x.w/2.1)}px);height:auto;display:block;margin:0 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff" alt="Svarantydning">`).join('')}`; }
+    else h += `<p class="rightanswer">Fasit${q.fields.length>1?' – felt '+f.i:''}: ${newAnsHtml(f)}</p>`;
+    if(q.fields.length>1 && !q.ovark) h += `<details style="margin:0 0 10px"><summary class="small" style="cursor:pointer">Fasit for alle felt i deloppgaven</summary><div class="stack" style="gap:4px;margin-top:6px">${q.fields.map(x=>`<div><span class="small">Felt ${x.i}:</span> ${newAnsHtml(x)}</div>`).join('')}</div></details>`;
     if(q.explain) h += q.variant ? `<div style="margin:0 0 8px"><strong>Kort oppsummert:</strong>${mdVar(q.explain)}</div>` : `<p style="margin:0 0 8px"><strong>Kort oppsummert:</strong> ${mdInline(q.explain)}</p>`;
     const kl = window.MEK_LF && MEK_LF[q.id];
     if(kl){ const egne = kl.filter(c=>!c.felles), fel = kl.filter(c=>c.felles), bilde = c=>`<div class="lfimg"><div class="small muted">${esc(q.lf.doc)} s. ${c.side}</div><img class="zoom" src="${esc(c.src)}" width="${c.w}" height="${c.h}" alt="Løsningsforslag ${esc(q.src.oppg)}, side ${c.side}" loading="lazy" title="Klikk for å forstørre"></div>`;
-      h += `<div class="lfpages"><div class="small muted" style="margin-bottom:4px">Løsningsforslaget for denne deloppgaven (${esc(q.src.oppg)})</div>${egne.map(bilde).join('')}</div>`;
+      h += `<div class="lfpages"><div class="small muted" style="margin-bottom:4px">${q.ovark?'Løsningsforslaget for hele oppgaven':'Løsningsforslaget for denne deloppgaven'} (${esc(q.src.oppg)})</div>${egne.map(bilde).join('')}</div>`;
       if(fel.length) h += `<details class="lfpages"><summary class="small" style="cursor:pointer">Vis felles mellomregning – den viser også svar på andre deloppgaver i oppgave ${esc(String(q.src.oppg).replace(/\(.*/,''))}</summary>${fel.map(bilde).join('')}</details>`;
     } else
     h += `<details class="lfpages" open><summary class="small" style="cursor:pointer">Vis løsningsforslaget (${q.lf.pages.length} side${q.lf.pages.length>1?'r':''})</summary>${q.lf.imgs.map((s,k)=>`<div class="lfimg"><div class="small muted">${esc(q.lf.doc)} s. ${q.lf.pages[k]}</div>${zimg(s,'Løsningsforslag side '+q.lf.pages[k])}</div>`).join('')}</details>`;
     if(q.steg && q.steg.length) h += `<h4 style="margin-top:12px">Supplerende forklaring <span class="pill mute">egne mellomregninger</span></h4>${stepsHtml(q)}`;
+  } else if(q.ovark){ const mt2 = MEK_TEKST[q.id];
+    h += `<h4>Kontrollsvar</h4>` + (mt2 && mt2.svfig.length ? `<p class="small" style="margin:0 0 4px">Svarantydningen fra oppgavearket:</p>${mt2.svfig.map(x=>`<img src="${esc(x.src)}" width="${x.w}" height="${x.h}" style="max-width:min(100%,${Math.round(x.w/2.1)}px);height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff" alt="Svarantydning">`).join('')}` : `<p class="small">Oppgavearket har ingen svarantydning for denne oppgaven.</p>`);
   } else {
     h += `<p class="small" style="margin:0 0 8px"><span class="pill mute">Fasit mangler i kursmaterialet</span> Dette er et egenlaget spørsmål. Svaret bygger på <a href="${q.src.pdf}" target="_blank" rel="noopener">${esc(q.src.doc)}, ${esc(q.src.label)}</a>.</p>`;
     h += `<h4>${f.kind==='text'?'Modellsvar':f.kind==='card'?'Baksiden':'Riktig svar'}</h4><div class="rightanswer">${newAnsHtml(f)}</div>`;
@@ -4069,8 +4085,8 @@ async function boot(){
       4:['m-fordelt','fordelt last og vanntrykk'], 5:['m-fagverk','fagverk med knutepunktmetoden'], 6:['m-ramme','spenning og tøyning, snittkrefter og diagram'], 7:['m-ramme','N-, V- og M-diagram for ramme'],
       8:['m-fasthet','spenning, tøyning og forlengelse'], 9:['m-tverrsnitt','arealsenter og temperaturtøyning'], 10:['m-boy','arealsenter, annet arealmoment og bøyespenning'],
       11:['m-deform','elastisk linje og nedbøyning'], 13:['m-deform','elementærbjelkemetoden'], 14:['m-skjaer','skjærspenning']};
-    SETS.mOv = {navn:'Øvinger med løsningsforslag', kort:'Øving', info:'Regnes på papir og rettes mot løsningsforslaget', fag:'mek'};
-    const MOV = ((BM.res||{}).lfov||[]).filter(o=>MEK_OV[o.n] && (BM.topics||{})[MEK_OV[o.n][0]]).map(o=>({id:'mOv-'+o.n, fag:'mek', oving:'mOv', nr:String(o.n), maxp:10, topic:MEK_OV[o.n][0], ovpdf:o.pdf, minutter:60,
+    SETS.mOv = {navn:'Øving 8 (bare løsningsforslag)', kort:'Ø8', info:'Oppgavearket mangler i emnemappen. Regnes på papir og rettes mot løsningsforslaget', fag:'mek'};
+    const MOV = ((BM.res||{}).lfov||[]).filter(o=>MEK_OV[o.n] && (BM.topics||{})[MEK_OV[o.n][0]] && !SETS['mOv'+String(o.n).padStart(2,'0')]).map(o=>({id:'mOv-'+o.n, fag:'mek', oving:'mOv', nr:String(o.n), maxp:10, topic:MEK_OV[o.n][0], ovpdf:o.pdf, minutter:60,
       title:`Gjør øving ${o.n} (${MEK_OV[o.n][1]})`, text:`Regn øving ${o.n} på papir. Oppgaveteksten finner du i Blackboard. Rett oppgave for oppgave mot løsningsforslaget, og registrer hvordan det gikk.`,
       segs:[], fields:[{i:1, kind:'card', ans:'Åpne løsningsforslaget (lenken øverst) og rett oppgave for oppgave. Velg «Klarte selv» bare hvis du fikk til alle oppgavene uten å se i løsningen underveis.'}], hints:[], explain:'', refs:[], steg:[]}));
     Q = window.BANK.questions.concat(BM.questions||[], MOV, BF.questions||[], BV.questions||[]); TOPICS = Object.assign({}, window.BANK.topics, BM.topics||{}, BF.topics||{}); Q.forEach(q=>QBY[q.id]=q);

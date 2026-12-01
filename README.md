@@ -85,3 +85,13 @@ Fristene på Capquiz-øvingene styrer ingenting lenger. Matteøktene ordnes ette
 ## Pensumandel som faktor (30.11)
 
 Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel av pensum, ganget med det som gjenstår til 80 % mestring. Pensumandelen (`pe` i `OKT_TYPER`) er snittet av andel kompendiesider, forelesninger og øvingspoeng. Poengprognosen bruker fortsatt bare eksamensandelen.
+
+## Mekanikkøvingene i plattformen (01.12)
+
+Øving 1–7 og 9–14 ligger inne oppgave for oppgave, på samme måte som eksamenssettene: oppgavetekst som tekst, figurene fra arket, ett svarfelt per deloppgave og løsningsforslaget under «Fasit og forklaring».
+
+- `verktoy/mek_ovinger.py` leser oppgavearkene i `mek/ovpdf/` og løsningsforslagene i `mek/pdf/LF_ovNN.pdf`, og skriver `mek_ov.js`, figurene i `mek/ovfig/` og LF-sidene i `mek/lfd/ovNN_sXX.jpg`.
+- Svarantydningen på arket vises aldri i oppgaven; den ligger bak «Vis svarantydningen» og under fasit.
+- Sju oppgaver har satte formler i løpende tekst (10-1, 10-4, 11-1, 12-1, 12-2, 13-4, 14-2). De vises som utsnitt av arket, med svarantydningen hvitet ut.
+- Øving 8 har ikke oppgaveark i emnemappen og er fortsatt «regn på papir». Øving 12 har ikke løsningsforslag, og øving 6 oppgave 2 og 3 heller ikke; der vises bare kontrollsvaret.
+- I økter kommer «Viktig oppgave» fra øvingene først, deretter eksamensoppgavene, deretter frivillige øvingsoppgaver.
