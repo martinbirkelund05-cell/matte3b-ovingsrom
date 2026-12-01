@@ -7,6 +7,7 @@ Kjør fra repo-roten: python3 verktoy/mek_ovinger.py
 import pymupdf as fitz, re, json, os, sys, collections
 from PIL import Image
 UT = {}
+TEKSTIFIG = {'07-1'}     # oppgaveteksten står i en ramme ved siden av figuren: skrives som tekst og hvites ut i figuren
 BILDE = {'10-1','10-4','11-1','12-1','12-2','13-4','14-2'}
 SYM = {0x61:'α',0x62:'β',0x67:'γ',0x64:'δ',0x65:'ε',0x66:'φ',0x6a:'φ',0x6c:'λ',0x6d:'μ',0x6e:'ν',0x70:'π',0x71:'θ',0x72:'ρ',0x73:'σ',0x74:'τ',0x77:'ω',0x44:'Δ',0x53:'Σ',0x57:'Ω',
        0xb0:'°',0xb7:'•',0xb4:'×',0xbb:'≈',0xba:'≡',0xaf:'↓',0xad:'↑',0xac:'←',0xae:'→',0xa2:'′',0xa3:'≤',0xb3:'≥',0xb1:'±',0xb9:'≠',0xd7:'⋅',0xde:'⇒',0xe5:'∑',0xa5:'∞',0xb6:'∂'}
@@ -98,14 +99,16 @@ def les(nr, fil):
                     if A[0]==B[0] and A[1].y0 <= B[1].y1+30 and B[1].y0 <= A[1].y1+30 and A[1].x0 <= B[1].x1+60 and B[1].x0 <= A[1].x1+60: A[1] |= B[1]; kl.pop(b); endret = True; break
                 if endret: break
         figs = [c for c in kl if c[1].width > 55 and c[1].height > 40]
-        ifig = lambda l: any(c[0]==l['p'] and c[1].contains(fitz.Rect(l['b'])) and (l['b'][2]-l['b'][0]) < 150 for c in figs)
+        ifig = lambda l: f'{nr}-{onr}' not in TEKSTIFIG and any(c[0]==l['p'] and c[1].contains(fitz.Rect(l['b'])) and (l['b'][2]-l['b'][0]) < 150 for c in figs)
         tekst = [l for l in L if l['body'] and id(l) not in sid and not ifig(l)]
         # 4) avsnitt
         from PIL import ImageDraw
-        def klipp(pn, r, navn, hvitt, sone=None):
+        def klipp(pn, r, navn, hvitt, sone=None, tette=None):
             r = fitz.Rect(r) + (-7, -7, 7, 7); r &= d[pn].rect
             if pn==p0 and r.y0 < hl['b'][3]+1 < r.y1: r.y0 = hl['b'][3]+3                         # ikke ta med overskriften
             pm = d[pn].get_pixmap(clip=r, dpi=180); im = Image.frombytes('RGB', (pm.width, pm.height), pm.samples); dr = ImageDraw.Draw(im); kk = 180/72
+            for l in (tette or []):                                # brødtekst som stikker inn i utsnittet
+                if l['p']==pn and l['b'][2]-l['b'][0] > 60 and fitz.Rect(l['b']).intersects(r): bb = l['b']; dr.rectangle([(bb[0]-r.x0-2)*kk, (bb[1]-r.y0-1)*kk, (bb[2]-r.x0+2)*kk, (bb[3]-r.y0+1)*kk], fill='white')
             for l in hvitt:
                 if l['p']==pn and fitz.Rect(l['b']).intersects(r): bb = l['b']; dr.rectangle([(bb[0]-r.x0-4)*kk, (bb[1]-r.y0-2)*kk, (bb[2]-r.x0+40)*kk, (bb[3]-r.y0+2)*kk], fill='white')
             if sone is not None:                                   # hele svarantydningen hvites ut, og tom bunn skjæres bort
@@ -120,7 +123,7 @@ def les(nr, fil):
             t = l['tt'].strip(); samme = prev is not None and l['rad']==prev['rad']
             ny = not samme and (prev is None or l['p'] != prev['p'] or l['b'][1] - prev['b'][3] > 5.5 or re.match(r'^([a-j]\)|•|Hint|HINT|Oppgitt|Husk|Informasjon)', t))
             if ny or cur is None: cur = {'p': l['p'], 'y': l['b'][1], 'x': l['b'][0], 'l': [t]}; avs.append(cur)
-            elif cur['l'][-1].endswith('-') and t[:1].islower(): cur['l'][-1] = cur['l'][-1][:-1] + t
+            elif cur['l'][-1].endswith('-') and t[:1].islower(): cur['l'][-1] = (cur['l'][-1] if re.search(r'(^|[\s(,])[A-ZÆØÅ]-$', cur['l'][-1]) else cur['l'][-1][:-1]) + t
             else: cur['l'].append(t)
             prev = l
         for a in avs: a['txt'] = re.sub(r'\s+', ' ', ' '.join(a['l'])).strip()
@@ -141,7 +144,7 @@ def les(nr, fil):
                 blokker.append(dict(klipp(pn, fitz.Rect(64, ya, 548, yb), f'ov{nr}_{onr}_ark{pn+1}', [], sone), t='fig', p=pn, y=ya, ark=1))
             figs = []
         for j, c in enumerate(sorted(figs, key=lambda c: (c[0], c[1].y0))):
-            blokker.append(dict(klipp(c[0], c[1], f'ov{nr}_{onr}_{j+1}', svar), t='fig', p=c[0], y=c[1].y0 - 6))
+            blokker.append(dict(klipp(c[0], c[1], f'ov{nr}_{onr}_{j+1}', svar, None, tekst), t='fig', p=c[0], y=c[1].y0 - 6))
         blokker.sort(key=lambda b: (b['p'], b['y']))
         # 5) svarantydningen som bilde (formler og piler blir da riktige), én per side
         svfig = [klipp(band[0], fitz.Rect(band[4], band[1]+3, band[3]+10, band[2]), f'ov{nr}_{onr}_svar', [])] if band else []
@@ -170,7 +173,7 @@ LFS = {'01':{1:[1],2:[2],3:[3,4],4:[5],5:[6]}, '02':{1:[1],2:[2],3:[3],4:[4],5:[
        '10':{1:[1,2],2:[3,4],3:[5,6],4:[7,8,9,10]}, '11':{1:[1],2:[2],3:[3],4:[4,5],5:[6,7,8]}, '13':{1:[1,2],2:[3,4,5],3:[6,7,8],4:[9,10]}, '14':{1:[1],2:[2],3:[3,4],4:[5],5:[6,7,8],6:[9,10]}}
 # Samme oppgave gitt i en annen øving: løsningen ligger der
 LFX = {'06-4':('05',[10],'Samme oppgave som øving 5, oppgave 5.'), '06-5':('04',[4],'Samme oppgave som øving 4, oppgave 4.')}
-NOTE = {'06-1':'Løsningsforslaget som ligger i emnet dekker system (A) og (B). For system (C) finnes bare kontrollsvaret fra oppgavearket.',
+NOTE = {'11-2':'Oppgavearket oppgir ca. 328 MPa, mens løsningsforslaget regner seg fram til 326 N/mm². Forskjellen er avrunding i kildene.', '06-1':'Løsningsforslaget er fra en annen utgave av øvingen, der denne oppgaven heter «Oppgave 2 (A)» og «(B)». Det dekker system (A) og (B). For system (C) finnes bare kontrollsvaret fra oppgavearket.',
         '06-2':'Det ligger ikke løsningsforslag til denne oppgaven i emnet. Bruk kontrollsvaret fra oppgavearket.', '06-3':'Det ligger ikke løsningsforslag til denne oppgaven i emnet. Bruk kontrollsvaret fra oppgavearket.'}
 lfcache = {}
 def lfside(nr, side):
