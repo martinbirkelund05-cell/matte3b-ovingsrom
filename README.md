@@ -95,3 +95,7 @@ Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel
 - Sju oppgaver har satte formler i løpende tekst (10-1, 10-4, 11-1, 12-1, 12-2, 13-4, 14-2). De vises som utsnitt av arket, med svarantydningen hvitet ut.
 - Øving 8 har ikke oppgaveark i emnemappen og er fortsatt «regn på papir». Øving 12 har ikke løsningsforslag, og øving 6 oppgave 2 og 3 heller ikke; der vises bare kontrollsvaret.
 - I økter kommer eksamensoppgavene først. Deretter øvingene som ligner mest på eksamen (øving 7, 9-5, 10–14 og 4-1), med «Viktig oppgave» foran frivillige. Grunnleggende øvinger kommer sist, og de tre oppgavene som finnes i to øvinger (6-4, 6-5, 11-4) kommer helt til slutt.
+
+## Eksamensoppgaver holdes samlet (01.12)
+
+Deloppgavene i en eksamensoppgave i mekanikk (f.eks. H25 3a–3g) ligger i samme tema og tas i rekkefølge fra a) i økter; en økt deles ikke midt i en oppgave. Åpner man en senere deloppgave direkte, ligger svarene fra de tidligere deloppgavene bak «Trenger du svar fra tidligere deloppgaver?».

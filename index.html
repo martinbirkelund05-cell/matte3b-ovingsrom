@@ -313,6 +313,7 @@ ul.plain{margin:4px 0;padding-left:18px}
 .srcline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 .qtext.wide{max-width:none}
 .ovtekst p.delopp{margin-top:10px}.ovtekst p.punkt{margin:2px 0 2px 18px}.qfig.ark{border:0;padding:0}.qfig.ark img{margin:0}.svarant{margin:8px 0 12px;font-size:14px}.svarant summary{cursor:pointer;color:var(--accent)}.svarant img{display:block;margin-top:6px;border:1px solid var(--line);border-radius:6px;background:#fff}.dellab{font-size:13px;font-weight:600;margin:10px 0 2px}
+.tidl{margin:0 0 10px;font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:6px 10px;background:var(--card,#fff)}.tidl summary{cursor:pointer;color:var(--accent)}.tidl-r{margin:4px 0}.tidl-a{display:inline-block;margin-right:8px}
 .qfelles{border-left:3px solid var(--line,#cbd5e1);padding:2px 0 2px 10px;margin:6px 0 10px}.qfelles .small{display:block;margin-bottom:2px}.qfigs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}.qfig{margin:0;flex:1 1 300px;max-width:100%;background:#fff;border:1px solid var(--line,#e2e8f0);border-radius:6px;padding:6px;box-sizing:border-box}.qfig img{display:block;width:auto;max-width:100%;height:auto;max-height:78vh;margin:0 auto}.qfig figcaption{font-size:12px;color:#64748b;margin-top:4px;text-align:center}.qfig.bred{flex-basis:100%}
 .segimg{margin:4px 0 8px}.segimg img,.introbox img,.lfimg img{max-width:100%;height:auto;border-radius:4px;background:#fff;display:block}
 img.zoom{cursor:zoom-in}
@@ -652,6 +653,13 @@ if(/[?&]testmodus/.test(location.search)){ const P='TEST_'; ['getItem','setItem'
 // Mekanikkøvingene (oppgaveark + løsningsforslag) legges inn som egne sett, ett per øving, på samme måte som eksamenssettene.
 (function(){ const O = window.MEK_OV, B = window.BANK_MEK; if(!O || !B) return; Object.assign(B.sets, O.sets); O.questions.forEach(q=>{ q.minutter = Math.min(30, 8 + 4*q.fields.length); }); B.questions = B.questions.concat(O.questions);
   window.MEK_TEKST = Object.assign(window.MEK_TEKST||{}, O.tekst); window.MEK_LF = Object.assign(window.MEK_LF||{}, O.lf); })();
+// En eksamensoppgave (3a–3g) henger sammen: senere deloppgaver bruker svar fra de første. Alle deloppgavene legges derfor i temaet
+// som har flest poeng i oppgaven, slik at økter tar oppgaven samlet og i rekkefølge fra a).
+const oppgNokkel = q => { const m = /^(mH\d+)-(\d+)[a-z]?$/.exec(q.id||''); return m ? m[1]+'-'+m[2] : null; };
+(function(){ const B = window.BANK_MEK; if(!B) return; const G = {};
+  B.questions.forEach(q=>{ const k = oppgNokkel(q); if(k) (G[k] = G[k] || []).push(q); });
+  Object.values(G).forEach(qs=>{ const p = {}; qs.forEach(q=>{ p[q.topic] = (p[q.topic]||0) + (q.maxp||1); }); const hoved = Object.keys(p).sort((a,b)=>p[b]-p[a])[0];
+    qs.forEach(q=>{ q.topic0 = q.topic; q.topic = hoved; q.deler = qs.map(x=>x.id); }); }); })();
 (function(){ const T = window.MEK_TEKST || {}; ((window.BANK_MEK||{}).questions||[]).forEach(q=>{ const a = T[q.id] && T[q.id].alt; if(a) a.forEach((l,i)=>{ if(l && q.fields[i]) q.fields[i].labels = l; }); }); })();
 </script>
 <script>
@@ -1688,7 +1696,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '01.12 kl. 13.30';
+const APP_VER = '01.12 kl. 14.40';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2229,7 +2237,7 @@ const oktForst = q => { const t = OKT_BY[OKT_QTYPE && OKT_QTYPE[q.id]]; return t
 // med «Viktig oppgave» foran frivillige. Grunnleggende øvinger kommer sist, og oppgaver som er gitt i to øvinger tas bare én gang tidlig.
 const OV_NAER = /^mOv(07|10|11|12|13|14)-|^mOv09-5$|^mOv04-1$/, OV_DUP = /^mOv(06-4|06-5|11-4)$/;
 const ovRank = q => OV_DUP.test(q.id) ? 1.9 : (OV_NAER.test(q.id) ? 1.1 : 1.4) + (/^Viktig/.test(q.merke||'') ? 0 : 0.2);
-const oktRank = q => q.ovark ? ovRank(q) : q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
+const oktRank = q => oppgNokkel(q) ? 1 : q.ovark ? ovRank(q) : q.ovpdf ? 1.5 : q.variant ? (/^(Løst eksempel|Med hull)/.test(q.title) ? 0 : 3) : (oktOrig(q) ? (oktForst(q) ? 0.5 : 1) : 2);
 const oktQs = tid => Q.filter(q=>oktTypeOf(q)===tid).sort((a,b)=>(oktRank(a)-oktRank(b)) || String(a.oving).localeCompare(String(b.oving), 'nb', {numeric:true}) || String(a.nr).localeCompare(String(b.nr), 'nb', {numeric:true}));
 const oktKey = f => f==='matte' ? 'okt' : 'okt_'+f;
 function oktState(f){ f = f || OKT_FAG; const r = (STATE.settings||{})[oktKey(f)] || {};
@@ -2443,7 +2451,7 @@ function oktLop(s, st, opt){
   const f = OKT_FAG, L = +s.lengde || 45, fk = oktFakt(s), est = q=>qEst0(q)*fk, t = todayStr(), plan = opt && opt.plan;
   const bomIDag = new Set(oktLogg(s).filter(x=>!x.ok && iso(new Date(x.start))===t).map(x=>x.q));
   const VV = st.reduce((a,x)=>a+x.t.V,0) || 1, brukt = new Set(), G = [];
-  const del = (qs, perType) => { const ut = []; let c = [], m = 0; qs.forEach(q=>{ const e = est(q); if(c.length && (m+e>L*1.15 || (perType && oktTypeOf(q)!==oktTypeOf(c[0])))){ ut.push(c); c = []; m = 0; } c.push(q); m += e; }); if(c.length) ut.push(c); return ut; };
+  const del = (qs, perType) => { const ut = []; let c = [], m = 0; qs.forEach(q=>{ const e = est(q); if(c.length && (m+e>L*1.15 || (perType && oktTypeOf(q)!==oktTypeOf(c[0]))) && !(oppgNokkel(q) && oppgNokkel(q)===oppgNokkel(c[c.length-1]))){ ut.push(c); c = []; m = 0; } c.push(q); m += e; }); if(c.length) ut.push(c); return ut; };
   const tV = q => (OKT_BY[oktTypeOf(q)]||{}).V || 0;
   const legg = (g, qs) => { qs = qs.filter(q=>!brukt.has(q.id)); if(g.lev) qs.sort((a,b)=>tV(b)-tV(a));   // i en øving: det som gir mest på eksamen først, og ett tema per økt
     qs.sort((a,b)=>(bomIDag.has(a.id)?1:0)-(bomIDag.has(b.id)?1:0)); qs.forEach(q=>brukt.add(q.id));
@@ -2746,6 +2754,8 @@ function renderSegs(q, mode){
     q.fields.forEach(f=>{ html += (f.del ? `<div class="dellab">Deloppgave ${esc(f.del)})</div>` : '') + newFieldHtml(q, f, mode); });
     return html;
   }
+  if(mt && mode==='ov' && q.deler && q.deler.indexOf(q.id) > 0){ const for_ = q.deler.slice(0, q.deler.indexOf(q.id)).map(id=>Q.find(x=>x.id===id)).filter(Boolean);
+    html += `<details class="tidl"><summary>Trenger du svar fra tidligere deloppgaver (${esc(for_[0].nr)}${for_.length>1?'–'+esc(for_[for_.length-1].nr):''})? Vis fasit for dem</summary><p class="small muted" style="margin:6px 0">Deloppgavene bygger på hverandre. Start helst på <a href="#q-${for_[0].id}">${esc(for_[0].nr)})</a>. Har du regnet dem før, kan du hente svarene her.</p>${for_.map(x=>`<div class="tidl-r"><a href="#q-${x.id}"><strong>${esc(x.nr)})</strong></a> <span class="small">${mdInline(x.title)}:</span> ${x.fields.map(f=>`<span class="tidl-a">${newAnsHtml(f)}</span>`).join(' ')}</div>`).join('')}</details>`; }
   if(mt){ // 1) oppgavetekst som tekst, 2) hele figuren, 3) svarfelt
     if(mt.felles) html += `<div class="qfelles"><span class="small muted">Felles opplysninger for oppgave ${esc(String(q.src.oppg).replace(/\(.*/,''))}</span>${mekTekstHtml(mt.felles)}</div>`;
     html += `<div class="qprompt">${mekTekstHtml(mt.tekst)}</div>`;
