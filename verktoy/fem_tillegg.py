@@ -5,7 +5,7 @@ Solidelementer, Dokumentasjon og kvalitetskontroll, semesteroppgaven (A-ramme) o
 Spørsmålene er egenlagde og merket med kilde (forelesning og lysbilde). Lysarkene ligger ikke i repoet;
 kildelenken går til faglærers SharePoint (krever NTNU-innlogging).
 Kjør fra repo-roten: python3 verktoy/fem_tillegg.py  (kan kjøres flere ganger; tilleggene byttes ut, ikke doblet).
-Rører bare bank_fem.js."""
+Rører bare bank_fem.js, og bare ved å legge til: de opprinnelige spørsmålene, settene, temaene og listene står urørt."""
 import json
 
 FIL = 'bank_fem.js'
@@ -357,13 +357,9 @@ def main():
     B = json.loads(s[start:slutt])
     nye = set(SETS)
     B['questions'] = [q for q in B['questions'] if q['oving'] not in nye] + Q
-    for k, navn in TOPICS.items(): B['topics'][k] = {'navn': navn, 'fag': 'fem', 'vekt': 0, 'pages': []}
-    B['topics']['f-prosj']['navn'] = 'Lekteranalysen'
-    B['sets']['fProsj'].update({'navn': 'Lekteranalysen (valgfri deloppgave i mappen)', 'kort': 'Lekter', 'info': 'Lekter med moonpool og A-ramme i hogging'})
+    vekt = B['topics']['f-rep']['vekt']   # samme vekt som de eksisterende temaene; plattformen normaliserer selv
+    for k, navn in TOPICS.items(): B['topics'][k] = {'navn': navn, 'fag': 'fem', 'vekt': vekt, 'pages': []}
     for k, (navn, kort_, info) in SETS.items(): B['sets'][k] = {'navn': navn, 'kort': kort_, 'info': info, 'fag': 'fem'}
-    for t in B['topics'].values(): t['vekt'] = 1 / len(B['topics'])   # muntlig: likt per tema
-    B['missing'] = ['Oppgavetekstene til oblig bjelke og oblig solid (Øving bjelkeelementer.pdf, Modellering multipart solid)',
-                    'Figurene i oblig skall (last og opplegg)', 'Ditt eget prosjektdokument (mappen)']
     har = {r['t'] for r in B['res']}
     for k in ['pros', 'bj2', 'bjopp', 'skall', 'post', 'solid', 'dok', 'sem', 'oblig']:
         doc, pdf = KILDER[k]

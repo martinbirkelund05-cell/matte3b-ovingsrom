@@ -100,15 +100,14 @@ Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel
 
 Deloppgavene i en eksamensoppgave i mekanikk (f.eks. H25 3a–3g) ligger i samme tema og tas i rekkefølge fra a) i økter; en økt deles ikke midt i en oppgave. Åpner man en senere deloppgave direkte, ligger svarene fra de tidligere deloppgavene bak «Trenger du svar fra tidligere deloppgaver?».
 
-## Elementmetoden: forelesningene fra SharePoint og muntlig-formatet (07.12)
+## Elementmetoden: tillegg fra SharePoint-forelesningene og spørsmålsarket (07.12)
 
-Forelesningene som bare lå som SharePoint-lenker i Canvas er lest og lagt inn som 121 nye spørsmål i ni nye sett: Spørsmålsarket (40 flashcards, ett per stikkord fra faglærers gjennomgang av muntlig), Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. Banken har nå 174 spørsmål i 13 temaer med lik vekt.
+Rent tillegg: ingenting som lå i plattformen fra før er endret. De 53 opprinnelige spørsmålene, settene, temaene, planaktivitetene og prøvemuntlig står som før.
 
-- `verktoy/fem_tillegg.py` skriver tilleggene inn i `bank_fem.js`. Det kan kjøres flere ganger. De 53 opprinnelige spørsmålene er uendret.
+- 121 nye spørsmål i ni nye sett i `bank_fem.js`: Spørsmålsarket (40 flashcards, ett per stikkord fra faglærers gjennomgang av muntlig), Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. Banken har 174 spørsmål, og 67 av de nye er flashcards.
+- `verktoy/fem_tillegg.py` skriver tilleggene inn i `bank_fem.js`. Det kan kjøres flere ganger og legger bare til.
+- Ni nye planaktiviteter for Elementmetoden, lagt sist i lista i `index.html`. Det er den eneste endringen i `index.html`.
 - Hvert spørsmål er merket med forelesning og lysbilde. Lysarkene ligger ikke i repoet; kildelenken går til faglærers SharePoint og krever NTNU-innlogging.
-- Semesteroppgaven er styrkeverifikasjon av A-ramma (dynamisk faktor 1,3, materialfaktor 1,05, to posisjoner, maksimal sylinderkraft). Lekteranalysen er en valgfri deloppgave, og settet har fått nytt navn.
-- Tall merket «egen utregning» er regnet ut her og står ikke i kursmaterialet: håndoverslagene for A-ramma (mål lest av tegningene), skjærparameteren for den korte bjelken og spenningskonsentrasjonen for platen med hull.
-- Planen for Elementmetoden: 5-minutters presentasjon av eget prosjekt er tatt ut, fordi faglærer har sagt at muntlig er 20 minutter med bare spørsmål, og at det ikke spørres om egen rapport. I stedet: skisse og håndkontroll av A-ramma.
-- Prøvemuntlig: 20 spørsmål med ett minutt hver, uten regneoppgaver, fordi muntlig er spørsmål og svar med høy frekvens. Oppfølgingsspørsmålene følger beregningsprosedyren.
+- Tall merket «egen utregning» står ikke i kursmaterialet: håndoverslagene for A-ramma (mål lest av tegningene), skjærparameteren for den korte bjelken og spenningskonsentrasjonen for platen med hull.
 - Ikke lest: oppgavetekstene til oblig bjelke og oblig solid, og figurene i oblig skall.
 - Matte 3B og Mekanikk 1 er ikke rørt.
