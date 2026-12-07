@@ -618,6 +618,9 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 /* ---- Sidemeny, faner og tilbake ---- */
 .side a.sub{padding:5px 10px 5px 24px;font-size:13px;color:var(--muted)}.side a.sub.active{color:var(--accent)}
 #backbar{margin:0 0 10px}.backlink{display:inline-block;background:none;border:0;padding:4px 0;font:inherit;font-size:14px;color:var(--accent);text-decoration:none;cursor:pointer}.backlink:hover{text-decoration:underline}
+.pg-klipp{margin:0 auto 18px;max-width:640px;width:100%}.pg-klipp-b{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:#fff}.pg-klipp-b img{position:absolute;max-width:none;height:auto;display:block}.pg-klipp-b svg{position:absolute;inset:0;width:100%;height:100%}.pg-klipp-b.egen svg{position:static;display:block;width:100%;height:auto}
+.pg-ring{fill:none;stroke:#d9480f;stroke-width:5}.pg-pil{stroke:#d9480f;stroke-width:5}.pg-merk{font:600 30px system-ui,sans-serif;fill:#d9480f;paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round}.pg-klipp figcaption{margin-top:6px;text-align:center}
+.pg-flash:not(.snudd) .pg-klipp{margin-bottom:6px}
 /* Huskerom */
 .hr-hus{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hr-romkort{position:relative;display:grid;gap:4px;justify-items:start;text-align:left;padding:16px 16px 14px;border:1px solid var(--line);border-top:4px solid var(--rf);border-radius:var(--r);background:var(--surface);color:var(--fg);cursor:pointer;font:inherit}.hr-romkort:hover{border-color:var(--rf);box-shadow:0 6px 18px rgba(0,0,0,.07)}
 .hr-nr{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:12px;color:var(--muted)}.hr-ikoner{font-size:20px;letter-spacing:2px;margin-bottom:4px}.hr-prikker{display:flex;gap:5px;margin-top:6px}.hr-prikker i{width:9px;height:9px;border-radius:50%;background:var(--line)}.hr-prikker i.ok{background:var(--good)}.hr-prikker i.bad{background:var(--bad)}
@@ -709,6 +712,7 @@ window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1
 </script>
 <script src="bank_fem.js?v=0112c"></script>
 <script src="bank_fem_pugg.js?v=0712c"></script>
+<script src="fem_figurer.js?v=0712a"></script>
 <script src="huskerom.js?v=0712b"></script>
 <script src="huskerom3d.js?v=0712b"></script>
 <script src="bank_var.js?v=0112c"></script>
@@ -1744,7 +1748,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '07.12 kl. 16.30';
+const APP_VER = '07.12 kl. 17.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -4108,13 +4112,22 @@ function renderFemPugg(main){
   main.querySelectorAll('[data-pg-go]').forEach(b=>b.onclick = ()=>puggStart({tema:b.dataset.pgGo, modus:'bland'}));
 }
 const PUGG_SKRIV = ()=>{ try{ return localStorage.getItem('pg_skriv')==='1'; }catch(_){ return false; } };
+// Figurutklipp i selve spørsmålet (fem_figurer.js): klippet slik at fasiten ikke vises, med markering av hva som skal finnes
+function puggFigur(q){ const f = (window.FEM_FIG||{})[q.id]; if(!f) return '';
+  const hjelp = f.hjelp ? `<figcaption class="small muted">${esc(f.hjelp)}</figcaption>` : '';
+  if(f.svg) return `<figure class="pg-klipp"><div class="pg-klipp-b egen">${f.svg}</div>${hjelp}</figure>`;
+  const [x0,y0,x1,y1] = f.klipp, cw = (x1-x0)/100, ch = (y1-y0)/100, bw = f.st[0]*cw, bh = f.st[1]*ch, VW = 1000, VH = Math.round(1000*bh/bw), X = x=>((x-x0)/(x1-x0)*VW).toFixed(1), Y = y=>((y-y0)/(y1-y0)*VH).toFixed(1);
+  const m = (f.merker||[]).map(o=> o.ring ? `<circle cx="${X(o.ring[0])}" cy="${Y(o.ring[1])}" r="${(o.ring[2]/100/cw*VW).toFixed(1)}" class="pg-ring"/>`
+    : o.pil ? `<line x1="${X(o.pil[0])}" y1="${Y(o.pil[1])}" x2="${X(o.pil[2])}" y2="${Y(o.pil[3])}" class="pg-pil" marker-end="url(#pgpil)"/>`
+    : `<text x="${X(o.tekst[0])}" y="${Y(o.tekst[1])}" class="pg-merk" text-anchor="middle">${esc(o.tekst[2])}</text>`).join('');
+  return `<figure class="pg-klipp" style="max-width:${Math.min(640, Math.round(bw*1.25))}px"><div class="pg-klipp-b" style="aspect-ratio:${bw.toFixed(1)}/${bh.toFixed(1)}"><img src="${f.img}" alt="${esc(q.title||'Figur')}" style="width:${(100/cw).toFixed(3)}%;left:${(-x0/cw).toFixed(3)}%;top:${(-y0/ch).toFixed(3)}%">${m?`<svg viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><defs><marker id="pgpil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9480f"/></marker></defs>${m}</svg>`:''}</div>${hjelp}</figure>`; }
 function puggKort(main){
   const P = PUGG, q = QBY[P.ko[P.i]], f = q.fields[0], kind = puggKind(q), F = FAG.fem, tn = shortTopic((TOPICS[q.topic]||{}).navn || '');
   if(P.cur && P.cur.q===q.id && P.cur.ferdig){ P.i++; P.cur = null; return renderFemPugg(main); }   // siden ble tegnet på nytt etter at kortet var besvart
   if(!P.cur || P.cur.q!==q.id) P.cur = {q:q.id, rekke: f.kind==='mc' ? f.opts.map((o,k)=>k).sort(()=>Math.random()-0.5) : null, ferdig:false};
   const C = P.cur, igjen = P.om[q.id] ? `<span class="pill warn">Kommer igjen</span>` : '';
   const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = /figur/i.test(q.type||'');   // lysbildene inneholder ofte svaret, så de vises først sammen med fasiten. Unntak: figurspørsmål, der figuren er selve spørsmålet
-  const figs = figFor ? figHtml : '', figEtter = !figFor && figHtml ? `<details class="pg-fig"><summary class="small">Vis lysbildet fra kilden</summary>${figHtml}</details>` : '';
+  const klipp = puggFigur(q), figs = klipp || (figFor ? figHtml : ''), figEtter = (klipp || !figFor) && figHtml ? `<details class="pg-fig"><summary class="small">Vis lysbildet fra kilden</summary>${figHtml}</details>` : '';
   let svar;
   if(kind==='mc') svar = `<div class="pg-opts">${C.rekke.map((k,n)=>`<button class="pg-opt" data-k="${k}"><span class="pg-key">${n+1}</span><span>${mdInline(f.opts[k])}</span></button>`).join('')}</div>`;
   else if(kind==='skriv') svar = `<div class="pg-inn"><input type="text" id="pg-inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${f.kind==='expr'?'Skriv tallet':'Skriv svaret'}" ${f.kind==='expr'?'inputmode="decimal"':''}>${f.unit?`<span class="small muted">${esc(f.unit)}</span>`:''}<button class="btn primary" id="pg-sjekk">Sjekk</button></div><button class="btn small ghost" id="pg-vetikke" style="margin-top:8px">Vet ikke</button>`;

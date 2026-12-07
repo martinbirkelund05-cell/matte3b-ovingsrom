@@ -140,3 +140,7 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 - Hvert rom kan åpne de tilhørende kortene i Pugg. Rommene finnes også som kart i 2D, som brukes hvis 3D ikke kan startes.
 - Filer: `huskerom.js` (innhold), `huskerom3d.js` (huset), `vendor/three.min.js` (three.js 0.160, lastes først når huset åpnes).
 - Grunnlag: Ondřej 2025 (metaanalyse, stor effekt mot repetering for ting i rekkefølge, men svak studiekvalitet), Legge m.fl. 2012 (virtuelle bygg virker like godt som kjente steder etter fem minutter), Wagner m.fl. 2021 (daglig trening gir varige minner).
+
+## Figurutklipp i spørsmålene (07.12)
+
+Spørsmål i Elementmetoden som viser til en figur, får figuren klippet inn i selve spørsmålet (`fem_figurer.js`). Utklippet er beskåret slik at fasiten ikke står i bildet, og røde ringer og korte tekster viser hva som skal finnes. Hele lysbildet ligger fortsatt under «Vis lysbildet fra kilden» etter at du har svart. Der lysbildet ikke ligger i repoet (forelesningene på SharePoint), brukes en egen skisse for de spørsmålene som kan tegnes ut fra oppgaveteksten.
