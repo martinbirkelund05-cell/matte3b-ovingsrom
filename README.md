@@ -130,3 +130,14 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 - Tall merket «egen utregning» står ikke i kursmaterialet: håndoverslagene for A-ramma (mål lest av tegningene), skjærparameteren for den korte bjelken og spenningskonsentrasjonen for platen med hull.
 - Ikke lest: oppgavetekstene til oblig bjelke og oblig solid, og figurene i oblig skall.
 - Matte 3B er ikke rørt.
+
+## Elementmetoden: utdypende forklaring på alle kort (07.12)
+
+Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke bare en kort setning: hvorfor svaret er slik, et eksempel fra A-ramma eller øvingene, og hva faglærers lysark sier.
+
+- De 224 kortene som lå i `bank_fem.js` og `bank_fem_pugg.js` fra før, får forklaringen fra den nye fila `bank_fem_forklaring.js`. Kildefilene til kortene er ikke endret.
+- Forklaringene skrives i `verktoy/fem_forklaringer_felles.js`, og `node verktoy/fem_forklaring_bygg.js` lager `bank_fem_forklaring.js`.
+- Hver forklaring er knyttet til kort-id og starten av spørsmålsteksten. Endres eller flyttes et kort, faller forklaringen bort i stedet for å havne på feil kort.
+- På flervalg legges forklaringen til begrunnelsen for riktig alternativ, slik at den vises både når du svarer riktig og feil.
+- Eneste endring i `index.html` er én linje som laster den nye fila.
+- Forklaringene til prosjektkortene («forsvar prosjektet») er holdt generelle. Bruk tallene og valgene fra din egen besvarelse der kortet beskriver en bestemt løsning.
