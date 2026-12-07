@@ -640,6 +640,10 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 .pg-fb{margin-top:16px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--grey-soft)}.pg-fb.ok{border-color:var(--good);background:var(--good-soft)}.pg-fb.bad{border-color:var(--bad);background:var(--bad-soft)}.pg-fb.noy{background:transparent;border:0;padding:0}
 .pg-rett{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:grid;gap:6px;font-size:15.5px;line-height:1.5}.pg-rett p{margin:0 0 6px}.pg-rett p:last-child{margin:0}
 .pg-kort textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);resize:vertical}.pg-kort textarea:focus{outline:2px solid var(--accent);outline-offset:1px}.pg-mitt{background:var(--grey-soft)}.pg-arsak{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.pg-arsak .btn{justify-content:flex-start;padding:10px 12px}.pg-arsak .btn.ghost{grid-column:1/-1;justify-content:center}
+.pg-flash:not(.snudd){min-height:340px;display:flex;flex-direction:column;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s}.pg-flash:not(.snudd):hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.11)}
+.pg-flash:not(.snudd) .pg-q{flex:1;display:grid;place-content:center;text-align:center;font-size:23px;margin:10px 0 18px}.pg-flash #pg-skrivboks{margin-bottom:12px}.pg-flashknapper{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pg-flash.snudd{animation:pgsnu .38s ease}.pg-flash.snudd .pg-q{font-size:15px;font-weight:400;color:var(--muted);margin-bottom:12px}.pg-flash.snudd .pg-baksvar{font-size:18px;line-height:1.55;padding:18px 20px;border-color:var(--fc,var(--accent))}
+@keyframes pgsnu{0%{transform:perspective(1200px) rotateY(-90deg)}100%{transform:perspective(1200px) rotateY(0)}}@media(prefers-reduced-motion:reduce){.pg-flash.snudd{animation:none}}
 .pg-src{margin:10px 0 0}.pg-fig{margin-top:10px}.pg-fig summary{cursor:pointer;color:var(--accent)}.pg-fig img{max-width:100%;height:auto;margin-top:8px}
 .pg-vurd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pg-vurd .btn{justify-content:center;padding:12px 8px;font-size:15px}
 .pg-vurd [data-v=bad]:hover{border-color:var(--bad);background:var(--bad-soft)}.pg-vurd [data-v=del]:hover{border-color:var(--warn);background:var(--warn-soft)}.pg-vurd [data-v=ok]:hover{border-color:var(--good);background:var(--good-soft)}
@@ -1724,7 +1728,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '07.12 kl. 14.20';
+const APP_VER = '07.12 kl. 15.10';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -4078,7 +4082,7 @@ function renderFemPugg(main){
       <li><strong>Forklaring med en gang.</strong> Flervalg forklarer hvorfor alternativet du valgte er feil, ikke bare hva som er riktig.</li>
       <li><strong>Skriv først, se fasiten etterpå.</strong> På flashcards skriver du svaret med egne ord, sammenligner med fasiten og velger hva du eventuelt bommet på. Lysbilder fra kilden vises først etter at du har svart.</li><li><strong>Forklar høyt.</strong> Eksamen er muntlig. Bruk Prøvemuntlig når kortene sitter.</li>
     </ul>
-    <p style="margin:10px 0 0">Tre former: <strong>flashcards</strong> (du skriver svaret og vurderer deg selv mot fasiten), <strong>flervalg</strong> (rettes automatisk) og <strong>skriv inn</strong> (korte svar og tall, rettes automatisk). Hvert kort tester ett begrep. Svarene teller i samme mestring, plan og synk som resten av plattformen.</p></div></details>`;
+    <p style="margin:10px 0 0">Tre former: <strong>flashcards</strong> (tenk ut svaret, snu kortet og vurder deg selv; du kan velge å skrive svaret først), <strong>flervalg</strong> (rettes automatisk) og <strong>skriv inn</strong> (korte svar og tall, rettes automatisk). Hvert kort tester ett begrep. Svarene teller i samme mestring, plan og synk som resten av plattformen.</p></div></details>`;
   bindFolds(main);
   const lagre = async o => { await saveDoc('settings', 'pugg_fem', Object.assign(puggInst(), o)); route(); };
   $('#pg-start').onclick = ()=>puggStart();
@@ -4087,6 +4091,7 @@ function renderFemPugg(main){
   main.querySelectorAll('[data-pg-tema]').forEach(b=>b.onclick = ()=>lagre({tema:b.dataset.pgTema}));
   main.querySelectorAll('[data-pg-go]').forEach(b=>b.onclick = ()=>puggStart({tema:b.dataset.pgGo, modus:'bland'}));
 }
+const PUGG_SKRIV = ()=>{ try{ return localStorage.getItem('pg_skriv')==='1'; }catch(_){ return false; } };
 function puggKort(main){
   const P = PUGG, q = QBY[P.ko[P.i]], f = q.fields[0], kind = puggKind(q), F = FAG.fem, tn = shortTopic((TOPICS[q.topic]||{}).navn || '');
   if(P.cur && P.cur.q===q.id && P.cur.ferdig){ P.i++; P.cur = null; return renderFemPugg(main); }   // siden ble tegnet på nytt etter at kortet var besvart
@@ -4097,10 +4102,10 @@ function puggKort(main){
   let svar;
   if(kind==='mc') svar = `<div class="pg-opts">${C.rekke.map((k,n)=>`<button class="pg-opt" data-k="${k}"><span class="pg-key">${n+1}</span><span>${mdInline(f.opts[k])}</span></button>`).join('')}</div>`;
   else if(kind==='skriv') svar = `<div class="pg-inn"><input type="text" id="pg-inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${f.kind==='expr'?'Skriv tallet':'Skriv svaret'}" ${f.kind==='expr'?'inputmode="decimal"':''}>${f.unit?`<span class="small muted">${esc(f.unit)}</span>`:''}<button class="btn primary" id="pg-sjekk">Sjekk</button></div><button class="btn small ghost" id="pg-vetikke" style="margin-top:8px">Vet ikke</button>`;
-  else svar = `<textarea id="pg-ta" rows="3" placeholder="Skriv svaret ditt med egne ord. Stikkord holder."></textarea><div class="row" style="gap:10px;margin-top:10px;align-items:center"><button class="btn primary" id="pg-snu">Sjekk mot fasit <span class="pg-key lys">enter</span></button><button class="btn small ghost" id="pg-vetikke">Vet ikke</button></div>`;
+  else svar = `<div id="pg-skrivboks" ${PUGG_SKRIV()?'':'hidden'}><textarea id="pg-ta" rows="2" placeholder="Skriv svaret ditt med egne ord. Stikkord holder."></textarea></div><div class="pg-flashknapper"><button class="btn primary big" id="pg-snu">Snu kortet <span class="pg-key lys">mellomrom</span></button><button class="btn small ghost" id="pg-skrivvalg">${PUGG_SKRIV()?'Uten skriving':'Skriv svaret først'}</button></div>`;
   main.innerHTML = `<div class="pg-top"><div class="row between"><span class="small muted">${P.tittel?esc(P.tittel)+' · ':''}Kort ${P.i+1} av ${P.ko.length}</span><button class="btn small ghost" id="pg-avslutt">Avslutt runden</button></div>
     <div class="prog" style="margin:6px 0 0"><i style="width:${Math.round(P.i/P.ko.length*100)}%;background:${F.farge}"></i></div></div>
-  <div class="card pg-kort" style="--fc:${F.farge}">
+  <div class="card pg-kort${kind==='kort'?' pg-flash':''}" id="pg-kortet" style="--fc:${F.farge}">
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="pill" style="background:${F.farge}22;color:${F.farge}">${esc(tn)}</span><span class="pill mute">${esc(PUGG_MODI[kind])}</span>${igjen}</div>
     <div class="pg-q">${mdBlock(q.text || q.title)}</div>${figs}
     <div id="pg-svar">${svar}</div>
@@ -4132,18 +4137,20 @@ function puggKort(main){
     $('#pg-sjekk').onclick = ()=>sjekk(false); $('#pg-vetikke').onclick = ()=>sjekk(true);
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); sjekk(false); } });
   } else {
-    const ta = $('#pg-ta'); ta.focus();
-    const snu = vetIkke => { const mitt = ta.value.trim(); if(!mitt && !vetIkke){ toast('Skriv et svar først, eller velg «Vet ikke»'); ta.focus(); return; }
-      sv.hidden = true; fb.hidden = false; fb.className = 'pg-fb noy'; if(document.activeElement) document.activeElement.blur();
-      fb.innerHTML = `${mitt?`<div class="pg-rett pg-mitt" style="margin-top:0"><span class="small muted">Ditt svar</span><div>${mdBlock(mitt)}</div></div>`:''}<div class="pg-rett"${mitt?'':' style="margin-top:0"'}><span class="small muted">Fasit</span><div>${puggFasit(q)}</div>${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div>${figEtter}${puggKilde(q)}
-        <div id="pg-vurdering">${vetIkke ? '' : `<p class="small" style="margin:14px 0 6px"><strong>Fikk du med det viktige?</strong></p>
+    const ta = $('#pg-ta'), kortet = $('#pg-kortet'); if(PUGG_SKRIV()) ta.focus();
+    const snu = vetIkke => { if(kortet.classList.contains('snudd')) return; const mitt = PUGG_SKRIV() ? ta.value.trim() : '';
+      kortet.classList.add('snudd'); sv.hidden = true; fb.hidden = false; fb.className = 'pg-fb noy'; if(document.activeElement) document.activeElement.blur();
+      fb.innerHTML = `${mitt?`<div class="pg-rett pg-mitt" style="margin-top:0"><span class="small muted">Ditt svar</span><div>${mdBlock(mitt)}</div></div>`:''}<div class="pg-rett pg-baksvar"${mitt?'':' style="margin-top:0"'}><span class="small muted">Fasit</span><div>${puggFasit(q)}</div>${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div>${figEtter}${puggKilde(q)}
+        <div id="pg-vurdering">${vetIkke ? '' : `<p class="small" style="margin:14px 0 6px"><strong>Kunne du det?</strong></p>
         <div class="pg-vurd"><button class="btn" data-v="ok"><span class="pg-key">1</span> Klarte det</button><button class="btn" data-v="del"><span class="pg-key">2</span> Delvis</button><button class="btn" data-v="bad"><span class="pg-key">3</span> Klarte det ikke</button></div>`}</div>`;
       typeset(fb);
       const arsak = v => { $('#pg-vurdering').innerHTML = `<p class="small" style="margin:14px 0 6px"><strong>Hva bommet du på?</strong></p><div class="pg-arsak">${Object.entries(PUGG_ARSAK).map(([k,n],x)=>`<button class="btn" data-a="${k}"><span class="pg-key">${x+1}</span> ${n}</button>`).join('')}<button class="btn ghost" data-a="">Hopp over</button></div>`;
         fb.querySelectorAll('[data-a]').forEach(b=>b.onclick = async ()=>{ fb.querySelectorAll('[data-a]').forEach(x=>x.disabled = true); await logg(v!=='bad', v==='del'); if(b.dataset.a) await puggBom(q, b.dataset.a); neste(); }); };
       if(vetIkke) arsak('bad');
       fb.querySelectorAll('[data-v]').forEach(b=>b.onclick = async ()=>{ const v = b.dataset.v; if(v==='ok'){ await logg(true, false); neste(); } else arsak(v); }); };
-    $('#pg-snu').onclick = ()=>snu(false); $('#pg-vetikke').onclick = ()=>snu(true);
+    $('#pg-snu').onclick = e=>{ e.stopPropagation(); snu(false); };
+    $('#pg-skrivvalg').onclick = e=>{ e.stopPropagation(); const på = !PUGG_SKRIV(); try{ localStorage.setItem('pg_skriv', på?'1':'0'); }catch(_){} $('#pg-skrivboks').hidden = !på; e.currentTarget.textContent = på ? 'Uten skriving' : 'Skriv svaret først'; if(på) ta.focus(); };
+    kortet.addEventListener('click', e=>{ if(kortet.classList.contains('snudd') || e.target.closest('textarea,button,a,summary')) return; snu(false); });
     ta.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); snu(false); } });
   }
   $('#pg-avslutt').onclick = async ()=>{ if(P.cur && P.cur.vent) await P.cur.vent(); P.ko.length = Math.min(P.ko.length, P.i + (P.cur && P.cur.ferdig ? 1 : 0)); P.i = P.ko.length; if(!P.svar.length){ PUGG = null; } route(); };
@@ -4169,6 +4176,7 @@ document.addEventListener('keydown', e=>{
   if(location.hash!=='#pugg' || !PUGG || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const neste = $('#pg-neste'), a = document.querySelectorAll('.pg-arsak [data-a]:not(:disabled)'), v = document.querySelectorAll('.pg-vurd [data-v]'), o = document.querySelectorAll('.pg-opt:not(:disabled)');
+  const snuK = $('#pg-snu'); if(snuK && !$('#pg-kortet.snudd') && (e.key===' ' || e.key==='Enter')){ e.preventDefault(); snuK.click(); return; }
   if(e.key==='Enter'){ if(neste){ e.preventDefault(); neste.click(); } else if(a.length){ e.preventDefault(); a[a.length-1].click(); } return; }
   if(/^[1-4]$/.test(e.key)){ const L = a.length ? [...a].slice(0,-1) : v.length ? [...v] : [...o]; if(L[+e.key-1]){ e.preventDefault(); L[+e.key-1].click(); } }
 });
