@@ -145,3 +145,9 @@ Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke b
 ## Elementmetoden: forståelse og sammenheng (07.12)
 
 Nytt sett `fForst` med 32 kort som ikke spør «hva er X», men hvorfor, hva det brukes til og hvordan flere temaer henger sammen. Eksempler: hvorfor forskyvningen konvergerer før spenningen, hva du gjør med 600 MPa i et hjørne, hvorfor bonded kontakt i T-stubben ikke er konservativt, og hvorfor håndregningen av toppbjelken gir et intervall. Hvert kort har et svar som kan sies høyt, og en utdyping som kobler til A-ramma, øvingene og lysarkene. Kortene ligger i `verktoy/fem_sammenheng.py` og legges inn av `verktoy/fem_tillegg.py`. De ligger under temaet «Elementmetodens grunnlag» i Pugg og som eget punkt i planen.
+
+## Elementmetoden: figurer vises der spørsmålet viser til dem (07.12)
+
+- Kort som viser til en figur, viser nå figuren sammen med spørsmålet. Det gjelder `fRep-4`, `fRep-6`, `fRand-7` og `fMesh-8`, som hadde bildet gjemt til etter svaret, og åtte tilleggskort som manglet figur.
+- Tilleggskortene har fått egne skisser i `fem/img/egen_*.svg` (symmetrisnitt, landgang, kilsveis, node med fire elementer, A-ramma fra siden og forfra, kasseprofil). Lysarkene fra SharePoint ligger ikke i repoet, så skissene er tegnet på nytt.
+- Styres av feltet `figFor` på kortet. Kort som bare oppgir lysbildet som kilde, for eksempel «(lysbilde 5)», viser fortsatt lysbildet først sammen med fasiten, fordi lysbildet ofte inneholder svaret.

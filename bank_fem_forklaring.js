@@ -8,4 +8,5 @@ const M = new Map(B.questions.map(q=>[q.id, q]));
 F.forEach(([id, vakt, t])=>{ const q = M.get(id); if(!q || !String(q.text||'').startsWith(vakt)) return; const f = q.fields[0];
   if(f.kind==='mc' && f.why && f.why[f.ans]!=null) f.why[f.ans] = String(f.why[f.ans]).replace(/\s*$/, '') + ' ' + t;   // vises både ved riktig og feil svar
   else q.explain = (q.explain ? q.explain + ' ' : '') + t; });
+["fRep-4","fRep-6","fRand-7","fMesh-8"].forEach(id=>{ const q = M.get(id); if(q) q.figFor = true; });
 })();

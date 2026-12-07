@@ -4094,7 +4094,7 @@ function puggKort(main){
   if(P.cur && P.cur.q===q.id && P.cur.ferdig){ P.i++; P.cur = null; return renderFemPugg(main); }   // siden ble tegnet på nytt etter at kortet var besvart
   if(!P.cur || P.cur.q!==q.id) P.cur = {q:q.id, rekke: f.kind==='mc' ? f.opts.map((o,k)=>k).sort(()=>Math.random()-0.5) : null, ferdig:false};
   const C = P.cur, igjen = P.om[q.id] ? `<span class="pill warn">Kommer igjen</span>` : '';
-  const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = /figur/i.test(q.type||'');   // lysbildene inneholder ofte svaret, så de vises først sammen med fasiten. Unntak: figurspørsmål, der figuren er selve spørsmålet
+  const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = /figur/i.test(q.type||'') || !!q.figFor;   // lysbildene inneholder ofte svaret, så de vises først sammen med fasiten. Unntak: figurspørsmål, der figuren er selve spørsmålet
   const figs = figFor ? figHtml : '', figEtter = !figFor && figHtml ? `<details class="pg-fig"><summary class="small">Vis lysbildet fra kilden</summary>${figHtml}</details>` : '';
   let svar;
   if(kind==='mc') svar = `<div class="pg-opts">${C.rekke.map((k,n)=>`<button class="pg-opt" data-k="${k}"><span class="pg-key">${n+1}</span><span>${mdInline(f.opts[k])}</span></button>`).join('')}</div>`;

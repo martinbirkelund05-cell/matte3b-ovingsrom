@@ -166,7 +166,7 @@ valg(S, 'Euler-Bernoulli og Timoshenko', 'Hva skiller Timoshenko-bjelken fra Eul
       'Begge teoriene antar at plane tverrsnitt forblir plane.',
       'Omvendt: det er for korte og høye bjelker Timoshenko gir noe annet enn Euler-Bernoulli.',
       'Bøyningen er med i begge. Timoshenko legger til skjærdeformasjon.'], 'bj2', 'lysbilde 4')
-tekst(S, 'Stivhetsmatrisen for et bjelkeelement', 'Lysbilde 5 viser stivhetsmatrisen for et bjelkeelement etter begge teoriene. Beskriv den.',
+tekst(S, 'Stivhetsmatrisen for et bjelkeelement', 'Beskriv stivhetsmatrisen for et bjelkeelement etter de to bjelketeoriene (lysbilde 5).',
       'En 4 × 4-matrise: forskyvning og rotasjon i hver av de to nodene. Euler-Bernoulli: $EI/L^3$ ganget med ledd som $12$, $6L$, $4L^2$ og $2L^2$. Timoshenko har samme form, men med skjærparameteren $\\Phi = 12EI/(GA_sL^2)$. Når $\\Phi$ går mot null, altså en lang og slank bjelke, blir de to like.', 'bj2', 'lysbilde 5')
 regn(S, 'Skjærparameteren for en kort bjelke', 'Bjelken fra øvingen har rektangulært tverrsnitt med $h = 1000$ mm, $b = 100$ mm og lengde $L = 1000$ mm. Regn ut $\\Phi = 12EI/(GA_sL^2)$ med $G = E/2{,}6$ og skjærareal $A_s = A/1{,}2$.',
      [('Φ', '3.12', 0.1, '')], 'Egen utregning: $I/A = h^2/12$, så $\\Phi = 12\\cdot2{,}6\\cdot1{,}2\\cdot(h^2/12)/L^2 = 3{,}12\\,(h/L)^2 = 3{,}12$. En slank bjelke med $L = 10h$ har $\\Phi \\approx 0{,}03$.', 'bj2', 'lysbilde 5–6',
@@ -356,6 +356,14 @@ tekst(S, 'T-stub i lab: hva var poenget?', 'I solidøvingen ble T-stubben sveist
 # ---------------- Forståelse og sammenheng (verktoy/fem_sammenheng.py) ----------------
 for t, x, svar, utdyp, k, l in SAMMENHENG:
     _q('fForst', t, x, [{'kind': 'card', 'ans': svar}], 'Forståelse', k, l, None, utdyp)
+
+# Egne skisser til kortene som viser til en figur. Lysarkene ligger ikke i repoet, så skissene er tegnet på nytt (fem/img/egen_*.svg).
+# figFor = figuren vises sammen med spørsmålet, ikke først sammen med fasiten.
+FIGURER = {'fPros-3': 'landgang', 'fPros-4': 'symmetri', 'fPros-9': 'kilsveis', 'fPost-6': 'node',
+           'fARamme-9': 'aramme_side', 'fARamme-10': 'aramme_front', 'fARamme-11': 'kasse', 'fForst-22': 'aramme_front'}
+for q in Q:
+    if q['id'] in FIGURER: q['segs'] = [{'img': f"fem/img/egen_{FIGURER[q['id']]}.svg"}]; q['figFor'] = True
+assert all(any(q['id'] == k for q in Q) for k in FIGURER)
 
 
 def main():
