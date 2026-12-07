@@ -122,26 +122,26 @@ for tittel, sp, svar in ARK: kort(S, tittel, sp, svar, 'munt', 'notater')
 
 # ---------------- Beregningsprosedyre og muntlig eksamen ----------------
 S = 'fPros'
-kort(S, 'De fem stegene i beregningsprosedyren', 'Hvilke fem steg har beregningsprosedyren (læringsmålene på lysbilde 2)?',
+kort(S, 'De fem stegene i beregningsprosedyren', 'Hvilke fem steg har beregningsprosedyren?',
      'Problemformulering, matematisk modell, diskretisering, postprosessering og verifikasjon.', 'pros', 'lysbilde 2')
 tekst(S, 'Problemformulering: de første spørsmålene', 'Du får en konstruksjon og en last. Hvilke spørsmål stiller du i problemformuleringen, før du åpner noe program?',
       'Hva er det jeg skal løse? Bruk penn og papir, og lag skisse.\nKan det forenkles? Kan det forenkles ved symmetri?\nHva er formålet?\nHvordan vil lastpåføring, grensebetingelser og valg av elementtype påvirke resultatet?', 'pros', 'lysbilde 3–7')
-tekst(S, 'Landgangen: kan det forenkles?', 'Lysbilde 4 viser en landgang i aluminium med rekkverk. Hvordan forenkler du den før du regner?',
+tekst(S, 'Landgangen: kan det forenkles?', 'En landgang i aluminium med rekkverk skal kontrolleres. Hvordan forenkler du den før du regner?',
       'Finn det som bærer: de langsgående bjelkene. Statisk system: fritt opplagt bjelke med jevnt fordelt last. Rekkverk, rist og hjul tas ikke med i første omgang. Regn for hånd først, og bruk FEM bare hvis det trengs.', 'pros', 'lysbilde 4')
-valg(S, 'Symmetrisnittet på en bjelke', 'Lysbilde 6 viser en bjelke på to opplegg med to like punktlaster, modellert som halv bjelke. Hvilke betingelser settes i symmetrisnittet?',
+valg(S, 'Symmetrisnittet på en bjelke', 'En bjelke på to opplegg har to like punktlaster og modelleres som halv bjelke. Hvilke betingelser settes i symmetrisnittet?',
      ['Horisontal forskyvning låst, vertikal forskyvning fri, rotasjon låst', 'Alle frihetsgrader låst', 'Vertikal forskyvning låst, horisontal forskyvning og rotasjon fri', 'Ingen betingelser, snittet er en fri ende'], 0,
      ['Riktig: punktene i snittet kan ikke gå gjennom symmetriplanet og tverrsnittet kan ikke rotere, men bjelken må få bøye seg ned.',
       'Da blir snittet en innspenning. Bjelken kan ikke bøye seg ned på midten, og modellen blir altfor stiv.',
       'Det er et rullelager. Midten av bjelken har ikke noe opplegg, og rotasjonen der er null på grunn av symmetrien.',
       'En fri ende gir en utkrager fra opplegget, som er et helt annet system enn den hele bjelken.'], 'pros', 'lysbilde 6')
 kort(S, 'Den matematiske modellen', 'Hvilke fire ting bestemmer den matematiske modellen?', 'Geometri, material, laster og grensebetingelser.', 'pros', 'lysbilde 8')
-tekst(S, 'Kan det løses for hånd?', 'Lysbilde 9 og 10 spør om oppgaven kan løses for hånd, og deler geometrien i tre typer. Hvilke, og hva kan du regne for hånd i hver av dem?',
+tekst(S, 'Kan det løses for hånd?', 'Kan oppgaven løses for hånd? Geometrien kan deles i tre typer. Hvilke, og hva kan du regne for hånd i hver av dem?',
       'Fagverk og bjelkegeometri: ja, med likevekt, snittkrefter og bjelkeformler.\nTynne plater: enkle tilfeller med tabeller, ellers overslag som bjelkestripe.\nSolide deler (3D): nominell spenning og spenningskonsentrasjonsfaktorer. Detaljene krever FEM.\nPoenget er å ha et tall å kontrollere analysen mot.', 'pros', 'lysbilde 9–10')
-tekst(S, 'Diskretisering: hva ser du etter?', 'Hva er punktene under diskretisering på lysbilde 11?',
+tekst(S, 'Diskretisering: hva ser du etter?', 'Hva må du tenke på når modellen skal diskretiseres?',
       'Konvergens på deformasjon: da er stivheten riktig representert.\nTilpass elementstørrelsen i områdene som er interessante, med gradvis forfining.\nElementform.\nSingulariteter: spenningen divergerer ved elementforfining, og kan (mulig) lineariseres.', 'pros', 'lysbilde 11')
-kort(S, 'Postprosessering: to spørsmål', 'Hvilke to spørsmål stiller lysarket under postprosessering?',
+kort(S, 'Postprosessering: to spørsmål', 'Hvilke to spørsmål stiller du til resultatene i postprosesseringen?',
      'Er spenningen innenfor akseptkriteriet? Er deformasjonen innenfor akseptkriteriet?', 'pros', 'lysbilde 12')
-tekst(S, 'Linearisering', 'Lysbilde 12 viser et eksempel på linearisering ved en kilsveis. Forklar hva som gjøres.',
+tekst(S, 'Linearisering', 'Figuren viser spenningen i plateoverflaten inn mot en kilsveis. Hva er linearisering, og hvordan gjøres den her?',
       'Spenningen på overflaten leses i punkter et stykke fra sveisetåen, på figuren en halv og halvannen platetykkelse unna. Den lineære trenden forlenges inn til sveisetåen, og det gir hot spot-spenningen. Selve toppen (kjervspenningen) holdes utenfor. Slik håndteres en singularitet eller skarp topp som ikke konvergerer.', 'pros', 'lysbilde 12')
 kort(S, 'Validering og verifikasjon: tre spørsmål', 'Hvilke tre spørsmål står under validering og verifikasjon?',
      'Fysiske forsøk? Sammenlignbare tilfeller? Manuell kontroll?', 'pros', 'lysbilde 13')
@@ -156,7 +156,7 @@ kort(S, 'Hva er formålet?', 'Hvorfor er «Hva er formålet?» et eget spørsmå
 
 # ---------------- Bjelkeelementer del 2 og oppsummering ----------------
 S = 'fBjelke2'
-kort(S, 'Matematisk formulering', 'Skriv opp den matematiske formuleringen fra lysbilde 3, og si hva hvert ledd er.',
+kort(S, 'Matematisk formulering', 'Skriv opp den matematiske formuleringen av elementmetoden, og si hva hvert ledd er.',
      '[F] = [K] × [r]: kraftmatrise = stivhetsmatrise × responsmatrise. Responsen (forskyvningene i nodene) er det ukjente.', 'bj2', 'lysbilde 3')
 tekst(S, 'Hva skjer «behind the scenes»?', 'Hva er det programmet egentlig gjør, og hvilke inngangsverdier trenger det?',
       'Det løser et ligningssett. Inngangsverdiene er eksterne krefter (og momenter), randbetingelser, tverrsnittsegenskaper og materialegenskaper.', 'bj2', 'lysbilde 2')
@@ -166,14 +166,14 @@ valg(S, 'Euler-Bernoulli og Timoshenko', 'Hva skiller Timoshenko-bjelken fra Eul
       'Begge teoriene antar at plane tverrsnitt forblir plane.',
       'Omvendt: det er for korte og høye bjelker Timoshenko gir noe annet enn Euler-Bernoulli.',
       'Bøyningen er med i begge. Timoshenko legger til skjærdeformasjon.'], 'bj2', 'lysbilde 4')
-tekst(S, 'Stivhetsmatrisen for et bjelkeelement', 'Beskriv stivhetsmatrisen for et bjelkeelement etter de to bjelketeoriene (lysbilde 5).',
+tekst(S, 'Stivhetsmatrisen for et bjelkeelement', 'Beskriv stivhetsmatrisen for et bjelkeelement etter de to bjelketeoriene.',
       'En 4 × 4-matrise: forskyvning og rotasjon i hver av de to nodene. Euler-Bernoulli: $EI/L^3$ ganget med ledd som $12$, $6L$, $4L^2$ og $2L^2$. Timoshenko har samme form, men med skjærparameteren $\\Phi = 12EI/(GA_sL^2)$. Når $\\Phi$ går mot null, altså en lang og slank bjelke, blir de to like.', 'bj2', 'lysbilde 5')
 regn(S, 'Skjærparameteren for en kort bjelke', 'Bjelken fra øvingen har rektangulært tverrsnitt med $h = 1000$ mm, $b = 100$ mm og lengde $L = 1000$ mm. Regn ut $\\Phi = 12EI/(GA_sL^2)$ med $G = E/2{,}6$ og skjærareal $A_s = A/1{,}2$.',
      [('Φ', '3.12', 0.1, '')], 'Egen utregning: $I/A = h^2/12$, så $\\Phi = 12\\cdot2{,}6\\cdot1{,}2\\cdot(h^2/12)/L^2 = 3{,}12\\,(h/L)^2 = 3{,}12$. En slank bjelke med $L = 10h$ har $\\Phi \\approx 0{,}03$.', 'bj2', 'lysbilde 5–6',
      ['Sett inn $I = bh^3/12$ og $A = bh$, så forsvinner $b$ og $E$.'])
 regn(S, 'Kort utkrager: hvor mye mer enn formelen?', 'For en utkrager med punktlast i enden er nedbøyningen etter Timoshenko $\\delta = \\frac{PL^3}{3EI}(1 + \\Phi/4)$. Hvor mange ganger større enn Euler-Bernoulli-formelen blir den for bjelken med $h = L$ ($\\Phi = 3{,}12$)?',
      [('Forhold', '1.78', 0.03, '')], 'Egen utregning: $1 + 3{,}12/4 = 1{,}78$. Skjærbidraget er altså 78 % av bøyebidraget. Gir 3D-Beam omtrent dette, regner programmet med skjærdeformasjon.', 'bj2', 'lysbilde 6')
-tekst(S, 'Postprosessering i bjelkemodellen', 'Hva skjer i postprosesseringen (lysbilde 7)?',
+tekst(S, 'Postprosessering i bjelkemodellen', 'Hva skjer i postprosesseringen av en bjelkeanalyse?',
       'Den skjer etter at analysen er gjennomført. Forskyvningsvektorene relateres til tøyning og videre til spenning. Forskyvningen er i nodene, tøyning og spenning er i elementet, og mellom nodene interpoleres det med formfunksjonen.', 'bj2', 'lysbilde 7')
 kort(S, 'Formfunksjon', 'Hva er en formfunksjon, og hvordan ser den ut for første ordens elementer?',
      'Den beskriver variasjonen mellom nodene. For første ordens elementer er den en lineær funksjon.', 'bj2', 'lysbilde 8')
@@ -187,7 +187,7 @@ valg(S, 'Randbetingelser i en bjelkenode', 'Hvilke tilstander kan hver av de sek
       'Fjær er også mulig, og brukes når opplegget gir litt etter.',
       'Det er kontakttyper mellom flater i skall- og solidmodeller, ikke randbetingelser i en node.',
       'Symmetri settes ved å velge hvilke frihetsgrader som er faste i snittet, men det er ikke en egen tilstand.'], 'bjopp', 'lysbilde 5')
-tekst(S, 'To NB om bjelkeelementer', 'Oppsummeringen har to lysbilder merket NB. Hva sier de?',
+tekst(S, 'To NB om bjelkeelementer', 'Hvilke to forbehold må du huske når du bruker bjelkeelementer?',
       'Tverrsnittet gjelder over hele elementet. Modellen tar ikke høyde for varierende geometri, utkapp eller hull.\nLaster og randbetingelser påføres hele tverrsnittet i systemlinjen. Eksentrisiteter og lokale effekter fanges ikke opp.', 'bjopp', 'lysbilde 8–9')
 kort(S, 'Resultater i noder og elementer', 'Hva får du ut i nodene, og hva får du ut i elementene?',
      'Noder: forskyvninger og rotasjoner, og reaksjonskrefter og momenter. Elementer: variasjonen mellom nodene (formfunksjon) og spenningskomponentene, som kan variere både langs elementet og i tverrsnittet.', 'bjopp', 'lysbilde 6–7')
@@ -196,7 +196,7 @@ kort(S, 'Resultater i noder og elementer', 'Hva får du ut i nodene, og hva får
 S = 'fSkall'
 kort(S, 'Bruksområde for skall', 'Når brukes skallelementer?',
      'Romlige konstruksjoner der én dimensjon er mye mindre enn de to andre: platepaneler, trykktanker og rør. God på bøyning og membran, med lite antall elementer i forhold til solidelementer.', 'skall', 'lysbilde 2')
-valg(S, 'Hva er skallelementet svakt på?', 'Lysbilde 2 har en NB om skallelementer. Hva gjelder den?',
+valg(S, 'Hva er skallelementet svakt på?', 'Hva er skallelementet svakt på?',
      ['Skjærspenninger langs flatenormalen', 'Bøyning', 'Membranspenninger', 'Store platefelt'], 0,
      ['Riktig: spenning gjennom tykkelsen, langs flatenormalen, er det skallet ikke beskriver godt.',
       'Skall er godt på bøyning, og det er en av grunnene til å velge det.',
@@ -206,9 +206,9 @@ kort(S, 'Elementdefinisjon for skall', 'Hva inngår i elementdefinisjonen for et
      'Flategeometri, tykkelse og material (E-modul, Poissons ratio, tetthet og flytgrense). Elementene er lineære (første ordens) eller kvadratiske (andre ordens).', 'skall', 'lysbilde 3')
 kort(S, 'Frihetsgrader i skall', 'Hvor mange frihetsgrader har en skallnode, og hva kan skall kombineres med?',
      '6 frihetsgrader i hver node. Forskyvningen beregnes i nodene. Skall kan kombineres med bjelkeelementer.', 'skall', 'lysbilde 4')
-tekst(S, 'Diskretisering av skallmodeller', 'Hva sier lysarket om diskretisering?',
+tekst(S, 'Diskretisering av skallmodeller', 'Hva må du passe på når en skallmodell skal diskretiseres?',
       'Oppløsningen må tilpasses hva en ønsker å analysere.\nKonvergens på forskyvning betyr at stivheten av konstruksjonen er godt representert. Det er ikke vilkårlig hvilken komponent man velger.\nYtterligere forfining i områder med store spenningsgradienter.\nSingularitet: mulig å linearisere.', 'skall', 'lysbilde 5')
-valg(S, 'Elementkvalitet', 'Hvilke krav til elementkvalitet står på lysbilde 6?',
+valg(S, 'Elementkvalitet', 'Hvilke krav stilles til elementkvalitet?',
      ['Indre vinkler mellom 45 og 135 grader og aspektforhold under 3', 'Indre vinkler på nøyaktig 90 grader og aspektforhold 1', 'Aspektforhold over 10 for å spare elementer', 'Bare trekanter nær høye spenningsgradienter'], 0,
      ['Riktig. Aspektforholdet bør ideelt være nær 1 der det er høye spenninger eller spenningsgradienter.',
       'Det er idealet, men kravet er et intervall. Et virkelig mesh kan ikke ha bare perfekte kvadrater.',
@@ -245,7 +245,7 @@ regn(S, 'Averaged spenning i node P', 'De fire elementene rundt node P ekstrapol
      [('Sp', '210', 0.5, 'MPa')], '$S_p = (180 + 200 + 220 + 240)/4 = 210$ MPa. Unaveraged viser alle fire verdiene, og spredningen på 60 MPa forteller at meshet er grovt her.', 'post', 'lysbilde 6')
 tekst(S, 'Hva skal man bruke?', 'Averaged, unaveraged og elemental mean viser ulike tall. Hva forteller forskjellen, og hva gjør du?',
       'Store forskjeller mellom plottene tyder på unøyaktig diskretisering, altså grovt mesh. Ved konvergerende spenning skal de vise tilnærmet det samme. Ved divergerende spenning har du en singularitet, for eksempel ved geometri. Den er svært begrenset, til én node eller ett element, og håndteres med linearisering.', 'post', 'lysbilde 9')
-kort(S, 'Usikkerhetene i analysen', 'Hvilke usikkerheter summeres på lysbilde 10?',
+kort(S, 'Usikkerhetene i analysen', 'Hvilke usikkerheter inngår i den totale usikkerheten i en analyse?',
      'U_total = U_geom + U_mat + U_last + U_BC + U_mesh: geometri, material, last, grensebetingelser og mesh.', 'post', 'lysbilde 10')
 
 # ---------------- Solidelementer ----------------
@@ -260,7 +260,7 @@ valg(S, 'Frihetsgrader i solid', 'Hvor mange frihetsgrader har en node i et soli
       'Det er bjelke og skall som har 6. Solidnodene har ingen rotasjonsfrihetsgrader.',
       'To gjelder plane problemer. I 3D har solidnoden tre translasjoner.',
       'Tolv er antallet for et helt bjelkeelement med to noder.'], 'solid', 'lysbilde 4')
-tekst(S, 'Tetraedre og heksaedre', 'Hva sier lysarkene om valget mellom tetraeder og heksaeder (brick)?',
+tekst(S, 'Tetraedre og heksaedre', 'Hvordan velger du mellom tetraeder og heksaeder (brick)?',
       'Tetraedre er enklere å meshe nøyaktig på geometrien enn heksaedre. Men tetraederelementer bør unngås nær høye spenningsgradienter, og heksaedre er ofte bransjestandard. Kvalitetskravene er de samme som for skall: indre vinkler mellom 45 og 135 grader og aspektforhold under 3.', 'solid', 'lysbilde 5–6')
 tekst(S, 'Shear locking', 'Hva er shear locking, og hva gjør du med det?',
       'Ved bøyedeformasjon klarer ikke første ordens heksaederelementer å representere rotasjonen. Bruk tilstrekkelig antall elementer over tykkelsen, minst 4–5. Høyere ordens elementer kan muligens redusere problemet.', 'solid', 'lysbilde 10')
@@ -287,7 +287,7 @@ kort(S, 'Opplagre og grensebetingelser', 'Hva skal rapporten si om opplagre og g
      'Valg av opplagre og grensebetingelser og hvor konservativt valget er, grensesnitt til andre leverandører og bidragsytere, og om strukturen er sjekket for «ytterpunktene».', 'dok', 'lysbilde 7')
 kort(S, 'Resultatene i rapporten', 'Hvilke resultater skal med i rapporten?',
      'Reaksjonskrefter, utnyttelsesgrad av elementene, defleksjoner, diagrammer, eventuelle korrektive tiltak, og konklusjon.', 'dok', 'lysbilde 9')
-valg(S, 'Kvalitetskontroll', 'Hvilke tre former for kvalitetskontroll står på lysbilde 10?',
+valg(S, 'Kvalitetskontroll', 'Hvilke tre former for kvalitetskontroll brukes på en beregning?',
      ['Egenkontroll, sidemannskontroll og 3-parts verifikasjon', 'Mesh, last og resultat', 'Verifikasjon, validering og kalibrering', 'Skisse, modell og rapport'], 0,
      ['Riktig: du kontrollerer selv, en kollega kontrollerer, og en uavhengig part verifiserer.',
       'Det er de tre delene av sjekklisten for en analyse, ikke former for kvalitetskontroll.',
@@ -316,16 +316,16 @@ tekst(S, 'Kraftgangen i POS 1', 'Skisser A-ramma i POS 1 (vertikal) og forklar h
       'Lasten henger vertikalt i løftepunktet midt på toppbjelken. Toppbjelken bøyes og fører lasten ut til de to beina. Beina tar hovedsakelig trykk ned til fotboltene, pluss bøyning fra rammevirkningen i hjørnene. Fotboltene fører lasten ned i fundamentene. Sylindrene har lite last i denne posisjonen.', 'aram', 'tegning 1894')
 tekst(S, 'Kraftgangen i POS 2', 'Hva endrer seg når ramma tiltes til POS 2, 35° fra horisontalen?',
       'Lasten er fortsatt vertikal, men får arm om fotbolten: beinlengden ganger cos 35°. Momentet om fotbolten må holdes av tiltsylindrene. Lasten har en komponent langs beina og en på tvers som bøyer dem. POS 2 gir derfor de største kreftene i sylindre, sylinderfester og fundament.', 'aram', 'tegning 1894')
-regn(S, 'Moment om fotboltene i POS 2', 'Beina er ca. 6,5 m lange (tegning 1897). Hvor stort er momentet av løftelasten på 319 kN om fotboltene når ramma står 35° fra horisontalen?',
+regn(S, 'Moment om fotboltene i POS 2', 'Beina på A-ramma er ca. 6,5 m lange. Hvor stort er momentet av løftelasten på 319 kN om fotboltene når ramma står 35° fra horisontalen?',
      [('M', '1697', 25, 'kNm')], 'Egen utregning: arm $= 6{,}5\\cos35° = 5{,}32$ m, og $M = 318{,}8\\cdot5{,}32 \\approx 1700$ kNm samlet for de to beina. Sylinderkraften er momentet delt på sylinderens vinkelrette arm om fotbolten.', 'tegn', 'tegning 1897',
      ['Lasten er vertikal, så armen er den horisontale avstanden fra fotbolten til løftepunktet.'])
-regn(S, 'Toppbjelken: største moment for hånd', 'Toppbjelken har 5500 mm mellom beina (tegning 1898) og lasten 319 kN midt på. Hva er momentet midt på hvis endene regnes som fritt opplagt ($PL/4$)?',
+regn(S, 'Toppbjelken: største moment for hånd', 'Toppbjelken på A-ramma har 5500 mm mellom beina og lasten 319 kN midt på. Hva er momentet midt på hvis endene regnes som fritt opplagt ($PL/4$)?',
      [('M', '438', 5, 'kNm')], 'Egen utregning: $PL/4 = 318{,}8\\cdot5{,}5/4 = 438$ kNm. Med helt innspente ender er det $PL/8 = 219$ kNm. Hjørnene mot beina er verken helt stive eller helt leddet, så analysen skal havne mellom.', 'tegn', 'tegning 1898')
-regn(S, 'Toppbjelken: bøyespenning for hånd', 'Kasseprofilet er 500 × 500 × 15 mm (tegning 1897-01), som gir $W = 4{,}57\\cdot10^6$ mm³. Hva blir bøyespenningen for momentet 438 kNm?',
+regn(S, 'Toppbjelken: bøyespenning for hånd', 'Kasseprofilet i toppbjelken er 500 × 500 × 15 mm, som gir $W = 4{,}57\\cdot10^6$ mm³. Hva blir bøyespenningen for momentet 438 kNm?',
      [('Spenning', '96', 3, 'MPa')],
      'Egen utregning: $I = (500^4 - 470^4)/12 = 1{,}14\\cdot10^9$ mm⁴ og $W = I/250 = 4{,}57\\cdot10^6$ mm³. $\\sigma = M/W = 96$ MPa, godt under tillatt 338 MPa. Med innspente ender blir den 48 MPa.', 'tegn', 'tegning 1897-01',
      ['$\\sigma = M/W$. Husk å regne momentet om til Nmm.'])
-tekst(S, 'Symmetri på A-ramma', 'Kan omfanget forenkles ved symmetri, slik oppgaven spør om?',
+tekst(S, 'Symmetri på A-ramma', 'Kan analysen av A-ramma forenkles ved symmetri?',
       'Ja, om midtplanet mellom de to beina når lasten henger sentrisk: halv modell med halv last, og symmetribetingelse i snittet midt på toppbjelken. Ikke ved sidelast eller skjevtrekk, for da er lasten ikke symmetrisk.', 'sem', 'oppgaveteksten')
 tekst(S, 'Manuell kontroll av A-ramme-analysen', 'Oppgaven krever forenklet manuell kontroll av reaksjonskrefter, deformasjon og spenning. Hva kontrollerer du?',
       'Sum vertikale reaksjoner er lik 319 kN pluss egenvekt.\nMomentet midt på toppbjelken ligger mellom $PL/8$ og $PL/4$, og bøyespenningen mellom 48 og 96 MPa.\nMomentlikevekt om fotbolten i POS 2 gir sylinderkraften.\nDeformasjonsformen: toppbjelken bøyer ned, og i POS 2 synker toppen.', 'sem', 'oppgaveteksten')
@@ -359,8 +359,7 @@ for t, x, svar, utdyp, k, l in SAMMENHENG:
 
 # Egne skisser til kortene som viser til en figur. Lysarkene ligger ikke i repoet, så skissene er tegnet på nytt (fem/img/egen_*.svg).
 # figFor = figuren vises sammen med spørsmålet, ikke først sammen med fasiten.
-FIGURER = {'fPros-3': 'landgang', 'fPros-4': 'symmetri', 'fPros-9': 'kilsveis', 'fPost-6': 'node',
-           'fARamme-9': 'aramme_side', 'fARamme-10': 'aramme_front', 'fARamme-11': 'kasse', 'fForst-22': 'aramme_front'}
+FIGURER = {'fPros-3': 'landgang', 'fPros-9': 'kilsveis', 'fARamme-11': 'kasse', 'fForst-22': 'aramme_front'}   # resten ligger i fem_figurer.js
 for q in Q:
     if q['id'] in FIGURER: q['segs'] = [{'img': f"fem/img/egen_{FIGURER[q['id']]}.svg"}]; q['figFor'] = True
 assert all(any(q['id'] == k for q in Q) for k in FIGURER)

@@ -141,6 +141,10 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 - Filer: `huskerom.js` (innhold), `huskerom3d.js` (huset), `vendor/three.min.js` (three.js 0.160, lastes først når huset åpnes).
 - Grunnlag: Ondřej 2025 (metaanalyse, stor effekt mot repetering for ting i rekkefølge, men svak studiekvalitet), Legge m.fl. 2012 (virtuelle bygg virker like godt som kjente steder etter fem minutter), Wagner m.fl. 2021 (daglig trening gir varige minner).
 
+## Figurutklipp i spørsmålene (07.12)
+
+Spørsmål i Elementmetoden som viser til en figur, får figuren klippet inn i selve spørsmålet (`fem_figurer.js`). Utklippet er beskåret slik at fasiten ikke står i bildet, og røde ringer og korte tekster viser hva som skal finnes. Hele lysbildet ligger fortsatt under «Vis lysbildet fra kilden» etter at du har svart. Der lysbildet ikke ligger i repoet (forelesningene på SharePoint), brukes en egen skisse for de spørsmålene som kan tegnes ut fra oppgaveteksten.
+
 ## Elementmetoden: utdypende forklaring på alle kort (07.12)
 
 Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke bare en kort setning: hvorfor svaret er slik, et eksempel fra A-ramma eller øvingene, og hva faglærers lysark sier.
@@ -156,8 +160,10 @@ Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke b
 
 Nytt sett `fForst` med 32 kort som ikke spør «hva er X», men hvorfor, hva det brukes til og hvordan flere temaer henger sammen. Eksempler: hvorfor forskyvningen konvergerer før spenningen, hva du gjør med 600 MPa i et hjørne, hvorfor bonded kontakt i T-stubben ikke er konservativt, og hvorfor håndregningen av toppbjelken gir et intervall. Hvert kort har et svar som kan sies høyt, og en utdyping som kobler til A-ramma, øvingene og lysarkene. Kortene ligger i `verktoy/fem_sammenheng.py` og legges inn av `verktoy/fem_tillegg.py`. De ligger under temaet «Elementmetodens grunnlag» i Pugg og som eget punkt i planen.
 
-## Elementmetoden: figurer vises der spørsmålet viser til dem (07.12)
+## Elementmetoden: spørsmål uten henvisning til lysbilder (07.12)
 
-- Kort som viser til en figur, viser nå figuren sammen med spørsmålet. Det gjelder `fRep-4`, `fRep-6`, `fRand-7` og `fMesh-8`, som hadde bildet gjemt til etter svaret, og åtte tilleggskort som manglet figur.
-- Tilleggskortene har fått egne skisser i `fem/img/egen_*.svg` (symmetrisnitt, landgang, kilsveis, node med fire elementer, A-ramma fra siden og forfra, kasseprofil). Lysarkene fra SharePoint ligger ikke i repoet, så skissene er tegnet på nytt.
-- Styres av feltet `figFor` på kortet. Kort som bare oppgir lysbildet som kilde, for eksempel «(lysbilde 5)», viser fortsatt lysbildet først sammen med fasiten, fordi lysbildet ofte inneholder svaret.
+Spørsmålstekstene i Elementmetoden viser ikke lenger til lysbildenummer, figurnummer eller tegningsnummer («Hvilke tre former for kvalitetskontroll står på lysbilde 10?»). På muntlig spørres det om faget, ikke om hva som står på et lysbilde. Hvert spørsmål står nå på egne bein, og der det trengs en figur, ligger den i spørsmålet.
+
+- Tilleggskortene er omformulert i `verktoy/fem_tillegg.py`. Kilden står fortsatt under fasiten.
+- Kortene i `bank_fem.js` fra før er ikke endret i fila. Ny ordlyd legges på når siden lastes, fra `bank_fem_forklaring.js` (listen `TEKST` i `verktoy/fem_forklaring_bygg.js`), og bare hvis den gamle teksten fortsatt står der.
+- Fire tilleggskort uten figur i `fem_figurer.js` har egne skisser i `fem/img/egen_*.svg` (landgang, kilsveis, kasseprofil og A-ramma forfra) og feltet `figFor`, som viser figuren sammen med spørsmålet.
