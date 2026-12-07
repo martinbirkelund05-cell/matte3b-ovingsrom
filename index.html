@@ -1767,17 +1767,24 @@ const ACTS = [];
     {id:'mek-rep', type:'manual', min:120, pri:1, earliest:'2026-12-03', due:'2026-12-03', t:'Siste repetisjon: formelarket, feillisten og diagramreglene i ExamPrep H24', g:'Mål: rolig repetisjon, ingen nye oppgaver etter kl. 15. Pakk kalkulator.', link:'mek/pdf/examprep_H24.pdf', ext:true},
   ];
   const FEM = [
-    {id:'fem-mangler', type:'manual', min:15, pri:1, t:'Last ned forelesningene som mangler i eksporten (skall, solid, kontakt, beregningsprosedyre, kvalitetskontroll) fra SharePoint', g:'Mål: alt pensummateriale samlet før muntlig-treningen.', link:'#fag-fem'},
+    {id:'fem-pros', type:'set', set:'fPros', min:40, pri:1, t:'Øv på «Beregningsprosedyre og muntlig eksamen» (14 spørsmål)', g:'Mål: kunne gå gjennom prosedyren i rekkefølge: problemformulering, modell, diskretisering, postprosessering, verifikasjon.'},
+    {id:'fem-aramme', type:'set', set:'fARamme', min:50, pri:1, t:'Øv på «Semesteroppgaven: A-ramme» (14 spørsmål)', g:'Mål: kraftgang i begge posisjoner, dimensjonerende last og håndkontrollene. Det spørres om ramma, ikke om egen rapport.'},
+    {id:'fem-oblig', type:'set', set:'fOblig', min:30, pri:1, t:'Øv på «Øvingene» (9 spørsmål)', g:'Mål: for hver øving: hva gjorde vi, hva var spørsmålene, og hva var vi ute etter.'},
     {id:'fem-fast', type:'set', set:'fFast', min:40, pri:1, t:'Øv på «Fasthetslære og dimensjoneringskriterier» (12 spørsmål)', g:'Mål: alle spørsmålene besvart; bom havner i repetisjonen.'},
     {id:'fem-bjelke', type:'set', set:'fBjelke', min:35, pri:1, t:'Øv på «Bjelkeelementet» (9 spørsmål)', g:'Mål: kunne forklare noder, frihetsgrader, systemlinje og knutepunkt uten notater.'},
+    {id:'fem-bj2', type:'set', set:'fBjelke2', min:40, pri:1, t:'Øv på «Bjelkeelementer del 2 og oppsummering» (13 spørsmål)', g:'Mål: [F] = [K] × [r], Euler-Bernoulli mot Timoshenko, laster og randbetingelser.'},
+    {id:'fem-skall', type:'set', set:'fSkall', min:25, pri:1, t:'Øv på «Skallelementer» (9 spørsmål)', g:'Mål: bruksområde, svakheter, elementkvalitet og kontakter.'},
+    {id:'fem-solid', type:'set', set:'fSolid', min:25, pri:1, t:'Øv på «Solidelementer og kontakter» (8 spørsmål)', g:'Mål: tre frihetsgrader, shear locking og kobling mot skall.'},
+    {id:'fem-post', type:'set', set:'fPost', min:25, pri:1, t:'Øv på «Postprosessering» (8 spørsmål)', g:'Mål: Gausspunkter, averaged og unaveraged, og linearisering av singulariteter.'},
     {id:'fem-rand', type:'set', set:'fRand', min:30, pri:1, t:'Øv på «Laster og randbetingelser» (7 spørsmål)', g:'Mål: kunne forklare singulær stivhetsmatrise og ledd.'},
     {id:'fem-mesh', type:'set', set:'fMesh', min:45, pri:1, t:'Øv på «Mesh-konvergens og kvalitetskontroll» (14 spørsmål)', g:'Mål: beskrive en konvergensstudie og sjekklisten.'},
-    {id:'fem-prosj', type:'set', set:'fProsj', min:25, pri:1, t:'Øv på «Prosjektet: lekter med A-ramme» (5 spørsmål)', g:'Mål: kunne knytte teorien til ditt eget prosjekt.'},
+    {id:'fem-dok', type:'set', set:'fDok', min:15, pri:2, t:'Øv på «Dokumentasjon og kvalitetskontroll» (6 spørsmål)', g:'Mål: innholdet i en strukturdesignrapport og de tre formene for kontroll.'},
+    {id:'fem-prosj', type:'set', set:'fProsj', min:25, pri:2, t:'Øv på «Lekteranalysen» (5 spørsmål)', g:'Mål: hogging, moonpool-hjørner og utnyttelse. Valgfri deloppgave i mappen.'},
     {id:'fem-rep', type:'set', set:'fRep', min:20, pri:2, t:'Øv på «Repetisjon: statikk og opplagre» (6 spørsmål)', g:'Mål: likevekt og opplagertyper sitter.'},
-    {id:'fem-pres', type:'manual', min:120, pri:1, earliest:'2026-12-05', t:'Lag en 5-minutters muntlig presentasjon av prosjektet (problem, modell, randbetingelser, mesh, resultater, konklusjon)', g:'Mål: presentasjonen holdt høyt én gang med tidtaker.', link:'#q-fProsj-5'},
+    {id:'fem-skisse', type:'manual', min:45, pri:1, earliest:'2026-12-08', t:'Tegn A-ramma i POS 1 og POS 2 på papir: last, opplegg, kraftretning og deformasjon. Regn toppbjelken og momentet om fotbolten for hånd', g:'Mål: skissen og håndkontrollene sitter uten notater.', link:'#fag-fem'},
     {id:'fem-bom', type:'manual', min:30, pri:2, earliest:'2026-12-07', t:'Repeter Elementmetoden-spørsmålene du bommet på', g:'Mål: alle kort med «Kunne det ikke» gjennomgått på nytt.', link:'#fag-fem'},
-    {id:'fem-prove', type:'manual', min:90, pri:1, earliest:'2026-12-08', t:'Prøvemuntlig: forklar 10 tilfeldige spørsmål høyt, 2–3 minutter per spørsmål', g:'Mål: svar med definisjon, skisse, når/hvorfor og eksempel fra prosjektet.', link:'#muntlig'},
-    {id:'fem-siste', type:'manual', min:60, pri:1, earliest:'2026-12-10', due:'2026-12-10', t:'Siste gjennomgang: presentasjonen og de svakeste spørsmålene', g:'Mål: rolig kveld før muntlig.', link:'#fag-fem'},
+    {id:'fem-prove', type:'manual', min:90, pri:1, earliest:'2026-12-08', t:'Prøvemuntlig: to runder med 10 spørsmål, svar høyt og kort', g:'Mål: korte svar med skisse. Muntlig er 20 minutter med mange spørsmål og høy frekvens.', link:'#muntlig'},
+    {id:'fem-siste', type:'manual', min:60, pri:1, earliest:'2026-12-10', due:'2026-12-10', t:'Siste gjennomgang: beregningsprosedyren, A-ramma og de svakeste spørsmålene', g:'Mål: rolig kveld før muntlig.', link:'#fag-fem'},
   ];
   const push = (fag, list) => list.forEach((a,k)=>ACTS.push(Object.assign({fag, order:k, due:a.due||lastStudy(fag)}, a)));
   push('mek', MEK); push('fem', FEM);
@@ -3914,7 +3921,7 @@ function renderDiagnose(main){
 
 // ---------- Prøvemuntlig (Elementmetoden) ----------
 let MUNT = null;
-const MUNT_OPPF = ['Hvorfor er det slik? Forklar årsaken, ikke bare hva som skjer.', 'Gi et konkret eksempel fra prosjektet deres.', 'Hva ville du kontrollert for å være sikker på at resultatet er riktig?', 'Hva skjer hvis forutsetningen ikke holder?', 'Hvordan ville du forklart dette med en enkel skisse?', 'Hvilken størrelse ville du sett på videre, og hvorfor?'];
+const MUNT_OPPF = ['Lag en skisse: hvilken retning går kreftene, og hvordan vil den deformeres?', 'Kan det forenkles, for eksempel ved symmetri?', 'Hvordan ville du kontrollert dette for hånd?', 'Hvordan vil lastpåføring og grensebetingelser påvirke resultatet?', 'Hvilken elementtype ville du valgt, og hvorfor?', 'Gi et eksempel fra A-ramma eller en av øvingene.'];
 function muntFasit(q){ return q.fields.map(f=>{ const s = f.kind==='mc' ? f.opts[f.ans] + (f.why && f.why[f.ans] ? ' — ' + f.why[f.ans] : '') : (f.ref || f.ans || '');
     return s ? `<div>${f.label?`<strong>${esc(f.label)}:</strong> `:''}${mdBlock(String(s) + (f.unit && f.kind==='expr' ? ' ' + f.unit : ''))}</div>` : ''; }).join('') + (q.explain ? mdBlock(q.explain) : ''); }
 function renderMuntlig(main){
@@ -3930,7 +3937,7 @@ function renderMuntlig(main){
     <div class="prog" style="margin:8px 0 4px"><i style="width:${Math.round(M.i/M.qs.length*100)}%;background:${FAG.fem.farge}"></i></div>
     <h2 style="margin:12px 0 0">${mdInline(q.title)}</h2><div class="munt-q">${mdBlock(q.text||'')}</div>
     ${q.fig?`<div class="segimg">${zimg(q.fig, q.title)}</div>`:''}
-    <p class="small muted" style="margin:0 0 12px">Forklar høyt som på eksamen: definisjon, skisse, når og hvorfor, og et eksempel fra prosjektet ditt. Klokka starter når du er klar.</p>
+    <p class="small muted" style="margin:0 0 12px">Forklar høyt som på eksamen: kort og rett på sak, med skisse på papir. Faglærer varslet mange spørsmål med høy frekvens, og spørsmål om A-ramma og øvingene, ikke om egen rapport. Klokka starter når du er klar.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" id="mu-start">Start 2 minutter</button><button class="btn ghost" id="mu-vis">Vis vurderingspunkter</button></div>
     <div id="mu-fasit" hidden><div class="ddp fas" style="margin-top:14px"><h4>Vurderingspunkter</h4>${muntFasit(q) || '<p class="small muted">Ingen fasit i kursmaterialet for dette spørsmålet.</p>'}${q.src&&q.src.pdf?`<p class="small" style="margin:8px 0 0">Kilde: <a href="${esc(q.src.pdf)}${q.src.page?'#page='+q.src.page:''}" target="_blank" rel="noopener">åpne lysbildet</a></p>`:''}</div>
       <p style="margin:12px 0 0"><strong>Oppfølging fra sensor:</strong> ${esc(MUNT_OPPF[(M.i*5 + q.id.length) % MUNT_OPPF.length])} <span class="small muted">Svar høyt før du vurderer deg selv.</span></p>
