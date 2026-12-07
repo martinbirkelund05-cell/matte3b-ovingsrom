@@ -639,6 +639,7 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 .pg-inn input:focus{outline:2px solid var(--accent);outline-offset:1px}.pg-inn input.ok{border-color:var(--good);background:var(--good-soft)}.pg-inn input.bad{border-color:var(--bad);background:var(--bad-soft)}
 .pg-fb{margin-top:16px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--grey-soft)}.pg-fb.ok{border-color:var(--good);background:var(--good-soft)}.pg-fb.bad{border-color:var(--bad);background:var(--bad-soft)}.pg-fb.noy{background:transparent;border:0;padding:0}
 .pg-rett{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:grid;gap:6px;font-size:15.5px;line-height:1.5}.pg-rett p{margin:0 0 6px}.pg-rett p:last-child{margin:0}
+.pg-kort textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);resize:vertical}.pg-kort textarea:focus{outline:2px solid var(--accent);outline-offset:1px}.pg-mitt{background:var(--grey-soft)}.pg-arsak{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.pg-arsak .btn{justify-content:flex-start;padding:10px 12px}.pg-arsak .btn.ghost{grid-column:1/-1;justify-content:center}
 .pg-src{margin:10px 0 0}.pg-fig{margin-top:10px}.pg-fig summary{cursor:pointer;color:var(--accent)}.pg-fig img{max-width:100%;height:auto;margin-top:8px}
 .pg-vurd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pg-vurd .btn{justify-content:center;padding:12px 8px;font-size:15px}
 .pg-vurd [data-v=bad]:hover{border-color:var(--bad);background:var(--bad-soft)}.pg-vurd [data-v=del]:hover{border-color:var(--warn);background:var(--warn-soft)}.pg-vurd [data-v=ok]:hover{border-color:var(--good);background:var(--good-soft)}
@@ -690,7 +691,7 @@ const oppgNokkel = q => { const m = /^(mH\d+)-(\d+)[a-z]?$/.exec(q.id||''); retu
 window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1};
 </script>
 <script src="bank_fem.js?v=0112c"></script>
-<script src="bank_fem_pugg.js?v=0712a"></script>
+<script src="bank_fem_pugg.js?v=0712b"></script>
 <script src="bank_var.js?v=0112c"></script>
 <script src="vendor/math.js"></script>
 <script>
@@ -1027,10 +1028,13 @@ function route(){
   const setKey = x => /^\d+$/.test(x) ? +x : x;
   if(h==='hjem') renderHjem(main);
   else if(h==='kalender') renderKalender(main);
-  else if(h==='okt' || /^okt-(mek|fem)$/.test(h)) renderOkt(main);
+  else if(h==='okt-fem'){ location.replace('#pugg'); return; }
+  else if(h==='okt' || h==='okt-mek') renderOkt(main);
   else if(h==='diagnose') renderDiagnose(main);
   else if(h==='muntlig') renderMuntlig(main);
   else if(h==='pugg') renderFemPugg(main);
+  else if(h.startsWith('q-') && QBY[h.slice(2)] && puggbar(QBY[h.slice(2)])){ PUGG = {modus:'bland', tema:'alle', ko:[h.slice(2)], i:0, svar:[], om:{}, start:Date.now(), tittel:null}; location.replace('#pugg'); return; }
+  else if(h.startsWith('oving-') && (SETS[h.slice(6)]||{}).fag==='fem'){ const k = h.slice(6), ids = Q.filter(q=>String(q.oving)===k && puggbar(q)).map(q=>q.id); if(ids.length){ PUGG = {modus:'bland', tema:'alle', ko:ids, i:0, svar:[], om:{}, start:Date.now(), tittel:SETS[k].navn.replace(/^Pugg: /,'')}; location.replace('#pugg'); return; } renderOving(main, k); }
   else if(h==='okt-mek' || h==='fag-mek'){ location.replace('#hjem'); return; }
   else if(h==='mer') renderMer(main);
   else if(h==='python') renderPython(main);
@@ -1071,7 +1075,7 @@ function renderSide(h){
   const iQ = h.startsWith('q-') || h.startsWith('oving-') || h.startsWith('forsok-');
   s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender')
     + `<div class="grp">Fag</div>`
-    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#okt-fem','Økt',h==='okt-fem'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
+    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
     + a('#okt','Matte 3B',ctx==='matte') + under('matte', [['#okt','Økt',h==='okt' || h==='diagnose'], ['#oversikt','Oversikt',h==='oversikt' || h==='fag-matte'], ['#ovinger','Øvinger',h==='ovinger' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#ovinger')], ['#eksamen','Eksamenssett',h==='eksamen' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#eksamen')], ['#komp','Kompendium',h==='komp' || h.startsWith('komp-')], ['#python','Python-pugging',h.startsWith('python')]])
     + `<div class="grp">Annet</div>` + a('#notater','Notater og feil',h==='notater') + a('#om','Synk og innstillinger',h==='om') + `<div class="small muted" style="padding:16px 10px 0">Versjon ${APP_VER}</div>`;
 }
@@ -1084,7 +1088,7 @@ function oppFor(h){
   if(h.startsWith('komp-')) return '#komp';
   if(h.startsWith('python-')) return '#python';
   if(h==='fag-mek' || h==='fag-fem') return oktHash(h.slice(4));
-  if(h==='muntlig') return '#okt-fem';
+  if(h==='muntlig') return '#pugg';
   if(h==='kalender') return '#gjoremal';
   if(['oversikt','fag-matte','ovinger','eksamen','komp','python','diagnose','gjoremal-matte'].includes(h)) return '#okt';
   return '#hjem';
@@ -1721,7 +1725,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '07.12 kl. 14.30';
+const APP_VER = '07.12 kl. 15.10';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -3247,7 +3251,7 @@ function pyStreak(){ const D = PYS.D; let n = 0; const d = new Date();
 
 // ---- Visning: oversiktssiden ----
 function fagTabs(active){ const f = OKT_FAG; if(f==='matte') return pyTabs(active);
-  return `<div class="subtabs" role="tablist">${f==='fem'?`<a href="#pugg" class="${active==='pugg'?'on':''}">Pugg</a>`:''}<a href="#okt-${f}" class="${active==='okt'?'on':''}">Økt</a><a href="#fag-${f}" class="${active==='ov'?'on':''}">Oversikt og ressurser</a></div>`; }
+  return `<div class="subtabs" role="tablist">${f==='fem'?`<a href="#pugg" class="${active==='pugg'?'on':''}">Pugg</a>`:`<a href="#okt-${f}" class="${active==='okt'?'on':''}">Økt</a>`}<a href="#fag-${f}" class="${active==='ov'?'on':''}">Oversikt og ressurser</a></div>`; }
 function pyTabs(active){ return `<div class="subtabs" role="tablist"><a href="#okt" class="${active==='okt'?'on':''}">Økt</a><a href="#oversikt" class="${active==='ov'?'on':''}">Oversikt</a><a href="#python" class="${active==='py'?'on':''}">Python-pugging</a></div>`; }
 function pyDeckSummary(S){ const D = (STATE.pugg||{})[S.id]; if(!D || !D.c) return {n:S.deck.length, sit:0, rev:0, due:0}; const now = Date.now();
   let sit=0, rev=0, due=0; S.deck.forEach(c=>{ const st = D.c[c.id]; if(!st) return; if(st.s==='review'){ rev++; if(st.ivl>=4*PY_DAY) sit++; } if(st.s!=='new' && st.due<=now) due++; });
@@ -3806,7 +3810,7 @@ async function oktStartNa(utenDiagnose, f){
 }
 const oktHash = f => { f = f || OKT_FAG; return f==='matte' ? '#okt' : '#okt-'+f; };
 function startAct(a){
-  if(a.type==='okt' && a.fag==='fem' && !a.kontroll && (a.qids||[]).some(id=>QBY[id] && puggbar(QBY[id]))) return puggStart({qids:a.qids, tittel:String(a.t||'').replace(/^[^:]*:\s*/,'')});
+  if(a.type==='okt' && a.fag==='fem' && (a.qids||[]).some(id=>QBY[id] && puggbar(QBY[id]))) return puggStart({qids:a.qids, tittel:String(a.t||'').replace(/^[^:]*:\s*/,'')});
   if(a.type==='okt') return oktStartNa(false, a.fag);
   const link = actLink(a);
   if(a.ext || /\.pdf|\.html/.test(link)) window.open(link, '_blank', 'noopener'); else location.hash = link;
@@ -3878,7 +3882,7 @@ function renderMer(main){
   const G = t => `<div class="grp" style="margin:14px 2px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">${t}</div>`;
   main.innerHTML = `<h1>Mer</h1><div class="mer">
     ${L('#kalender','Kalender','planen dag for dag')}
-    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#okt-fem','Økt','')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
+    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
     ${G('Matte 3B')}${L('#okt','Økt','')}${L('#oversikt','Oversikt','pensum og eksamensmønstre')}${L('#ovinger','Øvinger','')}${L('#eksamen','Eksamenssett','')}${L('#komp','Kompendium','')}${L('#python','Python-pugging','')}
     ${G('Annet')}${L('#notater','Notater og feil','')}${L('#om','Synk og innstillinger','historikkfil og synk')}</div><p class="small muted" style="margin-top:14px">Versjon ${APP_VER}</p>`;
 }
@@ -3927,11 +3931,11 @@ function muntFasit(q){ return q.fields.map(f=>{ const s = f.kind==='mc' ? f.opts
     return s ? `<div>${f.label?`<strong>${esc(f.label)}:</strong> `:''}${mdBlock(String(s) + (f.unit && f.kind==='expr' ? ' ' + f.unit : ''))}</div>` : ''; }).join('') + (q.explain ? mdBlock(q.explain) : ''); }
 function renderMuntlig(main){
   if(!MUNT){ const qs = QF('fem').map(q=>({q, v:oktQM(q) + Math.random()*0.35})).sort((a,b)=>a.v-b.v).slice(0,10).map(x=>x.q.id); MUNT = {qs, i:0, res:[]}; }
-  const M = MUNT, top = `<div class="row between" style="margin-bottom:8px"><h1 style="margin:0">Prøvemuntlig</h1><a class="btn small ghost" href="#okt-fem">Avslutt</a></div>`;
+  const M = MUNT, top = `<div class="row between" style="margin-bottom:8px"><h1 style="margin:0">Prøvemuntlig</h1><a class="btn small ghost" href="#pugg">Avslutt</a></div>`;
   if(M.i>=M.qs.length){ const n = k => M.res.filter(r=>r.v===k).length;
     main.innerHTML = `${top}<div class="card"><h2 style="margin-top:0">Ferdig: ${M.qs.length} spørsmål</h2><div class="kv-g"><div><span class="kv-n">${n('ok')}</span><span class="small muted">klarte selv</span></div><div><span class="kv-n">${n('del')}</span><span class="small muted">delvis</span></div><div><span class="kv-n">${n('bad')}</span><span class="small muted">må repetere</span></div></div>
       ${M.res.filter(r=>r.v!=='ok').length?`<p class="small" style="margin:12px 0 4px"><strong>Ta disse igjen:</strong></p><div class="qlist">${M.res.filter(r=>r.v!=='ok').map(r=>{ const q = QBY[r.q]; return `<a href="#q-${q.id}"><span class="n">${esc(ovShort(q.oving))}.${esc(q.nr)}</span><span class="t">${mdInline(q.title)}</span></a>`; }).join('')}</div>`:''}
-      <div class="row" style="gap:10px;margin-top:14px"><button class="btn primary" id="mu-ny">Ny runde</button><a class="btn ghost" href="#okt-fem">Til økten</a></div></div>`;
+      <div class="row" style="gap:10px;margin-top:14px"><button class="btn primary" id="mu-ny">Ny runde</button><a class="btn ghost" href="#pugg">Til pugg</a></div></div>`;
     $('#mu-ny').onclick = ()=>{ MUNT = null; route(); }; return; }
   const q = QBY[M.qs[M.i]], tn = (TOPICS[q.topic]||{}).navn || '';
   main.innerHTML = `${top}<div class="card hero" style="--fc:${FAG.fem.farge}"><div class="row between"><span class="small muted">Spørsmål ${M.i+1} av ${M.qs.length} · ${esc(shortTopic(tn))}</span><span class="munt-t" id="mu-t">2:00</span></div>
@@ -3964,6 +3968,9 @@ const puggbar = q => fagOf(q)==='fem' && q.fields.length===1 && ['card','text','
 const puggKind = q => { const k = q.fields[0].kind; return k==='mc' ? 'mc' : (k==='kort' || k==='expr') ? 'skriv' : 'kort'; };
 const puggQs = () => QF('fem').filter(puggbar);
 let PUGG = null;
+const PUGG_ARSAK = {begrep:'Husket ikke begrepet', blandet:'Blandet sammen begreper', mangler:'Manglet viktige punkter', hvorfor:'Kunne ikke forklare hvorfor'};
+async function puggBom(q, a){ const inst = puggInst(); inst.bom = (inst.bom||[]).concat([{q:q.id, a, t:Date.now()}]).slice(-300); await saveDoc('settings', 'pugg_fem', inst); if(PUGG) (PUGG.bom = PUGG.bom || []).push(a); }
+function puggBomHtml(liste){ const n = {}; liste.forEach(a=>{ n[a] = (n[a]||0) + 1; }); const e = Object.entries(n).filter(([k])=>PUGG_ARSAK[k]).sort((a,b)=>b[1]-a[1]); return e.length ? `<p class="small" style="margin:10px 0 0"><strong>Det du bommer på:</strong> ${e.map(([k,v])=>`${esc(PUGG_ARSAK[k].toLowerCase())} (${v})`).join(' · ')}</p>` : ''; }
 function puggInst(){ return Object.assign({modus:'bland', tema:'alle', n:20}, (STATE.settings||{}).pugg_fem || {}); }
 // Status per kort, regnet fra historikken: ny, feil (bom sist), lærer (under to riktige på rad) eller kan. «due» er når kortet skal repeteres.
 function puggInfo(q){
@@ -4034,7 +4041,7 @@ function renderFemPugg(main){
   <div class="card pg-hero" style="--fc:${F.farge}">
     <div class="small muted">Neste runde · ${esc(PUGG_MODI[inst.modus])}${inst.tema!=='alle'?' · '+esc(shortTopic(TOPICS[inst.tema].navn)):''}</div>
     <h1 style="margin:2px 0 6px">${esc(hva)}</h1>
-    <p class="small muted" style="margin:0 0 12px">Si eller skriv svaret før du ser fasiten. Kort du bommer på, kommer igjen i samme runde, og deretter med økende mellomrom fram til muntlig.</p>
+    <p class="small muted" style="margin:0 0 12px">Du svarer før du ser fasiten. Kort du bommer på, kommer igjen i samme runde, og deretter med økende mellomrom fram til muntlig.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary big" id="pg-start">Start runde</button><span class="small muted">${Math.min(inst.n, pool.length)} kort · ca. ${fmtMin(Math.max(5, Math.round(Math.min(inst.n, pool.length)*1.3/5)*5))}</span></div>
     <div class="pg-ctl"><span class="small muted">Form</span>${Object.entries(PUGG_MODI).map(([k,v])=>`<button class="chip ${inst.modus===k?'on':''}" data-pg-modus="${k}">${v}</button>`).join('')}</div>
     <div class="pg-ctl"><span class="small muted">Lengde</span>${[10,20,30,50].map(k=>`<button class="chip ${inst.n===k?'on':''}" data-pg-n="${k}">${k} kort</button>`).join('')}</div>
@@ -4051,7 +4058,7 @@ function renderFemPugg(main){
     ${bar(T)}<p class="small" style="margin:8px 0 12px">${T.ny ? `For å rekke alt før ${fmtD(F.exam)}: omtrent <strong>${nyeIDag} nye kort per dag</strong> i ${dager} ${dager===1?'dag':'dager'}, pluss repetisjonene som forfaller.` : 'Du har sett alle kortene. Nå er det repetisjonene som teller.'}</p>
     <table class="mtab pg-tab"><thead><tr><th>Tema</th><th>Andel av pensum</th><th style="width:34%">Mestring</th><th class="c">Sitter</th><th class="c">Til repetisjon</th><th></th></tr></thead><tbody>
     ${temaer.map(([k,t])=>{ const x = puggTall(alle.filter(q=>q.topic===k)); return `<tr><td><strong>${esc(shortTopic(t.navn))}</strong></td><td class="small">${Math.round((t.vekt||0)*100)} %</td><td>${bar(x)}</td><td class="c">${x.kan}/${x.n}</td><td class="c">${x.forfalt||'–'}</td><td style="text-align:right"><button class="btn small sec" data-pg-go="${k}">Pugg</button></td></tr>`; }).join('')}</tbody></table>
-    <p class="small muted" style="margin:10px 0 0"><span class="pg-leg k"></span>sitter (riktig to ganger på rad, med pause mellom) <span class="pg-leg l"></span>under læring <span class="pg-leg n"></span>ikke sett</p></div>
+    ${puggBomHtml((inst.bom||[]).filter(x=>Date.now()-x.t < 7*864e5).map(x=>x.a))}<p class="small muted" style="margin:10px 0 0"><span class="pg-leg k"></span>sitter (riktig to ganger på rad, med pause mellom) <span class="pg-leg l"></span>under læring <span class="pg-leg n"></span>ikke sett</p></div>
   <div class="card okt-feilk" style="margin-top:14px"><div><strong>Prøvemuntlig</strong><div class="small muted">Når kortene sitter: forklar 10 spørsmål høyt i 2 minutter hver, slik du må på muntlig</div></div><a class="btn sec" href="#muntlig">Start</a></div>
   <details class="fsec" data-fold="pg-om" ${foldOpen('pg-om', false)?'open':''}><summary><span class="fs-t">Slik er puggingen lagt opp</span><span class="fs-s">metodene bak, og hvorfor</span></summary><div class="fs-b small">
     <ul style="margin:0;padding-left:20px">
@@ -4060,9 +4067,9 @@ function renderFemPugg(main){
       <li><strong>Bom kommer igjen til du klarer det.</strong> Et kort du bommer på, legges inn igjen noen kort senere i samme runde, og regnes først som «sitter» når du har klart det to ganger med pause mellom (successive relearning, Rawson og Dunlosky).</li>
       <li><strong>Blandede temaer og former.</strong> Rundene veksler mellom temaer og mellom flashcards, flervalg og innskriving. Det føles tyngre enn å ta ett tema om gangen, men gir bedre hukommelse og trener deg i å kjenne igjen hva et spørsmål handler om.</li>
       <li><strong>Forklaring med en gang.</strong> Flervalg forklarer hvorfor alternativet du valgte er feil, ikke bare hva som er riktig.</li>
-      <li><strong>Forklar høyt.</strong> Eksamen er muntlig. Si svaret høyt på flashcards, og bruk Prøvemuntlig når kortene sitter.</li>
+      <li><strong>Skriv først, se fasiten etterpå.</strong> På flashcards skriver du svaret med egne ord, sammenligner med fasiten og velger hva du eventuelt bommet på. Lysbilder fra kilden vises først etter at du har svart.</li><li><strong>Forklar høyt.</strong> Eksamen er muntlig. Bruk Prøvemuntlig når kortene sitter.</li>
     </ul>
-    <p style="margin:10px 0 0">Tre former: <strong>flashcards</strong> (du vurderer deg selv), <strong>flervalg</strong> (rettes automatisk) og <strong>skriv inn</strong> (korte svar og tall, rettes automatisk). Hvert kort tester ett begrep. Svarene teller i samme mestring, plan og synk som resten av plattformen.</p></div></details>`;
+    <p style="margin:10px 0 0">Tre former: <strong>flashcards</strong> (du skriver svaret og vurderer deg selv mot fasiten), <strong>flervalg</strong> (rettes automatisk) og <strong>skriv inn</strong> (korte svar og tall, rettes automatisk). Hvert kort tester ett begrep. Svarene teller i samme mestring, plan og synk som resten av plattformen.</p></div></details>`;
   bindFolds(main);
   const lagre = async o => { await saveDoc('settings', 'pugg_fem', Object.assign(puggInst(), o)); route(); };
   $('#pg-start').onclick = ()=>puggStart();
@@ -4076,12 +4083,12 @@ function puggKort(main){
   if(P.cur && P.cur.q===q.id && P.cur.ferdig){ P.i++; P.cur = null; return renderFemPugg(main); }   // siden ble tegnet på nytt etter at kortet var besvart
   if(!P.cur || P.cur.q!==q.id) P.cur = {q:q.id, rekke: f.kind==='mc' ? f.opts.map((o,k)=>k).sort(()=>Math.random()-0.5) : null, ferdig:false};
   const C = P.cur, igjen = P.om[q.id] ? `<span class="pill warn">Kommer igjen</span>` : '';
-  const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = /figur/i.test((q.type||'')+' '+(q.text||''));
+  const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = false;   // lysbildene inneholder ofte svaret, så de vises først sammen med fasiten
   const figs = figFor ? figHtml : '', figEtter = !figFor && figHtml ? `<details class="pg-fig"><summary class="small">Vis lysbildet fra kilden</summary>${figHtml}</details>` : '';
   let svar;
   if(kind==='mc') svar = `<div class="pg-opts">${C.rekke.map((k,n)=>`<button class="pg-opt" data-k="${k}"><span class="pg-key">${n+1}</span><span>${mdInline(f.opts[k])}</span></button>`).join('')}</div>`;
   else if(kind==='skriv') svar = `<div class="pg-inn"><input type="text" id="pg-inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${f.kind==='expr'?'Skriv tallet':'Skriv svaret'}" ${f.kind==='expr'?'inputmode="decimal"':''}>${f.unit?`<span class="small muted">${esc(f.unit)}</span>`:''}<button class="btn primary" id="pg-sjekk">Sjekk</button></div><button class="btn small ghost" id="pg-vetikke" style="margin-top:8px">Vet ikke</button>`;
-  else svar = `<p class="small muted" style="margin:0 0 10px">Si svaret høyt, som på muntlig, før du snur kortet.</p><button class="btn primary big" id="pg-snu">Vis svaret <span class="pg-key lys">mellomrom</span></button>`;
+  else svar = `<textarea id="pg-ta" rows="3" placeholder="Skriv svaret ditt med egne ord. Stikkord holder."></textarea><div class="row" style="gap:10px;margin-top:10px;align-items:center"><button class="btn primary" id="pg-snu">Sjekk mot fasit <span class="pg-key lys">enter</span></button><button class="btn small ghost" id="pg-vetikke">Vet ikke</button></div>`;
   main.innerHTML = `<div class="pg-top"><div class="row between"><span class="small muted">${P.tittel?esc(P.tittel)+' · ':''}Kort ${P.i+1} av ${P.ko.length}</span><button class="btn small ghost" id="pg-avslutt">Avslutt runden</button></div>
     <div class="prog" style="margin:6px 0 0"><i style="width:${Math.round(P.i/P.ko.length*100)}%;background:${F.farge}"></i></div></div>
   <div class="card pg-kort" style="--fc:${F.farge}">
@@ -4116,12 +4123,19 @@ function puggKort(main){
     $('#pg-sjekk').onclick = ()=>sjekk(false); $('#pg-vetikke').onclick = ()=>sjekk(true);
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); sjekk(false); } });
   } else {
-    $('#pg-snu').onclick = ()=>{ sv.hidden = true; fb.hidden = false; fb.className = 'pg-fb noy';
-      fb.innerHTML = `<div class="pg-rett" style="margin-top:0"><span class="small muted">${f.kind==='card'?'Svar':'Modellsvar'}</span><div>${puggFasit(q)}</div>${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div>${figEtter}${puggKilde(q)}
-        <p class="small" style="margin:14px 0 6px"><strong>Hvor godt kunne du det?</strong> Vær streng: «Kunne det» betyr at du sa alt det viktige uten hjelp.</p>
-        <div class="pg-vurd"><button class="btn" data-v="bad"><span class="pg-key">1</span> Kunne ikke</button><button class="btn" data-v="del"><span class="pg-key">2</span> Delvis</button><button class="btn" data-v="ok"><span class="pg-key">3</span> Kunne det</button></div>`;
+    const ta = $('#pg-ta'); ta.focus();
+    const snu = vetIkke => { const mitt = ta.value.trim(); if(!mitt && !vetIkke){ toast('Skriv et svar først, eller velg «Vet ikke»'); ta.focus(); return; }
+      sv.hidden = true; fb.hidden = false; fb.className = 'pg-fb noy'; if(document.activeElement) document.activeElement.blur();
+      fb.innerHTML = `${mitt?`<div class="pg-rett pg-mitt" style="margin-top:0"><span class="small muted">Ditt svar</span><div>${mdBlock(mitt)}</div></div>`:''}<div class="pg-rett"${mitt?'':' style="margin-top:0"'}><span class="small muted">Fasit</span><div>${puggFasit(q)}</div>${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div>${figEtter}${puggKilde(q)}
+        <div id="pg-vurdering">${vetIkke ? '' : `<p class="small" style="margin:14px 0 6px"><strong>Fikk du med det viktige?</strong></p>
+        <div class="pg-vurd"><button class="btn" data-v="ok"><span class="pg-key">1</span> Klarte det</button><button class="btn" data-v="del"><span class="pg-key">2</span> Delvis</button><button class="btn" data-v="bad"><span class="pg-key">3</span> Klarte det ikke</button></div>`}</div>`;
       typeset(fb);
-      fb.querySelectorAll('[data-v]').forEach(b=>b.onclick = async ()=>{ const v = b.dataset.v; await logg(v!=='bad', v==='del'); neste(); }); };
+      const arsak = v => { $('#pg-vurdering').innerHTML = `<p class="small" style="margin:14px 0 6px"><strong>Hva bommet du på?</strong></p><div class="pg-arsak">${Object.entries(PUGG_ARSAK).map(([k,n],x)=>`<button class="btn" data-a="${k}"><span class="pg-key">${x+1}</span> ${n}</button>`).join('')}<button class="btn ghost" data-a="">Hopp over</button></div>`;
+        fb.querySelectorAll('[data-a]').forEach(b=>b.onclick = async ()=>{ fb.querySelectorAll('[data-a]').forEach(x=>x.disabled = true); await logg(v!=='bad', v==='del'); if(b.dataset.a) await puggBom(q, b.dataset.a); neste(); }); };
+      if(vetIkke) arsak('bad');
+      fb.querySelectorAll('[data-v]').forEach(b=>b.onclick = async ()=>{ const v = b.dataset.v; if(v==='ok'){ await logg(true, false); neste(); } else arsak(v); }); };
+    $('#pg-snu').onclick = ()=>snu(false); $('#pg-vetikke').onclick = ()=>snu(true);
+    ta.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); snu(false); } });
   }
   $('#pg-avslutt').onclick = async ()=>{ if(P.cur && P.cur.vent) await P.cur.vent(); P.ko.length = Math.min(P.ko.length, P.i + (P.cur && P.cur.ferdig ? 1 : 0)); P.i = P.ko.length; if(!P.svar.length){ PUGG = null; } route(); };
 }
@@ -4132,7 +4146,7 @@ function puggSlutt(main){
   const naar = T.forfalt ? `${T.forfalt} kort er klare til repetisjon nå.` : nesteDue ? `Neste repetisjon forfaller ${iso(new Date(nesteDue))===todayStr() ? 'i dag kl. '+new Date(nesteDue).toTimeString().slice(0,5) : fmtD(iso(new Date(nesteDue)))}.` : '';
   main.innerHTML = `<div class="row between" style="margin-bottom:8px"><h1 style="margin:0">Runden er ferdig</h1><a class="btn small ghost" href="#pugg" id="pg-lukk">Til oversikten</a></div>
   <div class="card pg-hero" style="--fc:${F.farge}"><div class="kv-g"><div><span class="kv-n">${ok}</span><span class="small muted">kunne det på første forsøk</span></div><div><span class="kv-n">${del}</span><span class="small muted">delvis</span></div><div><span class="kv-n">${bom}</span><span class="small muted">bom</span></div><div><span class="kv-n">${min}</span><span class="small muted">minutter</span></div></div>
-    <p style="margin:14px 0 0">${n ? `${Math.round(ok/n*100)} % riktig på første forsøk. ` : ''}${T.kan} av ${T.n} kort sitter nå. ${esc(naar)}</p>
+    <p style="margin:14px 0 0">${n ? `${Math.round(ok/n*100)} % riktig på første forsøk. ` : ''}${T.kan} av ${T.n} kort sitter nå. ${esc(naar)}</p>${puggBomHtml(P.bom||[])}
     <div class="row" style="gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn primary big" id="pg-ny">Ny runde</button>${svake.length?`<button class="btn sec" id="pg-svake">Ta de ${svake.length} svake en gang til</button>`:''}<a class="btn ghost" href="#muntlig">Prøvemuntlig</a></div></div>
   ${svake.length ? `<div class="card"><h2 style="margin-top:0">Dette må du se på igjen</h2><p class="small muted" style="margin:0 0 10px">Les svaret, lukk øynene og forklar det høyt med egne ord. Kortene kommer igjen i neste runde.</p>
     ${svake.map(q=>`<details class="pg-sv"><summary><span class="pill mute">${esc(shortTopic((TOPICS[q.topic]||{}).navn||''))}</span> ${mdInline(q.text || q.title)}</summary><div class="pg-rett">${puggFasit(q)}${q.fields[0].kind==='mc' && q.fields[0].why ? `<div class="small">${puggHvorfor(q.fields[0].why[q.fields[0].ans])}</div>`:''}${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div></details>`).join('')}</div>` : n ? '<div class="card"><p style="margin:0"><strong>Ingen bom i denne runden.</strong> Kortene kommer igjen med lengre mellomrom.</p></div>' : ''}`;
@@ -4141,16 +4155,13 @@ function puggSlutt(main){
   $('#pg-ny').onclick = ()=>{ const o = {modus:P.modus, tema:P.tema}; lukk(); puggStart(o); };
   const sb = $('#pg-svake'); if(sb) sb.onclick = ()=>{ const ids = svake.map(q=>q.id); lukk(); puggStart({qids:ids, tittel:'Svake kort'}); };
 }
-// Hurtigtaster i pugg-runden: mellomrom snur kortet, 1–4 velger alternativ eller vurdering, enter går videre
+// Hurtigtaster i pugg-runden: enter sjekker svaret og går videre, 1–4 velger alternativ, vurdering eller årsak
 document.addEventListener('keydown', e=>{
   if(location.hash!=='#pugg' || !PUGG || e.ctrlKey || e.metaKey || e.altKey) return;
-  const inp = e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
-  const neste = $('#pg-neste'), snu = $('#pg-snu'), fb = $('#pg-fb');
-  if(e.key==='Enter' && neste && !inp){ e.preventDefault(); neste.click(); return; }
-  if(inp) return;
-  if((e.key===' ' || e.key==='Enter') && snu && fb && fb.hidden){ e.preventDefault(); snu.click(); return; }
-  if(/^[1-4]$/.test(e.key)){ const v = document.querySelectorAll('.pg-vurd [data-v]'), o = document.querySelectorAll('.pg-opt:not(:disabled)');
-    if(v.length && +e.key<=3){ e.preventDefault(); v[+e.key-1].click(); } else if(o.length && o[+e.key-1]){ e.preventDefault(); o[+e.key-1].click(); } }
+  if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const neste = $('#pg-neste'), a = document.querySelectorAll('.pg-arsak [data-a]:not(:disabled)'), v = document.querySelectorAll('.pg-vurd [data-v]'), o = document.querySelectorAll('.pg-opt:not(:disabled)');
+  if(e.key==='Enter'){ if(neste){ e.preventDefault(); neste.click(); } else if(a.length){ e.preventDefault(); a[a.length-1].click(); } return; }
+  if(/^[1-4]$/.test(e.key)){ const L = a.length ? [...a].slice(0,-1) : v.length ? [...v] : [...o]; if(L[+e.key-1]){ e.preventDefault(); L[+e.key-1].click(); } }
 });
 // Kort på Hjem og på Økt-siden som peker til puggingen
 function puggKortHtml(){ const T = puggTall(puggQs()), F = FAG.fem; if(!T.n || todayStr() > F.exam) return '';

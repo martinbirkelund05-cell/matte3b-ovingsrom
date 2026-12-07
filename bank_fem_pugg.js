@@ -20,7 +20,6 @@ const KILDE = {
   dok:   {doc:'Strukturdesign: dokumentasjon og kvalitetskontroll', label:'lysark ikke i repoet'},
   ov3:   {doc:'Øving 3: Skallelementer', pdf:'fem/pdf/oving_skallelementer.pdf', label:'øvingen og egne resultater'},
   ov4:   {doc:'Øving 4: T-stub med kontakt', label:'øvingen'},
-  ansys: {doc:'Ansys-heftene (Workbench, Discovery, Mechanical)', label:'kursets arbeidsflyt'},
   beam:  {doc:'3D Beam brukermanual (DNV)', pdf:'fem/pdf/3DBeam_manual.pdf', label:'manualen'},
   fast:  {doc:'02 og 03: Repetisjon fasthetslære og spenningskriterier', pdf:'fem/pdf/02_repetisjon_fasthetslaere.pdf', label:'lysbildene'},
   mac:   {doc:'MacDonald kap. 7: Mesh-konvergens', pdf:'fem/pdf/mesh_konvergens_macdonald.pdf', label:'kap. 7.3'},
@@ -28,15 +27,14 @@ const KILDE = {
 };
 
 const TEMA = {
-  'f-grunn':   {navn:'Elementmetodens grunnlag', vekt:0.12},
+  'f-grunn':   {navn:'Elementmetodens grunnlag', vekt:0.13},
   'f-skall':   {navn:'Skallelementer', vekt:0.12},
   'f-solid':   {navn:'Solidelementer', vekt:0.10},
   'f-kontakt': {navn:'Kontakt, symmetri og ikke-lineær analyse', vekt:0.10},
-  'f-post':    {navn:'Resultatevaluering og singulariteter', vekt:0.12},
-  'f-ansys':   {navn:'Ansys og 3D Beam i praksis', vekt:0.05},
+  'f-post':    {navn:'Resultatevaluering og singulariteter', vekt:0.14},
 };
 // Temaene fra før får ny vekt, slik at summen for hele faget blir 1. Prosjektet veier tungt fordi muntlig tar utgangspunkt i mappen.
-const VEKT_GAMLE = {'f-rep':0.04, 'f-fast':0.07, 'f-bjelke':0.07, 'f-rand':0.05, 'f-mesh':0.06, 'f-prosj':0.10};
+const VEKT_GAMLE = {'f-rep':0.04, 'f-fast':0.07, 'f-bjelke':0.07, 'f-rand':0.05, 'f-mesh':0.06, 'f-prosj':0.12};
 Object.entries(VEKT_GAMLE).forEach(([k,v])=>{ if(B.topics[k]) B.topics[k].vekt = v; });
 Object.entries(TEMA).forEach(([k,t])=>{ B.topics[k] = {navn:t.navn, fag:'fem', vekt:t.vekt, pages:[]}; });
 
@@ -50,11 +48,13 @@ const SETT = {
   pRand:    {navn:'Pugg: laster og randbetingelser', kort:'Rand', info:'Opplagre, lastpåføring, St. Venant', topic:'f-rand'},
   pMesh:    {navn:'Pugg: mesh og konvergens', kort:'Mesh', info:'Forfining, elementkvalitet og konvergenskriterier', topic:'f-mesh'},
   pPost:    {navn:'Pugg: resultatevaluering og singulariteter', kort:'Resultat', info:'Midlede spenninger, singulariteter, kontroller og usikkerhet', topic:'f-post'},
-  pAnsys:   {navn:'Pugg: Ansys og 3D Beam i praksis', kort:'Ansys', info:'Arbeidsflyt, enheter og verktøy', topic:'f-ansys'},
   pProsj:   {navn:'Pugg: forsvar prosjektet ditt', kort:'Prosjekt', info:'Valgene i semesteroppgaven: bjelke, skall og solid', topic:'f-prosj'},
 };
 Object.entries(SETT).forEach(([k,s])=>{ B.sets[k] = {navn:s.navn, kort:s.kort, info:s.info, fag:'fem', pugg:true}; });
 
+// Muntlig spør ikke om hvordan ting gjøres inne i programmene. Slike spørsmål fra den første banken tas ut, sammen med ett som har to svarfelt.
+const UT = new Set(['fRand-2','fRand-3','fRand-5','fRand-6','fMesh-11','fRep-5']);
+B.questions = B.questions.filter(q=>!UT.has(q.id));
 const TYPE = {c:'Flashcard', m:'Flervalg', k:'Innskriving', n:'Innskriving (tall)'};
 // Fast stokking per spørsmål, slik at riktig alternativ ikke alltid står først
 function stokk(id, n){ let h = 2166136261; for(const ch of id){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } const r = [...Array(n).keys()];
@@ -155,8 +155,6 @@ legg('pFast', 'fast', [
 // ---------------------------------------------------------------- Skall
 legg('pSkall', 'skall', [
   ['c','Hva er et skallelement?','Hva er et skallelement, og hva representerer flaten du tegner?','Et flateelement uten geometrisk tykkelse som representerer en tynn plate. Flaten du tegner er platens midtflate, og tykkelsen legges inn som en egenskap i programmet. Elementet tar både krefter i planet (membran) og bøyning ut av planet.'],
-  ['m','Hvor legges tykkelsen?','Hvordan gir du en skallmodell platetykkelsen i Ansys?',['Som egenskapen Thickness på flaten i Mechanical','Ved å ekstrudere flaten til et volum i Discovery','Ved å lage flere elementer over tykkelsen','Tykkelsen leses automatisk fra materialet'],['Riktig: flaten er midtflaten, og tykkelsen settes i Details for hver flate.','Ekstruderer du, får du et solidlegeme, og da er det ikke lenger en skallmodell.','Skallelementer har ingen elementer over tykkelsen. Variasjonen over tykkelsen ligger i elementformuleringen.','Materialet sier ingenting om tykkelsen.']],
-  ['m','Fill eller Pull','I Discovery skal du lage en flate til en skallmodell. Hva er riktig?',['Bruk enten Fill eller Pull, slik at resultatet er en flate og ikke et volum','Bruk både Fill og Pull, slik at flaten får tykkelse','Tegn platen med tykkelse og mesh den med skallelementer','Pull alltid til 1 mm tykkelse'],['Riktig: resultatet skal være et Surface Body. Bruker du begge, ender du med et volum.','Det gir et solidlegeme.','Et volum meshes med solidelementer. Skall krever en flate.','En tynn solid er fortsatt en solid.']],
   ['c','Membran og bøyning','Hva er forskjellen på membranspenning og bøyespenning i et skall?','Membranspenning er jevnt fordelt over tykkelsen og kommer av krefter i platens plan (strekk, trykk, skjær i planet). Bøyespenning varierer lineært over tykkelsen, med strekk på den ene siden og trykk på den andre, og kommer av bøyning ut av planet.'],
   ['m','Topp, bunn og midt','Et skall bøyes ut av planet. Hvor finner du den største spenningen?',['På overflatene (Top eller Bottom)','I midtflaten (Middle)','Den er lik over hele tykkelsen','I nodene på kanten, uansett last'],['Riktig: bøyespenningen er størst ytterst og null i midtflaten. Du må derfor se på Top/Bottom, ikke bare Middle.','I midtflaten er bøyespenningen null. Der ser du bare membranspenningen.','Lik fordeling gjelder bare ren membrantilstand.','Hvor maks ligger i planet, avhenger av last og geometri.']],
   ['k','Når passer skall?','Skall passer når tykkelsen er liten mot de andre målene. Hvilket forhold mellom tykkelse og minste sidelengde brukes som øvre tommelfingerregel? (skriv som brøk, for eksempel 1/5)',['1/10','1:10','0,1','0.1','en tidel','ti prosent','10 %','10%'],'Tommelfingerregel: t/L under omtrent 1/10 regnes som tynn plate. Er platen tykkere, begynner spenninger og skjærdeformasjon over tykkelsen å telle, og solid kan være riktigere.'],
@@ -270,21 +268,12 @@ legg('pPost', 'dok', [
   ['c','Konservativ antagelse','Hva menes med en konservativ antagelse?','En forenkling som gir resultater på den sikre siden: høyere beregnet spenning eller lavere kapasitet enn i virkeligheten. Du må kunne begrunne hvorfor den er konservativ. En forenkling som gjør modellen stivere, kan for eksempel være ikke-konservativ for forskyvninger.'],
 ]);
 
-// ---------------------------------------------------------------- Ansys og 3D Beam
-legg('pAnsys', 'ansys', [
-  ['c','Arbeidsflyten i Workbench','Hvordan settes en statisk analyse opp i Ansys Workbench?','Workbench er prosjektmappen. Dra inn Geometry og Static Structural, og koble Geometry-cellen til Model-cellen. Tegn geometrien i Discovery, gå tilbake og velg Refresh Project, og åpne Model i Mechanical. Der settes materiale, tykkelser, mesh, randbetingelser og laster, før Solve og resultater.'],
-  ['k','Geometriprogrammet','Hva heter programmet i Ansys der geometrien tegnes i dette emnet?',['Discovery','Ansys Discovery','discovery'],'Discovery. Analysen settes opp og kjøres i Mechanical.'],
-  ['k','Analyseprogrammet','Hva heter programmet i Ansys der mesh, laster og randbetingelser settes og analysen løses?',['Mechanical','Ansys Mechanical','mechanical'],'Mechanical.'],
-  ['m','Etter endret geometri','Du har endret geometrien i Discovery. Hva må du gjøre før du åpner Mechanical?',['Refresh Project i Workbench','Starte Ansys på nytt','Slette Static Structural og lage en ny','Ingenting, det oppdateres alltid av seg selv'],['Riktig: Refresh overfører den nye geometrien til Model-cellen.','Det er ikke nødvendig.','Da mister du hele oppsettet.','Uten Refresh regner Mechanical på den gamle geometrien.']],
-  ['k','Enhetssystemet','Hvilket enhetssystem bruker emnet i Mechanical? (skriv de tre enhetene for lengde, masse og kraft)',['mm, t, N','mm t N','mm,t,N','mm, tonn, N','mm tonn N','mm, tonne, N','mm-t-N','metric (mm, t, N)'],'Metric (mm, t, N). Da blir spenningene i MPa.'],
+// Enheter, materialdata og tolkning av bjelkeresultater
+legg('pPost', 'f06', [
   ['k','Spenningsenhet','Hvilken enhet får spenningen når du regner i N og mm?',['MPa','N/mm²','N/mm2','megapascal','N/mm^2'],'N/mm² = MPa.'],
-  ['m','Element Order','Hva styrer innstillingen Element Order i Mechanical?',['Om elementene er første ordens (Linear) eller andre ordens (Quadratic)','Rekkefølgen elementene løses i','Hvor mange elementer meshet får','Hvilket materiale elementene har'],['Riktig: Linear gir elementer uten midtnoder, Quadratic gir elementer med midtnoder.','Løserekkefølgen styres av programmet.','Antallet styres av elementstørrelsen (Sizing).','Materialet settes på legemet.']],
-  ['c','Lese ut opplagerkrefter','Hvordan leser du ut opplagerkreftene i Mechanical?','Under Solution: Insert → Probe → Force Reaction, og velg randbetingelsen (for eksempel Fixed Support). Summen sammenlignes med påført last som likevektskontroll.'],
-  ['m','Lagring på NTNU-maskinene','Hvor skal Ansys-prosjektene lagres på NTNUs virtuelle maskiner?',['På nettverksområde eller OneDrive, uten æ, ø og å i filnavn og mapper','Lokalt på den virtuelle maskinen','På skrivebordet, i en mappe med kursnavnet','Det spiller ingen rolle'],['Riktig: lokale filer forsvinner, og Ansys tåler ikke norske tegn i stier.','Lokal lagring slettes når maskinen lukkes.','Skrivebordet er lokalt, og kursnavnet kan inneholde norske tegn.','Feil lagring gir tapt arbeid eller filer som ikke lar seg åpne.']],
-  ['c','Structural Steel i Ansys','Hva må du være oppmerksom på når du bruker standardmaterialet Structural Steel?','Det har E = 200 000 MPa, mens vi normalt regner med 210 000 MPa for hånd. Forskyvningene blir 5 % større enn håndberegningen, mens spenningene i en lastkontrollert analyse ikke påvirkes. Oppgi hvilken verdi som er brukt.'],
+  ['c','E-modulen i programmets standardstål','Programmets standardstål har E = 200 000 MPa. Hva betyr det når du sammenligner med håndberegning?','Vi regner normalt med 210 000 MPa for hånd. mens vi normalt regner med 210 000 MPa for hånd. Forskyvningene blir 5 % større enn håndberegningen, mens spenningene i en lastkontrollert analyse ikke påvirkes. Oppgi hvilken verdi som er brukt.'],
 ]);
-legg('pAnsys', 'beam', [
-  ['c','Hva er 3D Beam?','Hva er 3D Beam, og hva brukte du det til?','Et bjelkeprogram fra DNV for rammer og fagverk i tre dimensjoner. Du definerer noder, bjelker med tverrsnitt og materiale, opplagre og laster, og får forskyvninger, opplagerkrefter, snittkrefter og nominelle spenninger. I semesteroppgaven ga det den globale lastfordelingen i A-rammen.'],
+legg('pPost', 'bj2', [
   ['m','Kombinerte spenninger i bjelkeprogram','Hvorfor bør du kontrollere hvor et bjelkeprogram rapporterer «kombinert spenning»?',['Fordi det kan rapportere et annet snitt enn der momentet er størst','Fordi programmet ikke kan regne spenning','Fordi kombinert spenning alltid er feil','Fordi den bare gjelder trykk'],['Riktig: i semesteroppgaven rapporterte programmet ved bjelkeenden, ikke under kroken der momentet var størst. Spenningene måtte summeres selv.','Programmet regner nominelle spenninger fra snittkreftene.','Den er riktig for snittet den gjelder.','Den gjelder både strekk og trykk.']],
   ['c','Hva må kontrolleres for hånd etter en bjelkeanalyse?','Hva dekker ikke bjelkeprogrammet, slik at det må kontrolleres på annen måte?','Knutepunkter, sveiser, bolter, lokale lastinnføringer, hull og ører, lokal plateknekking i tynnveggede profiler, og knekking av trykkstaver hvis det ikke er regnet særskilt.'],
 ]);
