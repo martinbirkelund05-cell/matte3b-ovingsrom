@@ -1,4 +1,4 @@
-# Studieplattform høsten 2026: Matte 3B, Mekanikk 1 og Elementmetoden
+# Studieplattform høsten 2026: Elementmetoden og Matte 3B
 
 (Opprinnelig «Matte 3B Øvingsrom», IMAA3012.)
 
@@ -99,3 +99,18 @@ Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel
 ## Eksamensoppgaver holdes samlet (01.12)
 
 Deloppgavene i en eksamensoppgave i mekanikk (f.eks. H25 3a–3g) ligger i samme tema og tas i rekkefølge fra a) i økter; en økt deles ikke midt i en oppgave. Åpner man en senere deloppgave direkte, ligger svarene fra de tidligere deloppgavene bak «Trenger du svar fra tidligere deloppgaver?».
+
+## Pugg Elementmetoden, og mekanikk tatt ut (07.12)
+
+Mekanikk 1 er ferdig og er tatt ut av plattformen (fag, meny, plan og filene under `mek/`). Historikk fra mekanikk som ligger i en historikkfil, røres ikke.
+
+**Pugg** (`#pugg`) er ny inngang til Elementmetoden fram mot muntlig 11.12:
+
+- Tre former, ett begrep per kort: **flashcards** (du vurderer deg selv), **flervalg** (forklaring på alternativet du valgte) og **skriv inn** (korte svar og tall, rettes automatisk).
+- 190 nye kort i `bank_fem_pugg.js`, i tillegg til de 51 fra før. Nye temaer: elementmetodens grunnlag, skall, solid, kontakt/symmetri/ikke-lineært, resultatevaluering og singulariteter, Ansys og 3D Beam, og forsvar av semesteroppgaven.
+- **Repetisjonsalgoritmen:** bom kommer igjen noen kort senere i samme runde. Riktig svar gir neste repetisjon etter ca. 10 timer, så 1, 2 og 4 dager, kortet ned slik at alt repeteres minst én gang til før muntlig. Et kort «sitter» etter to riktige med pause mellom.
+- **Rundene** tar bom først, så forfalte repetisjoner, så nye kort, og veksler mellom temaer og former.
+- Svarene lagres som alle andre svar (`recordAttempt`), så mestring, plan, Prøvemuntlig og synk er felles. Elementmetoden-øktene i planen åpnes som pugg-runder.
+- Hurtigtaster: mellomrom snur kortet, 1–4 velger alternativ eller vurdering, enter går videre.
+
+Kort som bygger på forelesninger som ikke ligger i repoet (04 beregningsprosedyre, 05 skall og solid, 06 resultatevaluering, dokumentasjon og kvalitetskontroll), er skrevet fra øvingene, semesteroppgaven og generell FEM-teori. Kontroller dem mot lysarkene.
