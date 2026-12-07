@@ -123,6 +123,7 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 - 121 nye kort i ni nye sett i `bank_fem.js`: Spørsmålsarket (40 flashcards, ett per stikkord fra faglærers gjennomgang av muntlig), Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. 67 av dem er flashcards.
 - Kortene ligger i de samme temaene som Pugg bruker (`f-grunn`, `f-bjelke`, `f-skall`, `f-solid`, `f-post`, `f-prosj`), så vektene er uendret. Alle har ett felt og går inn i pugg-rundene, planen og Prøvemuntlig.
 - `verktoy/fem_tillegg.py` skriver tilleggene inn i `bank_fem.js`. Det kan kjøres flere ganger og legger bare til.
+- Hvert tilleggskort har en utdypende forklaring under fasiten (`verktoy/fem_forklaringer.py`): hvorfor svaret er slik, et eksempel fra A-ramma eller øvingene, og hvordan det kan sies på muntlig. Regnekortene har utregningen som forklaring.
 - Ni nye planaktiviteter for Elementmetoden, lagt sist i lista i `index.html`. Det er den eneste endringen i `index.html`.
 - Hvert kort er merket med forelesning og lysbilde. Lysarkene ligger ikke i repoet; kildelenken går til faglærers SharePoint og krever NTNU-innlogging.
 - Semesteroppgaven: dynamisk faktor 1,3 gir dimensjonerende last 319 kN, og materialfaktor 1,05 gir tillatt spenning 338 MPa.

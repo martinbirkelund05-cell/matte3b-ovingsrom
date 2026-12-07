@@ -6,7 +6,9 @@ Spørsmålene er egenlagde og merket med kilde (forelesning og lysbilde). Lysark
 kildelenken går til faglærers SharePoint (krever NTNU-innlogging).
 Kjør fra repo-roten: python3 verktoy/fem_tillegg.py  (kan kjøres flere ganger; tilleggene byttes ut, ikke doblet).
 Rører bare bank_fem.js, og bare ved å legge til: de opprinnelige spørsmålene, settene, temaene og listene står urørt."""
-import json
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fem_forklaringer import FORKL
 
 FIL = 'bank_fem.js'
 SP = 'https://studntnu-my.sharepoint.com/'
@@ -355,6 +357,9 @@ def main():
     start = s.index('{'); slutt = s.rindex('}') + 1
     B = json.loads(s[start:slutt])
     nye = set(SETS)
+    for q in Q:   # utdypende forklaring under fasiten
+        if q['id'] in FORKL and FORKL[q['id']] not in q['explain']: q['explain'] = (q['explain'] + ' ' if q['explain'] else '') + FORKL[q['id']]
+    assert not [k for k in FORKL if k not in {q['id'] for q in Q}], 'forklaring uten kort'
     B['questions'] = [q for q in B['questions'] if q['oving'] not in nye] + Q
     for k, navn in TOPICS.items():
         if k not in B['topics']: B['topics'][k] = {'navn': navn, 'fag': 'fem', 'vekt': 0.1, 'pages': []}   # bank_fem_pugg.js setter navn og vekt
