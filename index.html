@@ -1795,6 +1795,7 @@ const ACTS = [];
     {id:'fem-solid', type:'set', set:'fSolid', min:25, pri:1, t:'Øv på «Solidelementer og kontakter» (8 spørsmål)', g:'Mål: tre frihetsgrader, shear locking og kobling mot skall.'},
     {id:'fem-post', type:'set', set:'fPost', min:25, pri:1, t:'Øv på «Postprosessering» (8 spørsmål)', g:'Mål: Gausspunkter, averaged og unaveraged, og linearisering av singulariteter.'},
     {id:'fem-dok', type:'set', set:'fDok', min:15, pri:2, t:'Øv på «Dokumentasjon og kvalitetskontroll» (6 spørsmål)', g:'Mål: innholdet i en strukturdesignrapport og de tre formene for kontroll.'},
+    {id:'fem-forst', type:'set', set:'fForst', min:45, pri:1, t:'Øv på «Forståelse og sammenheng» (32 kort)', g:'Mål: forklare hvorfor, hva det brukes til og hvordan temaene henger sammen, ikke bare hva begrepene betyr.'},
   ];
   const push = (fag, list) => list.forEach((a,k)=>ACTS.push(Object.assign({fag, order:k, due:a.due||lastStudy(fag)}, a)));
   push('fem', FEM);

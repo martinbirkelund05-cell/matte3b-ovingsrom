@@ -9,6 +9,7 @@ Rører bare bank_fem.js, og bare ved å legge til: de opprinnelige spørsmålene
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fem_forklaringer import FORKL
+from fem_sammenheng import KORT as SAMMENHENG
 
 FIL = 'bank_fem.js'
 SP = 'https://studntnu-my.sharepoint.com/'
@@ -47,10 +48,11 @@ SETS = {
     'fSolid':  ('Solidelementer og kontakter', 'Solid', 'Oppsummering solidelementer · lysbilde 2–11'),
     'fDok':    ('Dokumentasjon og kvalitetskontroll', 'Dok', 'Strukturdesignrapport og kvalitetskontroll'),
     'fARamme': ('Semesteroppgaven: styrkeverifikasjon av A-ramme', 'A-ram', 'Oppgaveteksten og tegningene. På muntlig spørres det om ramma, ikke om egen rapport'),
+    'fForst':  ('Forståelse og sammenheng: hvorfor, hva brukes det til, og hva henger sammen', 'Forst', 'Spørsmål som kobler flere temaer, med svar slik det kan sies høyt og en utdyping under'),
     'fOblig':  ('Øvingene: kort bjelke, plate med hull og T-stub', 'Øv', 'Hva gjorde vi, hva var spørsmålene, og hva var vi ute etter'),
 }
 SET_TOPIC = {'fArk': 'f-grunn', 'fPros': 'f-grunn', 'fBjelke2': 'f-bjelke', 'fSkall': 'f-skall', 'fPost': 'f-post', 'fSolid': 'f-solid',
-             'fDok': 'f-prosj', 'fARamme': 'f-prosj', 'fOblig': 'f-prosj'}
+             'fDok': 'f-prosj', 'fARamme': 'f-prosj', 'fOblig': 'f-prosj', 'fForst': 'f-grunn'}
 
 Q = []
 def _q(sett, tittel, tekst, felt, typ, kilde, label, hints=None, explain=''):
@@ -350,6 +352,10 @@ tekst(S, 'T-stub i skall: horisontale reaksjonskrefter', 'Oppgaven spør: er det
       'Lasten er vertikal, så summen av de horisontale reaksjonene må være null. Hvert opplegg kan likevel få en horisontal reaksjon hvis det er fastholdt i den retningen. De kommer da parvis og motsatt rettet, fordi fastholdelsen hindrer platen i å trekke seg sammen når den bøyes. Kontroller med probe, og forklar dem ut fra grensebetingelsene du valgte.', 'oblig', 'del 2')
 tekst(S, 'T-stub i lab: hva var poenget?', 'I solidøvingen ble T-stubben sveist, boltet og strekktestet opp til 100 kN. Hva er dette et eksempel på?',
       'Validering med fysiske forsøk: analysen sammenlignes med virkeligheten. Avvik peker tilbake på antakelsene i modellen, som kontakt mellom flens og underlag, bolter, sveis og materiale. Gruppene hadde ulik eksentrisitet e (30 og 40 mm).', 'lab', 'oppgaveteksten')
+
+# ---------------- Forståelse og sammenheng (verktoy/fem_sammenheng.py) ----------------
+for t, x, svar, utdyp, k, l in SAMMENHENG:
+    _q('fForst', t, x, [{'kind': 'card', 'ans': svar}], 'Forståelse', k, l, None, utdyp)
 
 
 def main():

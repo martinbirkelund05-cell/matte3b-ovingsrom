@@ -141,3 +141,7 @@ Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke b
 - På flervalg legges forklaringen til begrunnelsen for riktig alternativ, slik at den vises både når du svarer riktig og feil.
 - Eneste endring i `index.html` er én linje som laster den nye fila.
 - Forklaringene til prosjektkortene («forsvar prosjektet») er holdt generelle. Bruk tallene og valgene fra din egen besvarelse der kortet beskriver en bestemt løsning.
+
+## Elementmetoden: forståelse og sammenheng (07.12)
+
+Nytt sett `fForst` med 32 kort som ikke spør «hva er X», men hvorfor, hva det brukes til og hvordan flere temaer henger sammen. Eksempler: hvorfor forskyvningen konvergerer før spenningen, hva du gjør med 600 MPa i et hjørne, hvorfor bonded kontakt i T-stubben ikke er konservativt, og hvorfor håndregningen av toppbjelken gir et intervall. Hvert kort har et svar som kan sies høyt, og en utdyping som kobler til A-ramma, øvingene og lysarkene. Kortene ligger i `verktoy/fem_sammenheng.py` og legges inn av `verktoy/fem_tillegg.py`. De ligger under temaet «Elementmetodens grunnlag» i Pugg og som eget punkt i planen.
