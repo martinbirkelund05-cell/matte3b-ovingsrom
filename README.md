@@ -131,6 +131,16 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 - Ikke lest: oppgavetekstene til oblig bjelke og oblig solid, og figurene i oblig skall.
 - Matte 3B er ikke rørt.
 
+## Huskerom (07.12)
+
+`#huskerom` er et minnepalass (stedsmetoden) for Elementmetoden: et hus i 3D med seks rom i samme rekkefølge som en elementanalyse (idealisering, elementvalg, mesh, laster og randbetingelser, løsning, resultatkontroll). Hvert rom har de samme fem plassene (døra, vinduet, bordet, hylla, veggen) med én ting som bærer ett tema.
+
+- **Bli kjent med huset** går ruten med alt synlig. **Husk for å komme videre** skjuler tingene: du må velge riktig ting på hver plass og huske innholdet, og plasser du bommer på, kommer igjen før døra til neste rom åpnes.
+- Du kan skrive ditt eget bilde på hver plass. Resultat per rom og egne bilder lagres i `settings.huskerom`.
+- Hvert rom kan åpne de tilhørende kortene i Pugg. Rommene finnes også som kart i 2D, som brukes hvis 3D ikke kan startes.
+- Filer: `huskerom.js` (innhold), `huskerom3d.js` (huset), `vendor/three.min.js` (three.js 0.160, lastes først når huset åpnes).
+- Grunnlag: Ondřej 2025 (metaanalyse, stor effekt mot repetering for ting i rekkefølge, men svak studiekvalitet), Legge m.fl. 2012 (virtuelle bygg virker like godt som kjente steder etter fem minutter), Wagner m.fl. 2021 (daglig trening gir varige minner).
+
 ## Elementmetoden: utdypende forklaring på alle kort (07.12)
 
 Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke bare en kort setning: hvorfor svaret er slik, et eksempel fra A-ramma eller øvingene, og hva faglærers lysark sier.

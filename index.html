@@ -618,6 +618,19 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 /* ---- Sidemeny, faner og tilbake ---- */
 .side a.sub{padding:5px 10px 5px 24px;font-size:13px;color:var(--muted)}.side a.sub.active{color:var(--accent)}
 #backbar{margin:0 0 10px}.backlink{display:inline-block;background:none;border:0;padding:4px 0;font:inherit;font-size:14px;color:var(--accent);text-decoration:none;cursor:pointer}.backlink:hover{text-decoration:underline}
+/* Huskerom */
+.hr-hus{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.hr-romkort{position:relative;display:grid;gap:4px;justify-items:start;text-align:left;padding:16px 16px 14px;border:1px solid var(--line);border-top:4px solid var(--rf);border-radius:var(--r);background:var(--surface);color:var(--fg);cursor:pointer;font:inherit}.hr-romkort:hover{border-color:var(--rf);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.hr-nr{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:12px;color:var(--muted)}.hr-ikoner{font-size:20px;letter-spacing:2px;margin-bottom:4px}.hr-prikker{display:flex;gap:5px;margin-top:6px}.hr-prikker i{width:9px;height:9px;border-radius:50%;background:var(--line)}.hr-prikker i.ok{background:var(--good)}.hr-prikker i.bad{background:var(--bad)}
+.hr-topp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hr-rom{position:relative;height:330px;border:2px solid var(--rf);border-radius:var(--r);background:linear-gradient(var(--surface) 0 62%,color-mix(in srgb,var(--rf) 9%,var(--surface)) 62% 100%);overflow:hidden}.hr-rom::before{content:"";position:absolute;left:0;right:0;top:62%;border-top:1px solid color-mix(in srgb,var(--rf) 35%,transparent)}
+.hr-ting{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;font:inherit;max-width:150px}.hr-ting:hover{background:var(--accent-soft)}.hr-ting.valgt{border-color:var(--rf);background:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.hr-ting.ok{border-color:var(--good);background:var(--good-soft)}.hr-ting.bad{border-color:var(--bad);background:var(--bad-soft)}.hr-ik{font-size:40px;line-height:1.1}.hr-sted{font-size:11.5px;color:var(--muted);white-space:nowrap}.hr-tit{font-size:12.5px;font-weight:600;text-align:center;line-height:1.25}
+.hr-panel{margin-top:12px}.hr-spm{font-size:19px;font-weight:500;margin:0 0 14px}.hr-bilde{margin:0;font-style:italic;color:var(--muted);font-size:15.5px;line-height:1.5}.hr-bilde span{font-style:normal;font-size:22px;vertical-align:-3px}.hr-pkt{margin:0;padding-left:20px;display:grid;gap:5px;font-size:15.5px;line-height:1.5}
+@media(max-width:640px){.hr-hus{grid-template-columns:repeat(2,1fr)}.hr-rom{height:300px}.hr-ik{font-size:30px}.hr-tit{display:none}.hr-ting{padding:5px 6px}}
+.h3-scene{position:relative;height:min(58vh,520px);min-height:300px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#dfe7ee}.h3-laster{position:absolute;inset:0;display:grid;place-items:center}
+.h3-valg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.h3-valg .btn{justify-content:center;gap:10px;padding:12px 8px}.h3-ik{font-size:34px;line-height:1}.hr-spm .h3-ik{vertical-align:-6px;margin-right:6px}
+.h3-eget{width:100%;box-sizing:border-box;margin-top:12px;font:inherit;font-size:14.5px;padding:9px 12px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg)}.h3-eget:focus{outline:2px solid var(--accent);outline-offset:1px;border-style:solid}
+@media(max-width:640px){.h3-scene{height:44vh}.h3-valg{grid-template-columns:repeat(2,1fr)}}
 /* Pugg (Elementmetoden) */
 .pg-hero{border-left:4px solid var(--fc,var(--accent));padding:20px 22px}.pg-hero h1{font-size:24px}
 .pg-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}.pg-ctl>span:first-child{min-width:52px}.pg-ctl .chip{padding:5px 12px;font-size:13px;min-height:30px}
@@ -640,6 +653,10 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 .pg-fb{margin-top:16px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--grey-soft)}.pg-fb.ok{border-color:var(--good);background:var(--good-soft)}.pg-fb.bad{border-color:var(--bad);background:var(--bad-soft)}.pg-fb.noy{background:transparent;border:0;padding:0}
 .pg-rett{margin-top:10px;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:grid;gap:6px;font-size:15.5px;line-height:1.5}.pg-rett p{margin:0 0 6px}.pg-rett p:last-child{margin:0}
 .pg-kort textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);resize:vertical}.pg-kort textarea:focus{outline:2px solid var(--accent);outline-offset:1px}.pg-mitt{background:var(--grey-soft)}.pg-arsak{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.pg-arsak .btn{justify-content:flex-start;padding:10px 12px}.pg-arsak .btn.ghost{grid-column:1/-1;justify-content:center}
+.pg-flash:not(.snudd){min-height:340px;display:flex;flex-direction:column;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s}.pg-flash:not(.snudd):hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.11)}
+.pg-flash:not(.snudd) .pg-q{flex:1;display:grid;place-content:center;text-align:center;font-size:23px;margin:10px 0 18px}.pg-flash #pg-skrivboks{margin-bottom:12px}.pg-flashknapper{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pg-flash.snudd{animation:pgsnu .38s ease}.pg-flash.snudd .pg-q{font-size:15px;font-weight:400;color:var(--muted);margin-bottom:12px}.pg-flash.snudd .pg-baksvar{font-size:18px;line-height:1.55;padding:18px 20px;border-color:var(--fc,var(--accent))}
+@keyframes pgsnu{0%{transform:perspective(1200px) rotateY(-90deg)}100%{transform:perspective(1200px) rotateY(0)}}@media(prefers-reduced-motion:reduce){.pg-flash.snudd{animation:none}}
 .pg-src{margin:10px 0 0}.pg-fig{margin-top:10px}.pg-fig summary{cursor:pointer;color:var(--accent)}.pg-fig img{max-width:100%;height:auto;margin-top:8px}
 .pg-vurd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pg-vurd .btn{justify-content:center;padding:12px 8px;font-size:15px}
 .pg-vurd [data-v=bad]:hover{border-color:var(--bad);background:var(--bad-soft)}.pg-vurd [data-v=del]:hover{border-color:var(--warn);background:var(--warn-soft)}.pg-vurd [data-v=ok]:hover{border-color:var(--good);background:var(--good-soft)}
@@ -693,6 +710,8 @@ window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1
 <script src="bank_fem.js?v=0112c"></script>
 <script src="bank_fem_pugg.js?v=0712c"></script>
 <script src="bank_fem_forklaring.js?v=0712a"></script>
+<script src="huskerom.js?v=0712b"></script>
+<script src="huskerom3d.js?v=0712b"></script>
 <script src="bank_var.js?v=0112c"></script>
 <script src="vendor/math.js"></script>
 <script>
@@ -1034,6 +1053,7 @@ function route(){
   else if(h==='diagnose') renderDiagnose(main);
   else if(h==='muntlig') renderMuntlig(main);
   else if(h==='pugg') renderFemPugg(main);
+  else if(h==='huskerom') renderHuskerom(main);
   else if(h.startsWith('q-') && QBY[h.slice(2)] && puggbar(QBY[h.slice(2)])){ PUGG = {modus:'bland', tema:'alle', ko:[h.slice(2)], i:0, svar:[], om:{}, start:Date.now(), tittel:null}; location.replace('#pugg'); return; }
   else if(h.startsWith('oving-') && (SETS[h.slice(6)]||{}).fag==='fem'){ const k = h.slice(6), ids = Q.filter(q=>String(q.oving)===k && puggbar(q)).map(q=>q.id); if(ids.length){ PUGG = {modus:'bland', tema:'alle', ko:ids, i:0, svar:[], om:{}, start:Date.now(), tittel:SETS[k].navn.replace(/^Pugg: /,'')}; location.replace('#pugg'); return; } renderOving(main, k); }
   else if(h==='okt-mek' || h==='fag-mek'){ location.replace('#hjem'); return; }
@@ -1062,7 +1082,7 @@ function route(){
 function typeset(el){ if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(()=>{}); }
 function ctxFag(h){
   if(/^(fag|okt)-(mek|fem)$/.test(h)) return h.slice(4);
-  if(h==='muntlig' || h==='pugg') return 'fem';
+  if(h==='muntlig' || h==='pugg' || h==='huskerom') return 'fem';
   if(h.startsWith('oving-')){ const k = h.slice(6); return (window.__SETS||{})[k] ? window.__SETS[k].fag : 'matte'; }
   if(h.startsWith('q-')){ const q = QBY[h.slice(2)]; return q ? (q.fag||'matte') : null; }
   if(h.startsWith('forsok-')){ const ss = STATE.sessions[h.slice(7)]; if(!ss) return null; return (window.__SETS||{})[ss.oving] ? window.__SETS[ss.oving].fag : 'matte'; }
@@ -1076,7 +1096,7 @@ function renderSide(h){
   const iQ = h.startsWith('q-') || h.startsWith('oving-') || h.startsWith('forsok-');
   s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender')
     + `<div class="grp">Fag</div>`
-    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
+    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#huskerom','Huskerom',h==='huskerom'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
     + a('#okt','Matte 3B',ctx==='matte') + under('matte', [['#okt','Økt',h==='okt' || h==='diagnose'], ['#oversikt','Oversikt',h==='oversikt' || h==='fag-matte'], ['#ovinger','Øvinger',h==='ovinger' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#ovinger')], ['#eksamen','Eksamenssett',h==='eksamen' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#eksamen')], ['#komp','Kompendium',h==='komp' || h.startsWith('komp-')], ['#python','Python-pugging',h.startsWith('python')]])
     + `<div class="grp">Annet</div>` + a('#notater','Notater og feil',h==='notater') + a('#om','Synk og innstillinger',h==='om') + `<div class="small muted" style="padding:16px 10px 0">Versjon ${APP_VER}</div>`;
 }
@@ -1089,7 +1109,7 @@ function oppFor(h){
   if(h.startsWith('komp-')) return '#komp';
   if(h.startsWith('python-')) return '#python';
   if(h==='fag-mek' || h==='fag-fem') return oktHash(h.slice(4));
-  if(h==='muntlig') return '#pugg';
+  if(h==='muntlig' || h==='huskerom') return '#pugg';
   if(h==='kalender') return '#gjoremal';
   if(['oversikt','fag-matte','ovinger','eksamen','komp','python','diagnose','gjoremal-matte'].includes(h)) return '#okt';
   return '#hjem';
@@ -1703,7 +1723,7 @@ function titleFor(h){
   if(h.startsWith('python-')){ const sn = (window.__py&&window.__py.PY_BY[h.slice(7)]); return sn ? 'Pugg: '+sn.t : 'Python-pugging'; }
   h = h.replace(/^#/,'');
   if(h==='hjem'||h==='') return 'Hjem'; if(h==='kalender') return 'Kalender'; if(h==='gjoremal-matte') return 'Ukeplan (matte)';
-  if(h==='pugg') return 'Pugg Elementmetoden'; if(h==='fag-fem') return 'Elementmetoden';
+  if(h==='pugg') return 'Pugg Elementmetoden'; if(h==='huskerom') return 'Huskerom'; if(h==='fag-fem') return 'Elementmetoden';
   if(h==='oversikt') return 'Matte 3B'; if(h==='okt') return 'Økt'; if(h==='gjoremal') return 'Gjøremål'; if(h==='ovinger') return 'Øvinger'; if(h==='eksamen') return 'Eksamenssett'; if(h==='om') return 'Om'; if(h==='notater') return 'Notater'; if(h==='komp') return 'Kompendium';
   if(h.startsWith('komp-')) { const sec=(window.BANK.sections||[]).find(x=>x.key===h.slice(5)); return 'Komp. §'+h.slice(5)+(sec?' '+sec.title.split(' ').slice(0,3).join(' '):''); }
   if(h.startsWith('oving-')) { const k = h.slice(6); return ovName(/^\d+$/.test(k) ? +k : k); }
@@ -1725,7 +1745,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '07.12 kl. 14.20';
+const APP_VER = '07.12 kl. 16.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -3893,7 +3913,7 @@ function renderMer(main){
   const G = t => `<div class="grp" style="margin:14px 2px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">${t}</div>`;
   main.innerHTML = `<h1>Mer</h1><div class="mer">
     ${L('#kalender','Kalender','planen dag for dag')}
-    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
+    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#huskerom','Huskerom','pensum plassert i seks rom')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
     ${G('Matte 3B')}${L('#okt','Økt','')}${L('#oversikt','Oversikt','pensum og eksamensmønstre')}${L('#ovinger','Øvinger','')}${L('#eksamen','Eksamenssett','')}${L('#komp','Kompendium','')}${L('#python','Python-pugging','')}
     ${G('Annet')}${L('#notater','Notater og feil','')}${L('#om','Synk og innstillinger','historikkfil og synk')}</div><p class="small muted" style="margin-top:14px">Versjon ${APP_VER}</p>`;
 }
@@ -4080,7 +4100,7 @@ function renderFemPugg(main){
       <li><strong>Forklaring med en gang.</strong> Flervalg forklarer hvorfor alternativet du valgte er feil, ikke bare hva som er riktig.</li>
       <li><strong>Skriv først, se fasiten etterpå.</strong> På flashcards skriver du svaret med egne ord, sammenligner med fasiten og velger hva du eventuelt bommet på. Lysbilder fra kilden vises først etter at du har svart.</li><li><strong>Forklar høyt.</strong> Eksamen er muntlig. Bruk Prøvemuntlig når kortene sitter.</li>
     </ul>
-    <p style="margin:10px 0 0">Tre former: <strong>flashcards</strong> (du skriver svaret og vurderer deg selv mot fasiten), <strong>flervalg</strong> (rettes automatisk) og <strong>skriv inn</strong> (korte svar og tall, rettes automatisk). Hvert kort tester ett begrep. Svarene teller i samme mestring, plan og synk som resten av plattformen.</p></div></details>`;
+    <p style="margin:10px 0 0">Tre former: <strong>flashcards</strong> (tenk ut svaret, snu kortet og vurder deg selv; du kan velge å skrive svaret først), <strong>flervalg</strong> (rettes automatisk) og <strong>skriv inn</strong> (korte svar og tall, rettes automatisk). Hvert kort tester ett begrep. Svarene teller i samme mestring, plan og synk som resten av plattformen.</p></div></details>`;
   bindFolds(main);
   const lagre = async o => { await saveDoc('settings', 'pugg_fem', Object.assign(puggInst(), o)); route(); };
   $('#pg-start').onclick = ()=>puggStart();
@@ -4089,6 +4109,7 @@ function renderFemPugg(main){
   main.querySelectorAll('[data-pg-tema]').forEach(b=>b.onclick = ()=>lagre({tema:b.dataset.pgTema}));
   main.querySelectorAll('[data-pg-go]').forEach(b=>b.onclick = ()=>puggStart({tema:b.dataset.pgGo, modus:'bland'}));
 }
+const PUGG_SKRIV = ()=>{ try{ return localStorage.getItem('pg_skriv')==='1'; }catch(_){ return false; } };
 function puggKort(main){
   const P = PUGG, q = QBY[P.ko[P.i]], f = q.fields[0], kind = puggKind(q), F = FAG.fem, tn = shortTopic((TOPICS[q.topic]||{}).navn || '');
   if(P.cur && P.cur.q===q.id && P.cur.ferdig){ P.i++; P.cur = null; return renderFemPugg(main); }   // siden ble tegnet på nytt etter at kortet var besvart
@@ -4099,10 +4120,10 @@ function puggKort(main){
   let svar;
   if(kind==='mc') svar = `<div class="pg-opts">${C.rekke.map((k,n)=>`<button class="pg-opt" data-k="${k}"><span class="pg-key">${n+1}</span><span>${mdInline(f.opts[k])}</span></button>`).join('')}</div>`;
   else if(kind==='skriv') svar = `<div class="pg-inn"><input type="text" id="pg-inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${f.kind==='expr'?'Skriv tallet':'Skriv svaret'}" ${f.kind==='expr'?'inputmode="decimal"':''}>${f.unit?`<span class="small muted">${esc(f.unit)}</span>`:''}<button class="btn primary" id="pg-sjekk">Sjekk</button></div><button class="btn small ghost" id="pg-vetikke" style="margin-top:8px">Vet ikke</button>`;
-  else svar = `<textarea id="pg-ta" rows="3" placeholder="Skriv svaret ditt med egne ord. Stikkord holder."></textarea><div class="row" style="gap:10px;margin-top:10px;align-items:center"><button class="btn primary" id="pg-snu">Sjekk mot fasit <span class="pg-key lys">enter</span></button><button class="btn small ghost" id="pg-vetikke">Vet ikke</button></div>`;
+  else svar = `<div id="pg-skrivboks" ${PUGG_SKRIV()?'':'hidden'}><textarea id="pg-ta" rows="2" placeholder="Skriv svaret ditt med egne ord. Stikkord holder."></textarea></div><div class="pg-flashknapper"><button class="btn primary big" id="pg-snu">Snu kortet <span class="pg-key lys">mellomrom</span></button><button class="btn small ghost" id="pg-skrivvalg">${PUGG_SKRIV()?'Uten skriving':'Skriv svaret først'}</button></div>`;
   main.innerHTML = `<div class="pg-top"><div class="row between"><span class="small muted">${P.tittel?esc(P.tittel)+' · ':''}Kort ${P.i+1} av ${P.ko.length}</span><button class="btn small ghost" id="pg-avslutt">Avslutt runden</button></div>
     <div class="prog" style="margin:6px 0 0"><i style="width:${Math.round(P.i/P.ko.length*100)}%;background:${F.farge}"></i></div></div>
-  <div class="card pg-kort" style="--fc:${F.farge}">
+  <div class="card pg-kort${kind==='kort'?' pg-flash':''}" id="pg-kortet" style="--fc:${F.farge}">
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="pill" style="background:${F.farge}22;color:${F.farge}">${esc(tn)}</span><span class="pill mute">${esc(PUGG_MODI[kind])}</span>${igjen}</div>
     <div class="pg-q">${mdBlock(q.text || q.title)}</div>${figs}
     <div id="pg-svar">${svar}</div>
@@ -4134,18 +4155,20 @@ function puggKort(main){
     $('#pg-sjekk').onclick = ()=>sjekk(false); $('#pg-vetikke').onclick = ()=>sjekk(true);
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); sjekk(false); } });
   } else {
-    const ta = $('#pg-ta'); ta.focus();
-    const snu = vetIkke => { const mitt = ta.value.trim(); if(!mitt && !vetIkke){ toast('Skriv et svar først, eller velg «Vet ikke»'); ta.focus(); return; }
-      sv.hidden = true; fb.hidden = false; fb.className = 'pg-fb noy'; if(document.activeElement) document.activeElement.blur();
-      fb.innerHTML = `${mitt?`<div class="pg-rett pg-mitt" style="margin-top:0"><span class="small muted">Ditt svar</span><div>${mdBlock(mitt)}</div></div>`:''}<div class="pg-rett"${mitt?'':' style="margin-top:0"'}><span class="small muted">Fasit</span><div>${puggFasit(q)}</div>${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div>${figEtter}${puggKilde(q)}
-        <div id="pg-vurdering">${vetIkke ? '' : `<p class="small" style="margin:14px 0 6px"><strong>Fikk du med det viktige?</strong></p>
+    const ta = $('#pg-ta'), kortet = $('#pg-kortet'); if(PUGG_SKRIV()) ta.focus();
+    const snu = vetIkke => { if(kortet.classList.contains('snudd')) return; const mitt = PUGG_SKRIV() ? ta.value.trim() : '';
+      kortet.classList.add('snudd'); sv.hidden = true; fb.hidden = false; fb.className = 'pg-fb noy'; if(document.activeElement) document.activeElement.blur();
+      fb.innerHTML = `${mitt?`<div class="pg-rett pg-mitt" style="margin-top:0"><span class="small muted">Ditt svar</span><div>${mdBlock(mitt)}</div></div>`:''}<div class="pg-rett pg-baksvar"${mitt?'':' style="margin-top:0"'}><span class="small muted">Fasit</span><div>${puggFasit(q)}</div>${q.explain?`<div class="small">${mdInline(q.explain)}</div>`:''}</div>${figEtter}${puggKilde(q)}
+        <div id="pg-vurdering">${vetIkke ? '' : `<p class="small" style="margin:14px 0 6px"><strong>Kunne du det?</strong></p>
         <div class="pg-vurd"><button class="btn" data-v="ok"><span class="pg-key">1</span> Klarte det</button><button class="btn" data-v="del"><span class="pg-key">2</span> Delvis</button><button class="btn" data-v="bad"><span class="pg-key">3</span> Klarte det ikke</button></div>`}</div>`;
       typeset(fb);
       const arsak = v => { $('#pg-vurdering').innerHTML = `<p class="small" style="margin:14px 0 6px"><strong>Hva bommet du på?</strong></p><div class="pg-arsak">${Object.entries(PUGG_ARSAK).map(([k,n],x)=>`<button class="btn" data-a="${k}"><span class="pg-key">${x+1}</span> ${n}</button>`).join('')}<button class="btn ghost" data-a="">Hopp over</button></div>`;
         fb.querySelectorAll('[data-a]').forEach(b=>b.onclick = async ()=>{ fb.querySelectorAll('[data-a]').forEach(x=>x.disabled = true); await logg(v!=='bad', v==='del'); if(b.dataset.a) await puggBom(q, b.dataset.a); neste(); }); };
       if(vetIkke) arsak('bad');
       fb.querySelectorAll('[data-v]').forEach(b=>b.onclick = async ()=>{ const v = b.dataset.v; if(v==='ok'){ await logg(true, false); neste(); } else arsak(v); }); };
-    $('#pg-snu').onclick = ()=>snu(false); $('#pg-vetikke').onclick = ()=>snu(true);
+    $('#pg-snu').onclick = e=>{ e.stopPropagation(); snu(false); };
+    $('#pg-skrivvalg').onclick = e=>{ e.stopPropagation(); const på = !PUGG_SKRIV(); try{ localStorage.setItem('pg_skriv', på?'1':'0'); }catch(_){} $('#pg-skrivboks').hidden = !på; e.currentTarget.textContent = på ? 'Uten skriving' : 'Skriv svaret først'; if(på) ta.focus(); };
+    kortet.addEventListener('click', e=>{ if(kortet.classList.contains('snudd') || e.target.closest('textarea,button,a,summary')) return; snu(false); });
     ta.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); snu(false); } });
   }
   $('#pg-avslutt').onclick = async ()=>{ if(P.cur && P.cur.vent) await P.cur.vent(); P.ko.length = Math.min(P.ko.length, P.i + (P.cur && P.cur.ferdig ? 1 : 0)); P.i = P.ko.length; if(!P.svar.length){ PUGG = null; } route(); };
@@ -4171,6 +4194,7 @@ document.addEventListener('keydown', e=>{
   if(location.hash!=='#pugg' || !PUGG || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const neste = $('#pg-neste'), a = document.querySelectorAll('.pg-arsak [data-a]:not(:disabled)'), v = document.querySelectorAll('.pg-vurd [data-v]'), o = document.querySelectorAll('.pg-opt:not(:disabled)');
+  const snuK = $('#pg-snu'); if(snuK && !$('#pg-kortet.snudd') && (e.key===' ' || e.key==='Enter')){ e.preventDefault(); snuK.click(); return; }
   if(e.key==='Enter'){ if(neste){ e.preventDefault(); neste.click(); } else if(a.length){ e.preventDefault(); a[a.length-1].click(); } return; }
   if(/^[1-4]$/.test(e.key)){ const L = a.length ? [...a].slice(0,-1) : v.length ? [...v] : [...o]; if(L[+e.key-1]){ e.preventDefault(); L[+e.key-1].click(); } }
 });
@@ -4178,6 +4202,129 @@ document.addEventListener('keydown', e=>{
 function puggKortHtml(){ const T = puggTall(puggQs()), F = FAG.fem; if(!T.n || todayStr() > F.exam) return '';
   return `<div class="card pg-inng" style="--fc:${F.farge}"><div><strong>Pugg Elementmetoden</strong><div class="small muted">${T.forfalt?`${T.forfalt} kort til repetisjon nå · `:''}${T.ny?`${T.ny} ikke sett ennå · `:''}${T.kan} av ${T.n} sitter</div><div class="pg-bar" style="margin-top:8px"><i class="k" style="width:${T.kan/T.n*100}%"></i><i class="l" style="width:${(T.laerer+T.feil)/T.n*100}%"></i></div></div><a class="btn primary" href="#pugg">Pugg nå</a></div>`; }
 
+// ---------- Huskerom (Elementmetoden) ----------
+// Ett hus med seks rom som følger gangen i en elementanalyse. Hvert rom har fem faste plasser med én ting på hver.
+let HUSK = null;   // {rom:indeks, test:bool, valgt:indeks|null, vist:{}, res:{}}
+function huskInst(){ return (STATE.settings||{}).huskerom || {}; }
+function huskRomKort(r){ const rang = {feil:0, 'lærer':1, ny:2, kan:3}; return puggQs().filter(q=>r.temaer.includes(q.topic)).map(q=>({q, i:puggInfo(q)})).sort((a,b)=>(rang[a.i.st]??2)-(rang[b.i.st]??2)).slice(0,15).map(x=>x.q.id); }
+function renderHuskerom(main){
+  if(HUS3D){ HUS3D.stopp(); HUS3D = null; }
+  const H = window.HUSKEROM; if(!H){ main.innerHTML = '<div class="card"><p>Huskerommet er ikke lastet.</p></div>'; return; }
+  const inst = huskInst(), n = H.plasser.length;
+  if(!HUSK){
+    const ferdig = H.rom.filter(r=>(inst[r.id]||{}).ok===n).length;
+    main.innerHTML = `<h1 style="margin-bottom:4px">Huskerom</h1><p class="muted" style="margin:0 0 16px">Et hus med seks rom, i samme rekkefølge som en elementanalyse. I hvert rom står fem ting på fem faste plasser: ${H.plasser.map(p=>p.navn.toLowerCase()).join(', ')}. Gå gjennom huset, og hent fram hva som står på hver plass.</p>
+    <div class="row" style="gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center"><button class="btn primary big" id="hr-test">Husk for å komme videre</button><button class="btn sec" id="hr-gaa">Bli kjent med huset</button><span class="small muted">${ferdig} av ${H.rom.length} rom husket fullt</span></div>
+    <div class="hr-hus">${H.rom.map((r,i)=>{ const s = inst[r.id]; return `<button class="hr-romkort" data-r="${i}" style="--rf:${r.farge}"><span class="hr-nr">${i+1}</span><span class="hr-ikoner">${r.ting.map(t=>t.ikon).join(' ')}</span><strong>${esc(r.navn)}</strong><span class="small muted">${esc(r.steg)}</span><span class="hr-prikker">${H.plasser.map((_,k)=>`<i class="${s ? (s.svar&&s.svar[k] ? 'ok' : 'bad') : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>
+    <p class="small muted" style="margin:10px 0 0">Trykk på et rom for å gå inn i det. <a href="#" id="hr-kart">Vis rommene som kart i stedet</a></p>
+    <details class="card" style="margin-top:16px"><summary><strong>Hvorfor et hus?</strong></summary>
+      <p style="margin:10px 0 6px">Dette er stedsmetoden (minnepalass): du knytter det du skal huske til bilder på faste steder langs en rute, og går ruten i tankene når du skal hente det fram.</p>
+      <ul class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+        <li><strong>Den virker best for ting i rekkefølge.</strong> En metaanalyse fant stor effekt mot vanlig repetering (d = 0,88), men kaller studiene små og av lav kvalitet (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12514325/" target="_blank" rel="noopener">Ondřej 2025</a>). Derfor følger rommene gangen i en analyse, og plassene har fast rekkefølge.</li>
+        <li><strong>Et digitalt hus fungerer like godt som et du kjenner.</strong> Fem minutter i et virtuelt bygg ga like god effekt som å bruke et kjent sted (<a href="https://www.psych.ualberta.ca/~cml/papers/LeggEtal2012.pdf" target="_blank" rel="noopener">Legge m.fl. 2012</a>). Derfor: gå «Bli kjent med huset» én gang først.</li>
+        <li><strong>Daglig trening gir varige minner.</strong> Seks uker med en halvtime om dagen ga bedre hukommelse også fire måneder senere (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7929507" target="_blank" rel="noopener">Wagner m.fl. 2021</a>). Du har fire dager, så gå huset én gang hver dag.</li>
+        <li><strong>Egne bilder sitter best.</strong> Den klassiske instruksen er å lage bildene selv, tydelige og gjerne rare. Du kan skrive ditt eget bilde på hver plass.</li>
+      </ul>
+      <p class="small muted" style="margin:10px 0 0">Forskningen gjelder mest ordlister. Her er huset knagger for hva du skal si og i hvilken rekkefølge. Forståelsen bygger du med kortene i Pugg.</p></details>`;
+    $('#hr-test').onclick = ()=>husk3dStart(0, true); $('#hr-gaa').onclick = ()=>husk3dStart(0, false);
+    main.querySelectorAll('[data-r]').forEach(b=>b.onclick = ()=>husk3dStart(+b.dataset.r, false));
+    $('#hr-kart').onclick = e=>{ e.preventDefault(); HUSK = {rom:0, test:false, valgt:null, vist:{}, res:{}}; route(); };
+    return;
+  }
+  const S = HUSK, r = H.rom[S.rom], sist = S.rom===H.rom.length-1, alleSvart = Object.keys(S.res).length===n;
+  const tingKnapp = (t,k)=>{ const p = H.plasser[k], skjult = S.test && !S.vist[k], kl = S.res[k]===true ? 'ok' : S.res[k]===false ? 'bad' : '';
+    return `<button class="hr-ting ${kl} ${S.valgt===k?'valgt':''}" data-k="${k}" style="left:${p.x}%;top:${p.y}%"><span class="hr-ik">${skjult?'?':t.ikon}</span><span class="hr-sted">${k+1} · ${esc(p.navn)}</span>${S.test?'':`<span class="hr-tit">${esc(t.tittel)}</span>`}</button>`; };
+  let panel = '';
+  if(S.valgt!=null){ const t = r.ting[S.valgt], p = H.plasser[S.valgt], skjult = S.test && !S.vist[S.valgt];
+    panel = skjult ? `<div class="card hr-panel"><p class="small muted" style="margin:0 0 4px">${esc(r.navn)} · ${esc(p.navn)}</p><p class="hr-spm">Hva står ved ${esc(p.navn.toLowerCase())}, og hva minner det deg om?</p><button class="btn primary" id="hr-vis">Vis <span class="pg-key lys">mellomrom</span></button></div>`
+      : `<div class="card hr-panel"><p class="small muted" style="margin:0 0 4px">${esc(r.navn)} · ${esc(p.navn)}</p><p class="hr-bilde"><span>${t.ikon}</span> ${esc(t.bilde)}</p><h2 style="margin:10px 0 6px">${esc(t.tittel)}</h2><ul class="hr-pkt">${t.punkter.map(x=>`<li>${mdInline(x)}</li>`).join('')}</ul>
+        ${S.test && S.res[S.valgt]==null ? `<div class="pg-vurd" style="grid-template-columns:repeat(2,1fr);margin-top:14px"><button class="btn" data-v="ok"><span class="pg-key">1</span> Husket det</button><button class="btn" data-v="bad"><span class="pg-key">2</span> Husket det ikke</button></div>` : ''}</div>`; }
+  else panel = `<p class="small muted" style="text-align:center;margin:12px 0 0">Trykk på en ting i rommet, eller gå plassene i rekkefølge fra døra.</p>`;
+  const okN = Object.values(S.res).filter(Boolean).length;
+  main.innerHTML = `<div class="row between" style="margin-bottom:8px"><span class="small muted">Rom ${S.rom+1} av ${H.rom.length}${S.test?' · selvtest':''}</span><button class="btn small ghost" id="hr-ut">Til huset</button></div>
+  <div class="hr-topp" style="--rf:${r.farge}"><h1 style="margin:0">${esc(r.navn)}</h1><span class="pill" style="background:${r.farge}22;color:${r.farge}">${esc(r.steg)}</span></div>
+  <div class="hr-rom" style="--rf:${r.farge}">${r.ting.map(tingKnapp).join('')}</div>
+  ${panel}
+  ${S.test && alleSvart ? `<div class="card" style="margin-top:12px"><p style="margin:0 0 10px"><strong>${okN} av ${n} husket i ${esc(r.navn.toLowerCase())}.</strong> ${okN<n?'Se på de røde plassene én gang til før du går videre.':''}</p><div class="row" style="gap:10px;flex-wrap:wrap">${sist?'':'<button class="btn primary" id="hr-neste">Neste rom</button>'}<button class="btn sec" id="hr-kort">Pugg kortene i dette rommet</button></div></div>`
+    : `<div class="row between" style="margin-top:12px"><button class="btn small ghost" id="hr-forrige" ${S.rom?'':'disabled'}>Forrige rom</button><div class="row" style="gap:8px">${S.test?'':'<button class="btn small" id="hr-testrom">Test dette rommet</button><button class="btn small ghost" id="hr-kort">Pugg kortene</button>'}<button class="btn small ghost" id="hr-neste" ${sist?'disabled':''}>Neste rom</button></div></div>`}`;
+  const gaa = (i,test)=>{ HUSK = {rom:i, test, valgt:test?0:null, vist:{}, res:{}}; route(); };
+  $('#hr-ut').onclick = ()=>{ HUSK = null; route(); };
+  main.querySelectorAll('.hr-ting').forEach(b=>b.onclick = ()=>{ S.valgt = +b.dataset.k; route(); });
+  const vis = $('#hr-vis'); if(vis) vis.onclick = ()=>{ S.vist[S.valgt] = true; route(); };
+  main.querySelectorAll('.hr-panel [data-v]').forEach(b=>b.onclick = async ()=>{ S.res[S.valgt] = b.dataset.v==='ok';
+    const neste = H.plasser.findIndex((_,k)=>S.res[k]==null); if(neste>=0) S.valgt = neste;
+    else { const ny = Object.assign({}, huskInst(), {[r.id]:{ok:Object.values(S.res).filter(Boolean).length, svar:H.plasser.map((_,k)=>!!S.res[k]), t:Date.now()}}); await saveDoc('settings', 'huskerom', ny); }
+    route(); });
+  const ne = $('#hr-neste'); if(ne) ne.onclick = ()=>gaa(S.rom+1, S.test);
+  const fo = $('#hr-forrige'); if(fo) fo.onclick = ()=>gaa(S.rom-1, S.test);
+  const tr = $('#hr-testrom'); if(tr) tr.onclick = ()=>gaa(S.rom, true);
+  const ko = $('#hr-kort'); if(ko) ko.onclick = ()=>{ const ids = huskRomKort(r); if(!ids.length){ toast('Fant ingen kort til dette rommet'); return; } HUSK = null; puggStart({qids:ids, tittel:r.navn+' · '+r.steg}); };
+}
+// Huset i 3D. Tegningen ligger i huskerom3d.js; her styres rekkefølgen, spørsmålene og når døra åpnes.
+let HUS3D = null;
+function lastSkript(src){ return new Promise((ok, feil)=>{ const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = ()=>feil(new Error('Kunne ikke laste '+src)); document.head.appendChild(el); }); }
+async function husk3dStart(rom0, test){
+  const main = $('#main'), H = window.HUSKEROM, n = H.plasser.length, til2d = ()=>{ HUSK = {rom:rom0, test, valgt:test?0:null, vist:{}, res:{}}; route(); };
+  main.innerHTML = `<div class="row between" style="margin-bottom:8px"><span class="small muted" id="h3-hud"></span><button class="btn small ghost" id="h3-ut">Til oversikten</button></div><div class="h3-scene" id="h3-scene"><div class="h3-laster small muted">Bygger huset …</div></div><div id="h3-panel"></div>`;
+  let hus;
+  try{ if(!window.THREE) await lastSkript('vendor/three.min.js'); if(!$('#h3-scene')) return; hus = window.Husk3D.lag($('#h3-scene'), H, {skjult:test}); }
+  catch(e){ console.warn(e); toast('3D-visningen kunne ikke startes her. Viser rommene som kart.'); til2d(); return; }
+  const lst = main.querySelector('.h3-laster'); if(lst) lst.remove();
+  if(HUS3D) HUS3D.stopp(); HUS3D = hus;
+  const S = {rom:rom0, ko:[], res:{}, k:null, ikonOk:null, tot:{ok:0, n:0}}, panel = $('#h3-panel'), hud = $('#h3-hud');
+  const egne = ()=>(huskInst().egne || {}), ekte = ()=>hus===HUS3D && document.body.contains(panel);
+  const visHud = ()=>{ const r = H.rom[S.rom]; hud.innerHTML = `Rom ${S.rom+1} av ${H.rom.length} · <strong style="color:${r.farge}">${esc(r.navn)}</strong> · ${esc(r.steg)}${test?' · husk for å komme videre':''} <span class="hr-prikker" style="display:inline-flex;margin:0 0 0 8px;vertical-align:middle">${H.plasser.map((_,k)=>`<i class="${S.res[k]===true?'ok':S.res[k]===false?'bad':''}"></i>`).join('')}</span>`; };
+  const innhold = (r, k, medEget)=>{ const t = r.ting[k], eg = egne()[r.id+'-'+k] || '';
+    return `<p class="hr-bilde"><span>${t.ikon}</span> ${esc(t.bilde)}</p><h2 style="margin:10px 0 6px">${esc(t.tittel)}</h2><ul class="hr-pkt">${t.punkter.map(x=>`<li>${mdInline(x)}</li>`).join('')}</ul>
+      ${medEget ? `<input type="text" class="h3-eget" id="h3-eget" value="${esc(eg)}" placeholder="Lag ditt eget bilde for denne plassen (valgfritt)" autocomplete="off">` : eg ? `<p class="small muted" style="margin:10px 0 0">Ditt bilde: ${esc(eg)}</p>` : ''}`; };
+  const bindEget = (r, k)=>{ const inp = $('#h3-eget'); if(inp) inp.onchange = async ()=>{ const e = Object.assign({}, egne()); const v = inp.value.trim(); if(v) e[r.id+'-'+k] = v; else delete e[r.id+'-'+k]; await saveDoc('settings', 'huskerom', Object.assign({}, huskInst(), {egne:e})); }; };
+  const topp = (r, k)=>`<p class="small muted" style="margin:0 0 6px">${esc(r.navn)} · plass ${k+1} av ${n} · ${esc(H.plasser[k].navn)}</p>`;
+  async function neste(){
+    if(!ekte()) return; const r = H.rom[S.rom]; visHud();
+    if(!S.ko.length) return romFerdig();
+    const k = S.k = S.ko[0]; S.ikonOk = null; panel.innerHTML = ''; await hus.gaaTil(S.rom, k); if(!ekte()) return;
+    if(!test){ panel.innerHTML = `<div class="card hr-panel">${topp(r,k)}${innhold(r,k,true)}<div class="row" style="margin-top:14px"><button class="btn primary" id="h3-prim">${S.ko.length>1?'Gå til neste plass':'Gå til døra'} <span class="pg-key lys">mellomrom</span></button></div></div>`;
+      bindEget(r,k); $('#h3-prim').onclick = ()=>{ if(S.res[k]==null) S.res[k] = true; S.ko.shift(); neste(); }; return; }
+    const andre = H.rom.flatMap(x=>x.ting.map(t=>t.ikon)).filter((ik,ix,a)=>ik!==r.ting[k].ikon && a.indexOf(ik)===ix).sort(()=>Math.random()-0.5).slice(0,3), valg = andre.concat([r.ting[k].ikon]).sort(()=>Math.random()-0.5);
+    panel.innerHTML = `<div class="card hr-panel">${topp(r,k)}<p class="hr-spm">Hva står ved ${esc(H.plasser[k].navn.toLowerCase())} i ${esc(r.navn.toLowerCase())}?</p><div class="h3-valg">${valg.map((ik,x)=>`<button class="btn" data-ik="${esc(ik)}"><span class="pg-key">${x+1}</span><span class="h3-ik">${ik}</span></button>`).join('')}</div></div>`;
+    panel.querySelectorAll('[data-ik]').forEach(b=>b.onclick = ()=>{ S.ikonOk = b.dataset.ik===r.ting[k].ikon; hus.vis(S.rom, k);
+      if(S.ikonOk){ panel.innerHTML = `<div class="card hr-panel">${topp(r,k)}<p class="hr-spm"><span class="h3-ik">${r.ting[k].ikon}</span> Riktig. Hva minner den deg om? Forklar det høyt.</p><button class="btn primary" id="h3-prim">Vis innholdet <span class="pg-key lys">mellomrom</span></button></div>`; $('#h3-prim').onclick = ()=>fasit(true); }
+      else fasit(false); });
+  }
+  function fasit(ikonOk){ const r = H.rom[S.rom], k = S.k;
+    panel.innerHTML = `<div class="card hr-panel">${topp(r,k)}${ikonOk?'':`<p class="pg-fb bad" style="margin:0 0 12px">Det var ikke den. Her står ${r.ting[k].ikon}. Plassen kommer igjen før døra åpnes.</p>`}${innhold(r,k,true)}
+      ${ikonOk ? `<div class="pg-vurd" style="grid-template-columns:repeat(2,1fr);margin-top:14px"><button class="btn" data-v="ok"><span class="pg-key">1</span> Husket innholdet</button><button class="btn" data-v="bad"><span class="pg-key">2</span> Husket det ikke</button></div>` : `<div class="row" style="margin-top:14px"><button class="btn primary" id="h3-prim">Gå videre <span class="pg-key lys">mellomrom</span></button></div>`}</div>`;
+    bindEget(r,k);
+    const svar = ok=>{ if(S.res[k]==null) S.res[k] = ok; S.ko.shift(); if(!ok){ S.ko.push(k); hus.skjul(S.rom, k); } neste(); };
+    const pr = $('#h3-prim'); if(pr) pr.onclick = ()=>svar(false);
+    panel.querySelectorAll('[data-v]').forEach(b=>b.onclick = ()=>svar(b.dataset.v==='ok')); }
+  async function romFerdig(){ const r = H.rom[S.rom], sist = S.rom===H.rom.length-1, okN = Object.values(S.res).filter(Boolean).length;
+    if(test){ S.tot.ok += okN; S.tot.n += n; await saveDoc('settings', 'huskerom', Object.assign({}, huskInst(), {[r.id]:{ok:okN, svar:H.plasser.map((_,k)=>!!S.res[k]), t:Date.now()}})); if(!ekte()) return; }
+    hus.aapneDor(S.rom); panel.innerHTML = ''; await hus.gaaTil(S.rom, 'ut'); if(!ekte()) return;
+    const kortKnapp = `<button class="btn sec" id="h3-kort">Pugg kortene i dette rommet</button>`;
+    panel.innerHTML = `<div class="card hr-panel"><p class="hr-spm" style="margin-bottom:8px">${test ? `Døra er åpen. ${okN} av ${n} husket på første forsøk i ${esc(r.navn.toLowerCase())}.` : `Det var ${esc(r.navn.toLowerCase())}: ${r.ting.map(t=>t.ikon).join(' ')}`}</p>
+      ${sist ? `<p style="margin:0 0 12px">${test ? `Du er gjennom huset: ${S.tot.ok} av ${S.tot.n} på første forsøk. Gå det én gang til i morgen.` : 'Du har gått hele huset. Lukk øynene og gå ruten én gang i tankene før du tester deg.'}</p>` : ''}
+      <div class="row" style="gap:10px;flex-wrap:wrap">${sist ? `<button class="btn primary" id="h3-prim">${test?'Til oversikten':'Test deg selv'} <span class="pg-key lys">mellomrom</span></button>` : `<button class="btn primary" id="h3-prim">Gå inn i ${esc(H.rom[S.rom+1].navn.toLowerCase())} <span class="pg-key lys">mellomrom</span></button>`}${kortKnapp}</div></div>`;
+    $('#h3-kort').onclick = ()=>{ const ids = huskRomKort(r); if(!ids.length){ toast('Fant ingen kort til dette rommet'); return; } hus.stopp(); HUS3D = null; puggStart({qids:ids, tittel:r.navn+' · '+r.steg}); };
+    $('#h3-prim').onclick = async ()=>{ if(sist){ hus.stopp(); HUS3D = null; if(test) route(); else husk3dStart(0, true); return; }
+      panel.innerHTML = ''; await hus.gaaTil(S.rom, 'gjennom'); if(!ekte()) return; romStart(S.rom+1); }; }
+  function romStart(i){ S.rom = i; S.ko = H.plasser.map((_,k)=>k); S.res = {}; neste(); }
+  $('#h3-ut').onclick = ()=>{ hus.stopp(); HUS3D = null; route(); };
+  await hus.gaaTil(rom0, 'inn', rom0 ? 0 : 1400); if(!ekte()) return; romStart(rom0);
+}
+document.addEventListener('keydown', e=>{
+  const panel = $('#h3-panel'); if(location.hash!=='#huskerom' || !panel || e.ctrlKey || e.metaKey || e.altKey || (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) return;
+  const prim = $('#h3-prim'), valg = panel.querySelectorAll('[data-ik], [data-v]');
+  if((e.key===' ' || e.key==='Enter') && prim){ e.preventDefault(); prim.click(); }
+  else if(/^[1-4]$/.test(e.key) && valg[+e.key-1]){ e.preventDefault(); valg[+e.key-1].click(); }
+});
+document.addEventListener('keydown', e=>{
+  if(location.hash!=='#huskerom' || !HUSK || e.ctrlKey || e.metaKey || e.altKey || (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) return;
+  const vis = $('#hr-vis'), v = document.querySelectorAll('.hr-panel [data-v]');
+  if((e.key===' ' || e.key==='Enter') && vis){ e.preventDefault(); vis.click(); }
+  else if(v.length && /^[12]$/.test(e.key)){ e.preventDefault(); v[+e.key-1].click(); }
+  else if(!HUSK.test && /^[1-5]$/.test(e.key)){ const b = document.querySelector(`.hr-ting[data-k="${+e.key-1}"]`); if(b){ e.preventDefault(); b.click(); } }
+});
 // ---------- Øktslutt-kvittering ----------
 function nesteRep(qids){ let min = Infinity;
   qids.forEach(id=>{ const q = QBY[id]; if(!q) return; q.fields.forEach(f=>{ const a = STATE.attempts[fieldKey(id,f.i)]; if(!a||!a.hist||!a.hist.length) return;
