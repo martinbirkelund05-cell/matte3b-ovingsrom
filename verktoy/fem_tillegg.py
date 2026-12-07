@@ -38,6 +38,7 @@ TOPICS = {
     'f-oblig': 'Øvingene',
 }
 SETS = {
+    'fArk':    ('Spørsmålsarket: slik spør faglærer på muntlig', 'Ark', 'Stikkordene fra faglærers gjennomgang, som spørsmål med korte svar'),
     'fPros':   ('Beregningsprosedyre og muntlig eksamen', 'Pros', 'Forelesningen Beregningsprosedyre og faglærers gjennomgang av muntlig'),
     'fBjelke2': ('Bjelkeelementer del 2 og oppsummering', 'Bj2', 'Bjelketeori, stivhetsmatrise, laster, randbetingelser og postprosessering'),
     'fSkall':  ('Skallelementer', 'Skall', 'Forelesningen Skallelementer · lysbilde 2–11'),
@@ -47,7 +48,7 @@ SETS = {
     'fARamme': ('Semesteroppgaven: styrkeverifikasjon av A-ramme', 'A-ram', 'Oppgaveteksten og tegningene. På muntlig spørres det om ramma, ikke om egen rapport'),
     'fOblig':  ('Øvingene: kort bjelke, plate med hull og T-stub', 'Øv', 'Hva gjorde vi, hva var spørsmålene, og hva var vi ute etter'),
 }
-SET_TOPIC = {'fPros': 'f-prosedyre', 'fBjelke2': 'f-bjelke', 'fSkall': 'f-skall', 'fPost': 'f-post', 'fSolid': 'f-solid',
+SET_TOPIC = {'fArk': 'f-prosedyre', 'fPros': 'f-prosedyre', 'fBjelke2': 'f-bjelke', 'fSkall': 'f-skall', 'fPost': 'f-post', 'fSolid': 'f-solid',
              'fDok': 'f-dok', 'fARamme': 'f-aramme', 'fOblig': 'f-oblig'}
 
 Q = []
@@ -68,6 +69,53 @@ def valg(s, t, x, opts, ans, why, k, l):
     _q(s, t, x, [{'kind': 'mc', 'opts': [opts[i] for i in rekke], 'ans': r, 'why': [why[i] for i in rekke]}], 'Flervalg', k, l)
 def regn(s, t, x, felt, forklaring, k, l, hints=None):
     _q(s, t, x, [{'kind': 'expr', 'ans': a, 'tol': tol, 'unit': u, 'label': lab} for lab, a, tol, u in felt], 'Kort beregning', k, l, hints, forklaring)
+
+# ---------------- Spørsmålsarket: stikkordene fra gjennomgangen av muntlig ----------------
+# Muntlig er spørsmål og svar, ikke caser og regning. Ett kort per stikkord, med svaret slik det bør sies høyt.
+S = 'fArk'
+ARK = [
+ ('Hva skal jeg løse?', 'Hva er det første du avklarer når du får en konstruksjon og en last?', 'Hva som skal løses: spenning, deformasjon, reaksjonskrefter eller kapasitet. Formålet bestemmer hvor enkel modellen kan være.'),
+ ('Penn og papir', 'Hva gjør du før du åpner noe program?', 'Bruker penn og papir og lager en skisse: konstruksjonen forenklet, laster med retning, opplegg og hovedmål.'),
+ ('Hvilken retning går kreftene?', 'Hvordan finner du hvilken retning kreftene går?', 'Start i lasten og følg den del for del til oppleggene. Spør for hver del om den tar strekk, trykk, skjær eller bøyning.'),
+ ('Hvordan vil det deformeres?', 'Hvorfor tegner du forventet deformasjon før du regner?', 'Den viser hvor det blir strekk og trykk, avslører feil i grensebetingelsene, og gir noe å sammenligne deformasjonsplottet med.'),
+ ('Kan det forenkles?', 'Hvordan kan en modell forenkles?', 'Symmetri, fjerne detaljer som ikke påvirker det du leter etter, og enklere elementtype: bjelke i stedet for skall, skall i stedet for solid.'),
+ ('Symmetri', 'Når kan du bruke symmetri, og hva setter du på symmetriplanet?', 'Når geometri, material, last og grensebetingelser er symmetriske. På planet låses forskyvningen normalt på planet og rotasjonen om akser i planet.'),
+ ('Overføring av laster', 'Hvordan overføres last mellom deler i en modell?', 'Gjennom felles noder, kontakter, bolter eller sveis. Følg kraftgangen fra last til opplegg og sjekk at hvert ledd faktisk er modellert.'),
+ ('Lastpåføring', 'Hvordan vil lastpåføringen påvirke resultatet?', 'Last i én node gir en lokal singularitet. Fordelt over flate eller kant gir realistiske lokale spenninger. Langt unna lasten betyr bare resultanten noe.'),
+ ('Grensebetingelser', 'Hvordan vil grensebetingelsene påvirke resultatet?', 'For mange fastholdelser gir for stiv modell. For få gir stivlegemebevegelse, og løseren feiler. En fast innspenning er stivere enn virkeligheten.'),
+ ('Kontakter: bindes eller ikke?', 'Hva betyr det å binde en kontakt, og hva er alternativet?', 'Bonded er limt sammen: kan verken separeres eller gli. Frictionless kan separeres og gli uten friksjon. Bindes en flate som egentlig åpner seg, blir modellen for stiv.'),
+ ('Valg av elementtype', 'Hvordan velger du elementtype?', 'Etter geometrien: lang og slank gir bjelke, tynn plate gir skall, kompakt del med eksakt geometri gir solid. Og etter hva du skal finne: globale krefter eller lokal spenning.'),
+ ('Matematisk modell', 'Hva består den matematiske modellen av?', 'Geometri, material, laster og grensebetingelser.'),
+ ('Kan det løses for hånd?', 'Kan dette løses for hånd, og hvorfor spør vi?', 'Bjelker og enkle systemer: ja. Poenget er å ha et tall å kontrollere analysen mot, også når hele modellen krever FEM.'),
+ ('Bjelkegeometri', 'Hva kjennetegner en bjelkemodell?', 'Linjer med to noder per element og 6 frihetsgrader per node. Tverrsnitt og material er egenskaper. Gir snittkrefter, forskyvninger og reaksjoner, men ikke lokale spenninger.'),
+ ('Tynne plater', 'Hva kjennetegner en skallmodell?', 'Flater der én dimensjon er mye mindre enn de to andre, med tykkelse som egenskap og 6 frihetsgrader per node. God på bøyning og membran, svak på skjær gjennom tykkelsen.'),
+ ('Solide deler', 'Hva kjennetegner en solidmodell?', 'Volum med eksakt geometri og 3 frihetsgrader per node. Brukes for mekaniske deler og kontakter. Mange elementer, og krever flere elementer over tykkelsen i bøyning.'),
+ ('Egenskaper', 'Hvilke egenskaper må du gi hver elementtype?', 'Bjelke: tverrsnitt og material. Skall: tykkelse og material. Solid: bare material, fordi geometrien inneholder resten. Material er E-modul, Poissons ratio og tetthet.'),
+ ('Frihetsgrader', 'Hvor mange frihetsgrader har nodene i bjelke, skall og solid?', 'Bjelke 6, skall 6 og solid 3. De seks er tre translasjoner og tre rotasjoner.'),
+ ('Solid har bare 3 frihetsgrader', 'Hva er konsekvensen av at solidnoder bare har tre frihetsgrader?', 'Ingen rotasjon i noden. Kobling mot bjelke eller skall overfører ikke moment uten overlapp, og bøyning krever minst 4–5 elementer over tykkelsen.'),
+ ('Grovt mesh', 'Hva skjer med et for grovt mesh?', 'Modellen blir for stiv, spenningstopper glattes ut, og averaged og unaveraged viser ulike tall. Sjekk konvergens på forskyvning først.'),
+ ('Gausspunkt', 'Hva er et Gausspunkt?', 'Et integrasjonspunkt inne i elementet, der spenningen beregnes. 4 for lineære og 9 for andre ordens elementer. Verdiene ekstrapoleres til nodene.'),
+ ('Diskretisering', 'Hva er diskretisering?', 'Å dele modellen i elementer koblet i noder. Oppløsningen tilpasses det du vil analysere, med gradvis forfining der spenningsgradientene er store.'),
+ ('Stivhetsmatrisen', 'Forklar ligningen stivhetsmatrise ganger nodevektor er lik kraftvektor.', '[F] = [K] × [r]. K kommer fra geometri, tverrsnitt og material. F er de kjente kreftene. r er forskyvningene i nodene, som løses. Tøyning og spenning regnes etterpå.'),
+ ('Singularitet', 'Hva er en singularitet, og hva gjør du med den?', 'Spenningen divergerer ved forfining i stedet for å konvergere, typisk i skarpe hjørner og ved punktlaster. Den er begrenset til én node eller ett element, og kan lineariseres.'),
+ ('Postprosessering', 'Hva ser du etter i postprosesseringen?', 'Deformasjonsformen først. Så om spenningen og deformasjonen er innenfor akseptkriteriene. Sammenlign averaged og unaveraged for å vurdere meshet.'),
+ ('Averaged og unaveraged', 'Hva er forskjellen på averaged og unaveraged?', 'Averaged midler naboelementenes verdier i noden og gir glatte plott. Unaveraged viser én verdi per element og gir hakkete plott. Stor forskjell betyr grovt mesh.'),
+ ('Validering', 'Hvilke tre måter har du å validere en analyse på?', 'Fysiske forsøk, sammenlignbare tilfeller og manuell kontroll.'),
+ ('Fysiske forsøk', 'Gi et eksempel på validering med fysisk forsøk fra kurset.', 'Strekktesten av T-stubben i lab, opp til 100 kN, sammenlignet med solidanalysen.'),
+ ('Sammenlignbare tilfeller', 'Gi et eksempel på et sammenlignbart tilfelle fra kurset.', 'Formelen fra Roark for plate med hull, og nedbøyningsformelen for den korte bjelken.'),
+ ('Manuell kontroll', 'Hvilke manuelle kontroller gjør du?', 'Reaksjonskreftene er i likevekt med påført last, bøyemoment- og skjærkraftdiagram tegnet for hånd, og nedbøyning regnet med bjelkeformel.'),
+ ('Reaksjonskrefter i likevekt', 'Hvordan kontrollerer du reaksjonskreftene?', 'Summen av reaksjonene skal være lik summen av påført last i hver retning. I Ansys hentes de med probe på opplageret.'),
+ ('Moment- og skjærkraftdiagram', 'Beskriv diagrammene for en fritt opplagt bjelke med punktlast P midt på.', 'Skjærkraften er P/2 med et sprang lik P under lasten. Momentet er en trekant med topp PL/4 under lasten.'),
+ ('Regne nedbøyning', 'Hvilke nedbøyningsformler bør du kunne?', 'Utkrager med punktlast i enden: PL³/(3EI). Fritt opplagt med punktlast midt på: PL³/(48EI). Fritt opplagt med jevnt fordelt last: 5qL⁴/(384EI).'),
+ ('Hvorfor verifikasjon?', 'Hvorfor legges det ekstra vekt på verifikasjon?', 'Programmer og KI gir alltid et svar, også når modellen er feil. Ingeniøren må selv kunne vise at svaret er riktig.'),
+ ('Øvingene', 'Hva gikk vi gjennom i øvingene?', 'Bjelke: kort utkrager i 3D-Beam mot nedbøyningsformelen. Skall: plate med hull og T-stub av platestriper, med konvergensstudie. Solid: T-stub med bolter, kontakter og strekktest i lab.'),
+ ('Hva var vi ute etter i øvingene?', 'Hva var faglærer ute etter med øvingene?', 'Bjelke: hvilken bjelketeori programmet bruker. Skall: konvergens, symmetri og kontroll mot Roark, og at skjøten ikke er riktig beskrevet. Solid: kontakter og validering mot forsøk.'),
+ ('Semesteroppgaven', 'Hva var semesteroppgaven?', 'Styrkeverifikasjon av A-ramma i to posisjoner, med dynamisk faktor 1,3 og materialfaktor 1,05, alle tre elementtypene, og maksimal sylinderkraft.'),
+ ('A-ramma: kraftgang', 'Hvordan går kreftene i A-ramma?', 'Lasten henger midt på toppbjelken, som bøyes og fører den ut til beina. Beina tar trykk ned til fotboltene. Når ramma tiltes, får lasten arm om fotbolten, og sylindrene holder momentet.'),
+ ('A-ramma: elementtyper', 'Hvilke elementtyper passer til hvilke deler av A-ramma?', 'Bjelke for hele ramma med sylinder. Skall for kasseprofilene. Solid for ører, løfteblokk og bolter.'),
+ ('A-ramma: forenkling', 'Kan A-ramma forenkles?', 'Symmetri om midtplanet mellom beina når lasten henger sentrisk. Sylinderen som dummy med omtrent riktig stivhet. Systemet deles i delkomponenter.'),
+]
+for tittel, sp, svar in ARK: kort(S, tittel, sp, svar, 'munt', 'notater')
 
 # ---------------- Beregningsprosedyre og muntlig eksamen ----------------
 S = 'fPros'

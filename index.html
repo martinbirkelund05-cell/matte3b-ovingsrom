@@ -1767,6 +1767,7 @@ const ACTS = [];
     {id:'mek-rep', type:'manual', min:120, pri:1, earliest:'2026-12-03', due:'2026-12-03', t:'Siste repetisjon: formelarket, feillisten og diagramreglene i ExamPrep H24', g:'Mål: rolig repetisjon, ingen nye oppgaver etter kl. 15. Pakk kalkulator.', link:'mek/pdf/examprep_H24.pdf', ext:true},
   ];
   const FEM = [
+    {id:'fem-ark', type:'set', set:'fArk', min:40, pri:1, t:'Øv på «Spørsmålsarket: slik spør faglærer på muntlig» (40 flashcards)', g:'Mål: kunne svare kort og høyt på hvert stikkord fra faglærers gjennomgang.'},
     {id:'fem-pros', type:'set', set:'fPros', min:40, pri:1, t:'Øv på «Beregningsprosedyre og muntlig eksamen» (14 spørsmål)', g:'Mål: kunne gå gjennom prosedyren i rekkefølge: problemformulering, modell, diskretisering, postprosessering, verifikasjon.'},
     {id:'fem-aramme', type:'set', set:'fARamme', min:50, pri:1, t:'Øv på «Semesteroppgaven: A-ramme» (14 spørsmål)', g:'Mål: kraftgang i begge posisjoner, dimensjonerende last og håndkontrollene. Det spørres om ramma, ikke om egen rapport.'},
     {id:'fem-oblig', type:'set', set:'fOblig', min:30, pri:1, t:'Øv på «Øvingene» (9 spørsmål)', g:'Mål: for hver øving: hva gjorde vi, hva var spørsmålene, og hva var vi ute etter.'},
@@ -1783,7 +1784,7 @@ const ACTS = [];
     {id:'fem-rep', type:'set', set:'fRep', min:20, pri:2, t:'Øv på «Repetisjon: statikk og opplagre» (6 spørsmål)', g:'Mål: likevekt og opplagertyper sitter.'},
     {id:'fem-skisse', type:'manual', min:45, pri:1, earliest:'2026-12-08', t:'Tegn A-ramma i POS 1 og POS 2 på papir: last, opplegg, kraftretning og deformasjon. Regn toppbjelken og momentet om fotbolten for hånd', g:'Mål: skissen og håndkontrollene sitter uten notater.', link:'#fag-fem'},
     {id:'fem-bom', type:'manual', min:30, pri:2, earliest:'2026-12-07', t:'Repeter Elementmetoden-spørsmålene du bommet på', g:'Mål: alle kort med «Kunne det ikke» gjennomgått på nytt.', link:'#fag-fem'},
-    {id:'fem-prove', type:'manual', min:90, pri:1, earliest:'2026-12-08', t:'Prøvemuntlig: to runder med 10 spørsmål, svar høyt og kort', g:'Mål: korte svar med skisse. Muntlig er 20 minutter med mange spørsmål og høy frekvens.', link:'#muntlig'},
+    {id:'fem-prove', type:'manual', min:90, pri:1, earliest:'2026-12-08', t:'Prøvemuntlig: 20 spørsmål på 20 minutter, svar høyt og kort', g:'Mål: korte svar rett på sak. Muntlig er spørsmål og svar med høy frekvens, ikke caser og regning.', link:'#muntlig'},
     {id:'fem-siste', type:'manual', min:60, pri:1, earliest:'2026-12-10', due:'2026-12-10', t:'Siste gjennomgang: beregningsprosedyren, A-ramma og de svakeste spørsmålene', g:'Mål: rolig kveld før muntlig.', link:'#fag-fem'},
   ];
   const push = (fag, list) => list.forEach((a,k)=>ACTS.push(Object.assign({fag, order:k, due:a.due||lastStudy(fag)}, a)));
@@ -2595,7 +2596,7 @@ function renderOkt(main){
   ${iGang?'':oktVelgHtml(st, s)}
   ${oktPensumHtml(st, s)}
   ${nDue && !s.cur && !natt ? `<div class="card okt-feilk"><div><strong>Tren på feilene mine</strong><div class="small muted">${nDue} ${nDue===1?'oppgave':'oppgaver'} du bommet på, så fasit på, eller er i ferd med å glemme · ca. ${fmtT(dueMin)}</div></div><button class="btn sec" id="okt-feil">Start</button></div>` : ''}
-  ${OKT_FAG==='fem'?'<div class="card okt-feilk"><div><strong>Prøvemuntlig</strong><div class="small muted">10 spørsmål: forklar høyt i 2 minutter, og sammenlign med vurderingspunktene</div></div><a class="btn sec" href="#muntlig">Start</a></div>':''}
+  ${OKT_FAG==='fem'?'<div class="card okt-feilk"><div><strong>Prøvemuntlig</strong><div class="small muted">20 spørsmål på 20 minutter: svar høyt og kort, og sammenlign med vurderingspunktene</div></div><a class="btn sec" href="#muntlig">Start</a></div>':''}
   ${erM?oktProveHtml():''}
   <details class="fsec" data-fold="okt-det" ${foldOpen('okt-det', false)?'open':''}><summary><span class="fs-t">Vis detaljer</span><span class="fs-s">estimat · hvordan økter velges · hjelpemidler · bommeliste</span></summary><div class="fs-b">
     <div class="okt-line" style="margin-top:0">${harData ? `<div><span class="small muted">${erM?'Forventet eksamensscore':OKT_FAG==='fem'?'Andel av pensum som sitter':'Andel av eksamen som sitter'}</span><div class="okt-big">${pg.naa}<span class="muted">${erM?'/72':' %'} nå</span> → ${pg.slutt}<span class="muted">${erM?'/72':' %'} ${fmtD(F.exam).replace(/^\S+ /,'')}</span></div></div>` : `<div><span class="small muted">${erM?'Forventet eksamensscore':'Andel som sitter'}</span><div><strong>For lite grunnlag for dagens nivå.</strong> <span class="small muted">Tallet kommer når du har svart på noen oppgaver${erM?' eller tatt diagnosen':''}.</span></div></div>`}</div>
@@ -3925,7 +3926,7 @@ const MUNT_OPPF = ['Lag en skisse: hvilken retning går kreftene, og hvordan vil
 function muntFasit(q){ return q.fields.map(f=>{ const s = f.kind==='mc' ? f.opts[f.ans] + (f.why && f.why[f.ans] ? ' — ' + f.why[f.ans] : '') : (f.ref || f.ans || '');
     return s ? `<div>${f.label?`<strong>${esc(f.label)}:</strong> `:''}${mdBlock(String(s) + (f.unit && f.kind==='expr' ? ' ' + f.unit : ''))}</div>` : ''; }).join('') + (q.explain ? mdBlock(q.explain) : ''); }
 function renderMuntlig(main){
-  if(!MUNT){ const qs = QF('fem').map(q=>({q, v:oktQM(q) + Math.random()*0.35})).sort((a,b)=>a.v-b.v).slice(0,10).map(x=>x.q.id); MUNT = {qs, i:0, res:[]}; }
+  if(!MUNT){ const qs = QF('fem').filter(q=>q.type!=='Kort beregning').map(q=>({q, v:oktQM(q) + Math.random()*0.35})).sort((a,b)=>a.v-b.v).slice(0,20).map(x=>x.q.id); MUNT = {qs, i:0, res:[]}; }
   const M = MUNT, top = `<div class="row between" style="margin-bottom:8px"><h1 style="margin:0">Prøvemuntlig</h1><a class="btn small ghost" href="#okt-fem">Avslutt</a></div>`;
   if(M.i>=M.qs.length){ const n = k => M.res.filter(r=>r.v===k).length;
     main.innerHTML = `${top}<div class="card"><h2 style="margin-top:0">Ferdig: ${M.qs.length} spørsmål</h2><div class="kv-g"><div><span class="kv-n">${n('ok')}</span><span class="small muted">klarte selv</span></div><div><span class="kv-n">${n('del')}</span><span class="small muted">delvis</span></div><div><span class="kv-n">${n('bad')}</span><span class="small muted">må repetere</span></div></div>
@@ -3933,17 +3934,17 @@ function renderMuntlig(main){
       <div class="row" style="gap:10px;margin-top:14px"><button class="btn primary" id="mu-ny">Ny runde</button><a class="btn ghost" href="#okt-fem">Til økten</a></div></div>`;
     $('#mu-ny').onclick = ()=>{ MUNT = null; route(); }; return; }
   const q = QBY[M.qs[M.i]], tn = (TOPICS[q.topic]||{}).navn || '';
-  main.innerHTML = `${top}<div class="card hero" style="--fc:${FAG.fem.farge}"><div class="row between"><span class="small muted">Spørsmål ${M.i+1} av ${M.qs.length} · ${esc(shortTopic(tn))}</span><span class="munt-t" id="mu-t">2:00</span></div>
+  main.innerHTML = `${top}<div class="card hero" style="--fc:${FAG.fem.farge}"><div class="row between"><span class="small muted">Spørsmål ${M.i+1} av ${M.qs.length} · ${esc(shortTopic(tn))}</span><span class="munt-t" id="mu-t">1:00</span></div>
     <div class="prog" style="margin:8px 0 4px"><i style="width:${Math.round(M.i/M.qs.length*100)}%;background:${FAG.fem.farge}"></i></div>
     <h2 style="margin:12px 0 0">${mdInline(q.title)}</h2><div class="munt-q">${mdBlock(q.text||'')}</div>
     ${q.fig?`<div class="segimg">${zimg(q.fig, q.title)}</div>`:''}
-    <p class="small muted" style="margin:0 0 12px">Forklar høyt som på eksamen: kort og rett på sak, med skisse på papir. Faglærer varslet mange spørsmål med høy frekvens, og spørsmål om A-ramma og øvingene, ikke om egen rapport. Klokka starter når du er klar.</p>
-    <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" id="mu-start">Start 2 minutter</button><button class="btn ghost" id="mu-vis">Vis vurderingspunkter</button></div>
+    <p class="small muted" style="margin:0 0 12px">Svar høyt som på eksamen: kort og rett på sak. Muntlig er spørsmål og svar med høy frekvens, om teorien, A-ramma og øvingene, ikke om egen rapport. Klokka starter når du er klar.</p>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary big" id="mu-start">Start 1 minutt</button><button class="btn ghost" id="mu-vis">Vis vurderingspunkter</button></div>
     <div id="mu-fasit" hidden><div class="ddp fas" style="margin-top:14px"><h4>Vurderingspunkter</h4>${muntFasit(q) || '<p class="small muted">Ingen fasit i kursmaterialet for dette spørsmålet.</p>'}${q.src&&q.src.pdf?`<p class="small" style="margin:8px 0 0">Kilde: <a href="${esc(q.src.pdf)}${q.src.page?'#page='+q.src.page:''}" target="_blank" rel="noopener">åpne lysbildet</a></p>`:''}</div>
       <p style="margin:12px 0 0"><strong>Oppfølging fra sensor:</strong> ${esc(MUNT_OPPF[(M.i*5 + q.id.length) % MUNT_OPPF.length])} <span class="small muted">Svar høyt før du vurderer deg selv.</span></p>
       <p class="small" style="margin:12px 0 6px"><strong>Hvordan gikk forklaringen din?</strong></p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sec" data-mu="ok">Klarte selv</button><button class="btn sec" data-mu="del">Delvis</button><button class="btn sec" data-mu="bad">Må repetere</button></div></div></div>`;
-  let tm = null, igjen = 120;
+  let tm = null, igjen = 60;
   const vis = ()=>{ clearInterval(tm); $('#mu-fasit').hidden = false; $('#mu-vis').hidden = true; $('#mu-start').hidden = true; typeset($('#mu-fasit')); };
   $('#mu-start').onclick = ()=>{ $('#mu-start').disabled = true; $('#mu-start').textContent = 'Forklar høyt …';
     tm = setInterval(()=>{ const el = $('#mu-t'); if(!el){ clearInterval(tm); return; } igjen--; el.textContent = Math.floor(igjen/60)+':'+String(igjen%60).padStart(2,'0'); if(igjen<=0){ toast('Tiden er ute'); vis(); } }, 1000); };

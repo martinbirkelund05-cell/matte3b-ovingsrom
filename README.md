@@ -102,13 +102,13 @@ Deloppgavene i en eksamensoppgave i mekanikk (f.eks. H25 3a–3g) ligger i samme
 
 ## Elementmetoden: forelesningene fra SharePoint og muntlig-formatet (07.12)
 
-Forelesningene som bare lå som SharePoint-lenker i Canvas er lest og lagt inn som 81 nye spørsmål i åtte nye sett: Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. Banken har nå 134 spørsmål i 13 temaer med lik vekt.
+Forelesningene som bare lå som SharePoint-lenker i Canvas er lest og lagt inn som 121 nye spørsmål i ni nye sett: Spørsmålsarket (40 flashcards, ett per stikkord fra faglærers gjennomgang av muntlig), Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. Banken har nå 174 spørsmål i 13 temaer med lik vekt.
 
 - `verktoy/fem_tillegg.py` skriver tilleggene inn i `bank_fem.js`. Det kan kjøres flere ganger. De 53 opprinnelige spørsmålene er uendret.
 - Hvert spørsmål er merket med forelesning og lysbilde. Lysarkene ligger ikke i repoet; kildelenken går til faglærers SharePoint og krever NTNU-innlogging.
 - Semesteroppgaven er styrkeverifikasjon av A-ramma (dynamisk faktor 1,3, materialfaktor 1,05, to posisjoner, maksimal sylinderkraft). Lekteranalysen er en valgfri deloppgave, og settet har fått nytt navn.
 - Tall merket «egen utregning» er regnet ut her og står ikke i kursmaterialet: håndoverslagene for A-ramma (mål lest av tegningene), skjærparameteren for den korte bjelken og spenningskonsentrasjonen for platen med hull.
 - Planen for Elementmetoden: 5-minutters presentasjon av eget prosjekt er tatt ut, fordi faglærer har sagt at muntlig er 20 minutter med bare spørsmål, og at det ikke spørres om egen rapport. I stedet: skisse og håndkontroll av A-ramma.
-- Prøvemuntlig: oppfølgingsspørsmålene følger beregningsprosedyren.
+- Prøvemuntlig: 20 spørsmål med ett minutt hver, uten regneoppgaver, fordi muntlig er spørsmål og svar med høy frekvens. Oppfølgingsspørsmålene følger beregningsprosedyren.
 - Ikke lest: oppgavetekstene til oblig bjelke og oblig solid, og figurene i oblig skall.
 - Matte 3B og Mekanikk 1 er ikke rørt.
