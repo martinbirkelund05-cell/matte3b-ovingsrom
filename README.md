@@ -144,3 +144,26 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 ## Figurutklipp i spørsmålene (07.12)
 
 Spørsmål i Elementmetoden som viser til en figur, får figuren klippet inn i selve spørsmålet (`fem_figurer.js`). Utklippet er beskåret slik at fasiten ikke står i bildet, og røde ringer og korte tekster viser hva som skal finnes. Hele lysbildet ligger fortsatt under «Vis lysbildet fra kilden» etter at du har svart. Der lysbildet ikke ligger i repoet (forelesningene på SharePoint), brukes en egen skisse for de spørsmålene som kan tegnes ut fra oppgaveteksten.
+
+## Elementmetoden: utdypende forklaring på alle kort (07.12)
+
+Alle de 345 kortene i Elementmetoden har nå en forklaring under fasiten, ikke bare en kort setning: hvorfor svaret er slik, et eksempel fra A-ramma eller øvingene, og hva faglærers lysark sier.
+
+- De 224 kortene som lå i `bank_fem.js` og `bank_fem_pugg.js` fra før, får forklaringen fra den nye fila `bank_fem_forklaring.js`. Kildefilene til kortene er ikke endret.
+- Forklaringene skrives i `verktoy/fem_forklaringer_felles.js`, og `node verktoy/fem_forklaring_bygg.js` lager `bank_fem_forklaring.js`.
+- Hver forklaring er knyttet til kort-id og starten av spørsmålsteksten. Endres eller flyttes et kort, faller forklaringen bort i stedet for å havne på feil kort.
+- På flervalg legges forklaringen til begrunnelsen for riktig alternativ, slik at den vises både når du svarer riktig og feil.
+- Eneste endring i `index.html` er én linje som laster den nye fila.
+- Forklaringene til prosjektkortene («forsvar prosjektet») er holdt generelle. Bruk tallene og valgene fra din egen besvarelse der kortet beskriver en bestemt løsning.
+
+## Elementmetoden: forståelse og sammenheng (07.12)
+
+Nytt sett `fForst` med 32 kort som ikke spør «hva er X», men hvorfor, hva det brukes til og hvordan flere temaer henger sammen. Eksempler: hvorfor forskyvningen konvergerer før spenningen, hva du gjør med 600 MPa i et hjørne, hvorfor bonded kontakt i T-stubben ikke er konservativt, og hvorfor håndregningen av toppbjelken gir et intervall. Hvert kort har et svar som kan sies høyt, og en utdyping som kobler til A-ramma, øvingene og lysarkene. Kortene ligger i `verktoy/fem_sammenheng.py` og legges inn av `verktoy/fem_tillegg.py`. De ligger under temaet «Elementmetodens grunnlag» i Pugg og som eget punkt i planen.
+
+## Elementmetoden: spørsmål uten henvisning til lysbilder (07.12)
+
+Spørsmålstekstene i Elementmetoden viser ikke lenger til lysbildenummer, figurnummer eller tegningsnummer («Hvilke tre former for kvalitetskontroll står på lysbilde 10?»). På muntlig spørres det om faget, ikke om hva som står på et lysbilde. Hvert spørsmål står nå på egne bein, og der det trengs en figur, ligger den i spørsmålet.
+
+- Tilleggskortene er omformulert i `verktoy/fem_tillegg.py`. Kilden står fortsatt under fasiten.
+- Kortene i `bank_fem.js` fra før er ikke endret i fila. Ny ordlyd legges på når siden lastes, fra `bank_fem_forklaring.js` (listen `TEKST` i `verktoy/fem_forklaring_bygg.js`), og bare hvis den gamle teksten fortsatt står der.
+- Fire tilleggskort uten figur i `fem_figurer.js` har egne skisser i `fem/img/egen_*.svg` (landgang, kilsveis, kasseprofil og A-ramma forfra) og feltet `figFor`, som viser figuren sammen med spørsmålet.

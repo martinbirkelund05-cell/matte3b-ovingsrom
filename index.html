@@ -712,6 +712,7 @@ window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1
 </script>
 <script src="bank_fem.js?v=0112c"></script>
 <script src="bank_fem_pugg.js?v=0712c"></script>
+<script src="bank_fem_forklaring.js?v=0712a"></script>
 <script src="fem_figurer.js?v=0712a"></script>
 <script src="huskerom.js?v=0712b"></script>
 <script src="huskerom3d.js?v=0712b"></script>
@@ -1818,6 +1819,7 @@ const ACTS = [];
     {id:'fem-solid', type:'set', set:'fSolid', min:25, pri:1, t:'Øv på «Solidelementer og kontakter» (8 spørsmål)', g:'Mål: tre frihetsgrader, shear locking og kobling mot skall.'},
     {id:'fem-post', type:'set', set:'fPost', min:25, pri:1, t:'Øv på «Postprosessering» (8 spørsmål)', g:'Mål: Gausspunkter, averaged og unaveraged, og linearisering av singulariteter.'},
     {id:'fem-dok', type:'set', set:'fDok', min:15, pri:2, t:'Øv på «Dokumentasjon og kvalitetskontroll» (6 spørsmål)', g:'Mål: innholdet i en strukturdesignrapport og de tre formene for kontroll.'},
+    {id:'fem-forst', type:'set', set:'fForst', min:45, pri:1, t:'Øv på «Forståelse og sammenheng» (32 kort)', g:'Mål: forklare hvorfor, hva det brukes til og hvordan temaene henger sammen, ikke bare hva begrepene betyr.'},
   ];
   const push = (fag, list) => list.forEach((a,k)=>ACTS.push(Object.assign({fag, order:k, due:a.due||lastStudy(fag)}, a)));
   push('fem', FEM);
@@ -4126,7 +4128,7 @@ function puggKort(main){
   if(P.cur && P.cur.q===q.id && P.cur.ferdig){ P.i++; P.cur = null; return renderFemPugg(main); }   // siden ble tegnet på nytt etter at kortet var besvart
   if(!P.cur || P.cur.q!==q.id) P.cur = {q:q.id, rekke: f.kind==='mc' ? f.opts.map((o,k)=>k).sort(()=>Math.random()-0.5) : null, ferdig:false};
   const C = P.cur, igjen = P.om[q.id] ? `<span class="pill warn">Kommer igjen</span>` : '';
-  const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = /figur/i.test(q.type||'');   // lysbildene inneholder ofte svaret, så de vises først sammen med fasiten. Unntak: figurspørsmål, der figuren er selve spørsmålet
+  const figHtml = (q.segs||[]).filter(s=>s.img).map(s=>`<div class="segimg">${zimg(s.img, q.title)}</div>`).join(''), figFor = /figur/i.test(q.type||'') || !!q.figFor;   // lysbildene inneholder ofte svaret, så de vises først sammen med fasiten. Unntak: figurspørsmål, der figuren er selve spørsmålet
   const klipp = puggFigur(q), figs = klipp || (figFor ? figHtml : ''), figEtter = (klipp || !figFor) && figHtml ? `<details class="pg-fig"><summary class="small">Vis lysbildet fra kilden</summary>${figHtml}</details>` : '';
   let svar;
   if(kind==='mc') svar = `<div class="pg-opts">${C.rekke.map((k,n)=>`<button class="pg-opt" data-k="${k}"><span class="pg-key">${n+1}</span><span>${mdInline(f.opts[k])}</span></button>`).join('')}</div>`;
