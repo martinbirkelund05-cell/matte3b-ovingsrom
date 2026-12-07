@@ -130,3 +130,7 @@ Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De ny
 - Tall merket «egen utregning» står ikke i kursmaterialet: håndoverslagene for A-ramma (mål lest av tegningene), skjærparameteren for den korte bjelken og spenningskonsentrasjonen for platen med hull.
 - Ikke lest: oppgavetekstene til oblig bjelke og oblig solid, og figurene i oblig skall.
 - Matte 3B er ikke rørt.
+
+## Huskerom (07.12)
+
+`#huskerom` er et minnepalass for Elementmetoden: ett hus med seks rom i samme rekkefølge som en elementanalyse (idealisering, elementvalg, mesh, laster og randbetingelser, løsning, resultatkontroll). Hvert rom har de samme fem plassene (døra, vinduet, bordet, hylla, veggen) med én ting som bærer ett tema. «Gå gjennom huset» viser alt, «Test deg selv» skjuler tingene til du har forsøkt å huske dem, og hvert rom kan åpne de tilhørende kortene i Pugg. Innholdet ligger i `huskerom.js`, og resultatet per rom lagres i `settings.huskerom`.
