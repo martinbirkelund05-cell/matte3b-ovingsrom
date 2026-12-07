@@ -28,14 +28,13 @@ KILDER = {
     'lab':   ('Canvas: Oblig Lab t-stub', '#fag-fem'),
 }
 
+# Temaene er de som bank_fem_pugg.js bruker (og gir vekt). De defineres her bare hvis de mangler,
+# slik at bank_fem.js også virker alene. Ingen nye temaer legges til, så vektene summerer fortsatt til 1.
 TOPICS = {
-    'f-prosedyre': 'Beregningsprosedyre og muntlig eksamen',
+    'f-grunn': 'Elementmetodens grunnlag',
     'f-skall': 'Skallelementer',
-    'f-solid': 'Solidelementer og kontakter',
-    'f-post': 'Postprosessering og resultatevaluering',
-    'f-dok': 'Dokumentasjon og kvalitetskontroll',
-    'f-aramme': 'Semesteroppgaven: A-ramme',
-    'f-oblig': 'Øvingene',
+    'f-solid': 'Solidelementer',
+    'f-post': 'Resultatevaluering og singulariteter',
 }
 SETS = {
     'fArk':    ('Spørsmålsarket: slik spør faglærer på muntlig', 'Ark', 'Stikkordene fra faglærers gjennomgang, som spørsmål med korte svar'),
@@ -48,8 +47,8 @@ SETS = {
     'fARamme': ('Semesteroppgaven: styrkeverifikasjon av A-ramme', 'A-ram', 'Oppgaveteksten og tegningene. På muntlig spørres det om ramma, ikke om egen rapport'),
     'fOblig':  ('Øvingene: kort bjelke, plate med hull og T-stub', 'Øv', 'Hva gjorde vi, hva var spørsmålene, og hva var vi ute etter'),
 }
-SET_TOPIC = {'fArk': 'f-prosedyre', 'fPros': 'f-prosedyre', 'fBjelke2': 'f-bjelke', 'fSkall': 'f-skall', 'fPost': 'f-post', 'fSolid': 'f-solid',
-             'fDok': 'f-dok', 'fARamme': 'f-aramme', 'fOblig': 'f-oblig'}
+SET_TOPIC = {'fArk': 'f-grunn', 'fPros': 'f-grunn', 'fBjelke2': 'f-bjelke', 'fSkall': 'f-skall', 'fPost': 'f-post', 'fSolid': 'f-solid',
+             'fDok': 'f-prosj', 'fARamme': 'f-prosj', 'fOblig': 'f-prosj'}
 
 Q = []
 def _q(sett, tittel, tekst, felt, typ, kilde, label, hints=None, explain=''):
@@ -59,7 +58,7 @@ def _q(sett, tittel, tekst, felt, typ, kilde, label, hints=None, explain=''):
     Q.append({'id': f'{sett}-{nr}', 'fag': 'fem', 'oving': sett, 'nr': nr, 'status': 'riktig', 'maxp': 1, 'topic': SET_TOPIC[sett],
               'title': tittel, 'text': tekst, 'segs': [], 'fields': felt, 'hints': hints or [], 'explain': explain, 'komp': '', 'forel': '',
               'sitat': None, 'refs': [], 'steg': [], 'fig': None, 'base': None, 'src': {'doc': doc, 'pdf': pdf, 'label': label},
-              'egen': True, 'type': typ})
+              'egen': True, 'type': typ, 'minutter': {'card': 1.5, 'mc': 1, 'expr': 1.2}.get(felt[0]['kind'], 1.5)})
 def kort(s, t, x, svar, k, l): _q(s, t, x, [{'kind': 'card', 'ans': svar}], 'Flashcard', k, l)
 def tekst(s, t, x, ref, k, l, hints=None): _q(s, t, x, [{'kind': 'text', 'ans': '', 'ref': ref}], 'Kort forklaring', k, l, hints)
 def valg(s, t, x, opts, ans, why, k, l):
@@ -316,12 +315,12 @@ tekst(S, 'Kraftgangen i POS 2', 'Hva endrer seg når ramma tiltes til POS 2, 35�
 regn(S, 'Moment om fotboltene i POS 2', 'Beina er ca. 6,5 m lange (tegning 1897). Hvor stort er momentet av løftelasten på 319 kN om fotboltene når ramma står 35° fra horisontalen?',
      [('M', '1697', 25, 'kNm')], 'Egen utregning: arm $= 6{,}5\\cos35° = 5{,}32$ m, og $M = 318{,}8\\cdot5{,}32 \\approx 1700$ kNm samlet for de to beina. Sylinderkraften er momentet delt på sylinderens vinkelrette arm om fotbolten.', 'tegn', 'tegning 1897',
      ['Lasten er vertikal, så armen er den horisontale avstanden fra fotbolten til løftepunktet.'])
-regn(S, 'Toppbjelken: momentet for hånd', 'Toppbjelken har 5500 mm mellom beina (tegning 1898) og lasten 319 kN midt på. Momentet midt på ligger mellom verdien for innspente ender og verdien for fritt opplagte ender. Regn ut begge.',
-     [('Innspent, PL/8', '219', 3, 'kNm'), ('Fritt opplagt, PL/4', '438', 5, 'kNm')], 'Egen utregning: $PL/8 = 318{,}8\\cdot5{,}5/8 = 219$ kNm og $PL/4 = 438$ kNm. Hjørnene mot beina er verken helt stive eller helt leddet, så analysen skal havne mellom.', 'tegn', 'tegning 1898')
-regn(S, 'Toppbjelken: bøyespenning for hånd', 'Kasseprofilet er 500 × 500 × 15 mm (tegning 1897-01). Regn ut motstandsmomentet og bøyespenningen for de to momentene 219 og 438 kNm.',
-     [('W', '4.57e6', 6e4, 'mm³'), ('Spenning, innspent', '48', 2, 'MPa'), ('Spenning, fritt opplagt', '96', 3, 'MPa')],
-     'Egen utregning: $I = (500^4 - 470^4)/12 = 1{,}14\\cdot10^9$ mm⁴ og $W = I/250 = 4{,}57\\cdot10^6$ mm³. $\\sigma = M/W$ gir 48 og 96 MPa, godt under tillatt 338 MPa.', 'tegn', 'tegning 1897-01',
-     ['$I$ for et kasseprofil er ytre kvadrat minus indre kvadrat.'])
+regn(S, 'Toppbjelken: største moment for hånd', 'Toppbjelken har 5500 mm mellom beina (tegning 1898) og lasten 319 kN midt på. Hva er momentet midt på hvis endene regnes som fritt opplagt ($PL/4$)?',
+     [('M', '438', 5, 'kNm')], 'Egen utregning: $PL/4 = 318{,}8\\cdot5{,}5/4 = 438$ kNm. Med helt innspente ender er det $PL/8 = 219$ kNm. Hjørnene mot beina er verken helt stive eller helt leddet, så analysen skal havne mellom.', 'tegn', 'tegning 1898')
+regn(S, 'Toppbjelken: bøyespenning for hånd', 'Kasseprofilet er 500 × 500 × 15 mm (tegning 1897-01), som gir $W = 4{,}57\\cdot10^6$ mm³. Hva blir bøyespenningen for momentet 438 kNm?',
+     [('Spenning', '96', 3, 'MPa')],
+     'Egen utregning: $I = (500^4 - 470^4)/12 = 1{,}14\\cdot10^9$ mm⁴ og $W = I/250 = 4{,}57\\cdot10^6$ mm³. $\\sigma = M/W = 96$ MPa, godt under tillatt 338 MPa. Med innspente ender blir den 48 MPa.', 'tegn', 'tegning 1897-01',
+     ['$\\sigma = M/W$. Husk å regne momentet om til Nmm.'])
 tekst(S, 'Symmetri på A-ramma', 'Kan omfanget forenkles ved symmetri, slik oppgaven spør om?',
       'Ja, om midtplanet mellom de to beina når lasten henger sentrisk: halv modell med halv last, og symmetribetingelse i snittet midt på toppbjelken. Ikke ved sidelast eller skjevtrekk, for da er lasten ikke symmetrisk.', 'sem', 'oppgaveteksten')
 tekst(S, 'Manuell kontroll av A-ramme-analysen', 'Oppgaven krever forenklet manuell kontroll av reaksjonskrefter, deformasjon og spenning. Hva kontrollerer du?',
@@ -357,8 +356,8 @@ def main():
     B = json.loads(s[start:slutt])
     nye = set(SETS)
     B['questions'] = [q for q in B['questions'] if q['oving'] not in nye] + Q
-    vekt = B['topics']['f-rep']['vekt']   # samme vekt som de eksisterende temaene; plattformen normaliserer selv
-    for k, navn in TOPICS.items(): B['topics'][k] = {'navn': navn, 'fag': 'fem', 'vekt': vekt, 'pages': []}
+    for k, navn in TOPICS.items():
+        if k not in B['topics']: B['topics'][k] = {'navn': navn, 'fag': 'fem', 'vekt': 0.1, 'pages': []}   # bank_fem_pugg.js setter navn og vekt
     for k, (navn, kort_, info) in SETS.items(): B['sets'][k] = {'navn': navn, 'kort': kort_, 'info': info, 'fag': 'fem'}
     har = {r['t'] for r in B['res']}
     for k in ['pros', 'bj2', 'bjopp', 'skall', 'post', 'solid', 'dok', 'sem', 'oblig']:

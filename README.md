@@ -1,4 +1,4 @@
-# Studieplattform høsten 2026: Matte 3B, Mekanikk 1 og Elementmetoden
+# Studieplattform høsten 2026: Elementmetoden og Matte 3B
 
 (Opprinnelig «Matte 3B Øvingsrom», IMAA3012.)
 
@@ -100,14 +100,32 @@ Rekkefølgen i matte styres av temaets vekt W = 2/3 andel av eksamen + 1/3 andel
 
 Deloppgavene i en eksamensoppgave i mekanikk (f.eks. H25 3a–3g) ligger i samme tema og tas i rekkefølge fra a) i økter; en økt deles ikke midt i en oppgave. Åpner man en senere deloppgave direkte, ligger svarene fra de tidligere deloppgavene bak «Trenger du svar fra tidligere deloppgaver?».
 
+## Pugg Elementmetoden, og mekanikk tatt ut (07.12)
+
+Mekanikk 1 er ferdig og er tatt ut av plattformen (fag, meny, plan og filene under `mek/`). Historikk fra mekanikk som ligger i en historikkfil, røres ikke.
+
+**Pugg** (`#pugg`) er ny inngang til Elementmetoden fram mot muntlig 11.12:
+
+- Tre former, ett begrep per kort: **flashcards** (du skriver svaret ditt, ser fasiten ved siden av, vurderer deg selv og velger eventuelt hva du bommet på), **flervalg** (forklaring på alternativet du valgte) og **skriv inn** (korte svar og tall, rettes automatisk).
+- 224 kort totalt: nye i `bank_fem_pugg.js` pluss de eldre i `bank_fem.js`. Temaer: elementmetodens grunnlag, skall, solid, kontakt/symmetri/ikke-lineært, resultatevaluering og singulariteter, og forsvar av semesteroppgaven. Spørsmål om hvordan man klikker seg fram i Ansys og 3D Beam er tatt ut, siden muntlig ikke spør om det.
+- **Repetisjonsalgoritmen:** bom kommer igjen noen kort senere i samme runde. Riktig svar gir neste repetisjon etter ca. 10 timer, så 1, 2 og 4 dager, kortet ned slik at alt repeteres minst én gang til før muntlig. Et kort «sitter» etter to riktige med pause mellom.
+- **Rundene** tar bom først, så forfalte repetisjoner, så nye kort, og veksler mellom temaer og former.
+- Svarene lagres som alle andre svar (`recordAttempt`), så mestring, plan, Prøvemuntlig og synk er felles. Elementmetoden-øktene i planen åpnes som pugg-runder.
+- Hurtigtaster: enter sjekker mot fasit og går videre, 1–4 velger alternativ, vurdering eller hva du bommet på.
+- Lysbildet fra kilden vises aldri før du har svart. Alle innganger til Elementmetoden-oppgaver (plan, sett, enkeltspørsmål) åpner den samme enkle kortvisningen; den gamle Økt-siden for Elementmetoden er erstattet av Pugg.
+
+Kort som bygger på forelesninger som ikke ligger i repoet (04 beregningsprosedyre, 05 skall og solid, 06 resultatevaluering, dokumentasjon og kvalitetskontroll), er skrevet fra øvingene, semesteroppgaven og generell FEM-teori. Kontroller dem mot lysarkene.
+
 ## Elementmetoden: tillegg fra SharePoint-forelesningene og spørsmålsarket (07.12)
 
-Rent tillegg: ingenting som lå i plattformen fra før er endret. De 53 opprinnelige spørsmålene, settene, temaene, planaktivitetene og prøvemuntlig står som før.
+Rent tillegg til Pugg: ingenting som lå i plattformen fra før er endret. De nye kortene er skrevet rett fra faglærers lysark på SharePoint (beregningsprosedyre, bjelke del 2, skall, solid, resultatevaluering, dokumentasjon), fra oppgavetekstene til semesteroppgaven og oblig skall, og fra faglærers gjennomgang av muntlig eksamen. De kan brukes til å kontrollere kortene over som ble skrevet uten lysarkene.
 
-- 121 nye spørsmål i ni nye sett i `bank_fem.js`: Spørsmålsarket (40 flashcards, ett per stikkord fra faglærers gjennomgang av muntlig), Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. Banken har 174 spørsmål, og 67 av de nye er flashcards.
+- 121 nye kort i ni nye sett i `bank_fem.js`: Spørsmålsarket (40 flashcards, ett per stikkord fra faglærers gjennomgang av muntlig), Beregningsprosedyre og muntlig eksamen, Bjelkeelementer del 2 og oppsummering, Skallelementer, Postprosessering, Solidelementer, Dokumentasjon og kvalitetskontroll, Semesteroppgaven (A-ramme) og Øvingene. 67 av dem er flashcards.
+- Kortene ligger i de samme temaene som Pugg bruker (`f-grunn`, `f-bjelke`, `f-skall`, `f-solid`, `f-post`, `f-prosj`), så vektene er uendret. Alle har ett felt og går inn i pugg-rundene, planen og Prøvemuntlig.
 - `verktoy/fem_tillegg.py` skriver tilleggene inn i `bank_fem.js`. Det kan kjøres flere ganger og legger bare til.
 - Ni nye planaktiviteter for Elementmetoden, lagt sist i lista i `index.html`. Det er den eneste endringen i `index.html`.
-- Hvert spørsmål er merket med forelesning og lysbilde. Lysarkene ligger ikke i repoet; kildelenken går til faglærers SharePoint og krever NTNU-innlogging.
+- Hvert kort er merket med forelesning og lysbilde. Lysarkene ligger ikke i repoet; kildelenken går til faglærers SharePoint og krever NTNU-innlogging.
+- Semesteroppgaven: dynamisk faktor 1,3 gir dimensjonerende last 319 kN, og materialfaktor 1,05 gir tillatt spenning 338 MPa.
 - Tall merket «egen utregning» står ikke i kursmaterialet: håndoverslagene for A-ramma (mål lest av tegningene), skjærparameteren for den korte bjelken og spenningskonsentrasjonen for platen med hull.
 - Ikke lest: oppgavetekstene til oblig bjelke og oblig solid, og figurene i oblig skall.
-- Matte 3B og Mekanikk 1 er ikke rørt.
+- Matte 3B er ikke rørt.
