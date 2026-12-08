@@ -92,20 +92,23 @@ window.SeForsta = (function(){
         fjern(){ grid.forEach(x => x.fjern()); } }; } },
 
   { id:'hull', navn:'Plate med hull', kort:'Spenningskonsentrasjon og hvorfor meshet må være fint ved hullet',
-    kam:{mal:[0, 0, 0], r:9.5, az:.25, el:.5}, start:{mesh:1, noder:0, last:1, def:0, farge:0, niva:0},
+    kam:{mal:[0, 0, 0], r:9.5, az:.25, el:.5}, start:{mesh:1, noder:0, last:1, def:0, farge:0, niva:0, roark:0},
     steg:[
       {t:'1. Platen fra oblig skall', x:'En plate med hull strekkes mot høyre og holdes igjen til venstre. Kraften må rundt hullet, så den trenges sammen på oversiden og undersiden av hullet. Der venter du høyest spenning.', si:'«Kraftlinjene må rundt hullet, og da får jeg en spenningskonsentrasjon ved hullkanten, på tvers av lastretningen.»', v:{mesh:0, noder:0, last:1, def:0, farge:0, niva:2}},
       {t:'2. Grovt mesh', x:'Med 12 elementer rundt hullet er hullet ikke lenger rundt. Det er en tolvkant. Meshet må først kunne beskrive geometrien før det kan gi riktig spenning.', si:'«Geometrien modellen regner på, er meshet. Et hull med få rette kanter er et annet hull.»', v:{mesh:1, noder:1, last:1, def:0, farge:0, niva:0}},
       {t:'3. Resultat med grovt mesh', x:'Fargene viser von Mises-spenning. Toppen ligger der du ventet, men verdien er for lav: elementene ved hullet er så store at toppen jevnes ut.', si:'«Stedet er riktig, tallet er for lavt. Jeg må forfine der spenningen endrer seg raskt.»', v:{mesh:1, noder:0, last:1, def:1, farge:1, niva:0}},
       {t:'4. Forfining', x:'24 elementer rundt hullet og flere i radiell retning. Legg merke til at elementene er små ved hullet og store ute ved kanten. Det er lokal forfining: fint der gradienten er stor, grovt ellers.', si:'«Jeg forfiner lokalt, ikke globalt. Ellers får jeg bare flere ligninger uten bedre svar.»', v:{mesh:1, noder:0, last:1, def:1, farge:1, niva:1}},
       {t:'5. Konvergert spenning', x:'Med 48 elementer rundt hullet flater toppverdien ut mot 3 ganger den nominelle spenningen, som er den teoretiske verdien for et lite hull i en stor plate. Hullet har radius, så dette er en reell spenningskonsentrasjon, ikke en singularitet.', si:'«Spenningen konvergerer mot en endelig verdi, og den stemmer med håndregning: nominell spenning ganger spenningskonsentrasjonsfaktor.»', v:{mesh:1, noder:0, last:1, def:1, farge:1, niva:2}},
-      {t:'6. Kontrollen', x:'Tre ting gjør at du kan stole på tallet: verdien flater ut når du forfiner, den stemmer med faktoren fra Roark, og summen av reaksjonskreftene til venstre er lik lasten til høyre. I obligen, med hull på en tredjedel av bredden, var faktoren ca. 2,3 på nettotverrsnittet.', si:'«Validering mot et sammenlignbart tilfelle: Roark gir toppspenningen uavhengig av elementmodellen.»', v:{mesh:0, noder:0, last:1, def:1, farge:1, niva:2}},
+      {t:'6. Rundt hullkanten', x:'Stolpene viser spenningen langs hullkanten, slik Roark gir den for et lite hull i en stor plate: σ rundt kanten delt på nominell spenning er 1 − 2·cos 2θ. Røde stolper er strekk, lilla er trykk. Størst er den på tvers av lasten, 3 ganger nominell. Rett foran og bak hullet, i lastretningen, er det trykk, like stort som den nominelle spenningen. I en smal plate regnes nominell spenning i nettosnittet, og faktoren blir lavere enn 3.', si:'«Spenningskonsentrasjonsfaktoren er største spenning delt på nominell. For et lite hull i en stor plate er den 3, og toppen ligger på tvers av lastretningen.»', v:{mesh:0, noder:0, last:1, def:0, farge:1, niva:2, roark:1}},
+      {t:'7. Kontrollen', x:'Tre ting gjør at du kan stole på tallet: verdien flater ut når du forfiner, den stemmer med faktoren fra Roark, og summen av reaksjonskreftene til venstre er lik lasten til høyre. I obligen, med hull på en tredjedel av bredden, var faktoren ca. 2,3 på nettotverrsnittet.', si:'«Validering mot et sammenlignbart tilfelle: Roark gir toppspenningen uavhengig av elementmodellen.»', v:{mesh:0, noder:0, last:1, def:1, farge:1, niva:2}},
     ],
     bygg(T, ctx){ const NIV = [[12, 2], [24, 4], [48, 8]], grid = NIV.map(n => lagGrid(T, {dims:[n[0], n[1], 1], periodisk:true, pos:hullPos, disp:hullDisp, val:kirsch, nodestr:6}));
       const g = new T.Group(); grid.forEach(x => g.add(x.gruppe)); g.add(boks(T, .18, 3.4, .5, 0x7b8794, -3.1, 0, 0));
-      const piler = [-1.1, 0, 1.1].map(y => pil(T, [3.15, y, 0], [1, 0, 0], 1.1)); piler.forEach(p => g.add(p)); ctx.scene.add(g);
+      const piler = [-1.1, 0, 1.1].map(y => pil(T, [3.15, y, 0], [1, 0, 0], 1.1)); piler.forEach(p => g.add(p));
+      const stolper = new T.Group(); for(let i = 0; i < 48; i++){ const th = i / 48 * 2 * Math.PI, vd = 1 - 2 * Math.cos(2 * th), l = .42 * Math.abs(vd), m = new T.Mesh(new T.BoxGeometry(l, .05, .05), new T.MeshBasicMaterial({color:vd >= 0 ? 0xe03131 : 0x7048e8})); m.position.set((R + l / 2) * Math.cos(th), (R + l / 2) * Math.sin(th), .16); m.rotation.z = th; stolper.add(m); }
+      stolper.add(merke(T, '3σ', 0, 2.05, .2, .6, '#e03131'), merke(T, '−σ (trykk)', 1.75, .1, .2, .55, '#7048e8')); g.add(stolper); ctx.scene.add(g);
       return { tegn(v){ const k = Math.round(v.niva); grid.forEach((x, i) => { x.gruppe.visible = i === k; if(i === k) x.oppdater(v.def * .9 * ctx.skala, v.farge, ctx.modus, v.mesh, v.noder); });
-          piler.forEach(p => { p.visible = v.last > .5; p.position.x = 3.15 + v.def * .9 * ctx.skala * .55; }); },
+          piler.forEach(p => { p.visible = v.last > .5; p.position.x = 3.15 + v.def * .9 * ctx.skala * .55; }); stolper.visible = (v.roark || 0) > .5; },
         info(v){ const k = Math.round(v.niva), x = grid[k]; return [['Elementer rundt hullet', NIV[k][0]], ['Elementer i alt', x.nElem], ['Høyeste spenning (' + (ctx.modus === 'node' ? 'noder' : 'element') + ')', v.farge > .5 ? (3 * (ctx.modus === 'node' ? x.maksN : x.maksE)).toFixed(2).replace('.', ',') + ' × nominell' : '–'], ['Teori, lite hull i stor plate', '3,00 × nominell']]; },
         fjern(){ grid.forEach(x => x.fjern()); } }; } },
 
@@ -270,5 +273,5 @@ window.SeForsta = (function(){
     aktiv = {stopp}; velg(0); requestAnimationFrame(bilde);
     window.__seForsta = {tema(x){ tema = x; render(main); }, velg, tilSteg(i){ steg = i; visSteg(); for(const k in mal) v[k] = mal[k]; }, sett(k, x){ ctx[k] = x; }};   // brukes av testene
   }
-  return {render, SCENER, TEMAER, lagGrid, settTema(x){ tema = x; }, cmap, merke, pil, boks, get scener(){ return SCENER.map(s => s.navn); }};
+  return {render, SCENER, TEMAER, lagGrid, hullPos, hullDisp, kirsch, settTema(x){ tema = x; }, cmap, merke, pil, boks, get scener(){ return SCENER.map(s => s.navn); }};
 })();

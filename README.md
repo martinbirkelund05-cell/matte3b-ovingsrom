@@ -238,3 +238,13 @@ Fem nye 3D-modeller (`seforsta_ekstra.js`), så siden nå har 14. Temaene er hen
 - **T-stykket fra oblig skall** (Laster og randbetingelser, Resultatkontroll): moment FL/8 = 250 000 Nmm, bøyespenning 6M/(b·t²) for valgt tykkelse, minste tykkelse 6,12 mm, nedbøyning mot platetykkelse, og skallmodellen mot den virkelige skjøten med sveis.
 
 Tallene i T-stykket er håndregning med bjelketeori. Elementkvalitet, kontakt og kobling er illustrasjoner av prinsippet, ikke beregninger.
+
+## Se og forstå: fire modeller til og Roark rundt hullkanten (08.12)
+
+Fire nye 3D-modeller (`seforsta_flere.js`), så siden nå har 18, og ett nytt steg i «Plate med hull».
+
+- **Symmetri: hel og halv modell** (Idealisering): platen med hull klippes i symmetriplanet, med rullene som viser grensebetingelsen og lasten som halveres.
+- **Euler-Bernoulli mot Timoshenko** (Elementvalg): samme utkrager etter de to teoriene, for lengde/høyde fra 1 til 20. For bjelken i øvingen gir Timoshenko 1,78 ganger nedbøyningen.
+- **Averaged, unaveraged og elementsnitt** (Resultatkontroll, Løsning): samme resultat vist på tre måter, regnet med elementløseren. I kontrollpunktet gir 8 × 2 elementer 54,1 / 51,2 / 22,3 MPa, og 32 × 8 gir 56,5 / 55,5 / 47,7 MPa, mot 56,3 for hånd.
+- **Lastpåføring: fordelt mot én node** (Laster og randbetingelser): regnet med elementløseren. Spenningen i lastnoden er 11, 22 og 44 MPa for tre mesh når lasten står i én node, mens spenningen midt på bjelken er den samme uansett.
+- **Plate med hull**, nytt steg: stolper rundt hullkanten viser 1 − 2·cos 2θ, med 3σ på tvers av lasten og −σ i lastretningen.
