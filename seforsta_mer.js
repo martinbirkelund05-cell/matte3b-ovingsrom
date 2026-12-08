@@ -143,7 +143,7 @@
     losBaand(K, F, nd, bw); const U = k => { const i = fri.get(k); return i === undefined ? [0, 0] : [F[2 * i], F[2 * i + 1]]; };
     const punkt = (e, x, y) => { const b = B(e, x, y); let px = 0, py = 0, ux = 0, uy = 0, exx = 0, eyy = 0, gxy = 0; e.forEach((k, a) => { const N = .25 * (1 + x * HJ[a][0]) * (1 + y * HJ[a][1]), p = xy(k), u = U(k); px += N * p[0]; py += N * p[1]; ux += N * u[0]; uy += N * u[1]; exx += b.bx[a] * u[0]; eyy += b.by[a] * u[1]; gxy += b.by[a] * u[0] + b.bx[a] * u[1]; });
       const sx = d11 * exx + d12 * eyy, sy = d12 * exx + d11 * eyy, t = d33 * gxy; return {p:[px, py], u:[ux, uy], vm:Math.sqrt(sx * sx - sx * sy + sy * sy + 3 * t * t)}; };
-    // Spenning i en node: høyeste verdi fra elementene som deler den (unaveraged)
+    // Spenning i en node: høyeste verdi fra elementene som deler den (unaverage)
     const vedNode = new Map(); el.forEach(e => e.forEach((k, a) => { if(!vedNode.has(k)) vedNode.set(k, []); vedNode.get(k).push([e, a]); }));
     const iNode = node => Math.max(...vedNode.get(node).map(q => punkt(q[0], HJ[q[1]][0], HJ[q[1]][1]).vm)), stedNode = node => { const q = vedNode.get(node)[0]; return punkt(q[0], HJ[q[1]][0], HJ[q[1]][1]); };
     let hjorne = 0, toppNode = bue[0]; bue.forEach(k => { const v = iNode(k); if(v > hjorne){ hjorne = v; toppNode = k; } });

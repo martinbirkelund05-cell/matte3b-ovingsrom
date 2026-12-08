@@ -44,7 +44,7 @@ SETS = {
     'fPros':   ('Beregningsprosedyre og muntlig eksamen', 'Pros', 'Forelesningen Beregningsprosedyre og faglærers gjennomgang av muntlig'),
     'fBjelke2': ('Bjelkeelementer del 2 og oppsummering', 'Bj2', 'Bjelketeori, stivhetsmatrise, laster, randbetingelser og postprosessering'),
     'fSkall':  ('Skallelementer', 'Skall', 'Forelesningen Skallelementer · lysbilde 2–11'),
-    'fPost':   ('Postprosessering og resultatevaluering', 'Post', 'Gausspunkter, averaged og unaveraged, linearisering'),
+    'fPost':   ('Postprosessering og resultatevaluering', 'Post', 'Gausspunkter, average og unaverage, linearisering'),
     'fSolid':  ('Solidelementer og kontakter', 'Solid', 'Oppsummering solidelementer · lysbilde 2–11'),
     'fDok':    ('Dokumentasjon og kvalitetskontroll', 'Dok', 'Strukturdesignrapport og kvalitetskontroll'),
     'fARamme': ('Semesteroppgaven: styrkeverifikasjon av A-ramme', 'A-ram', 'Oppgaveteksten og tegningene. På muntlig spørres det om ramma, ikke om egen rapport'),
@@ -96,13 +96,13 @@ ARK = [
  ('Egenskaper', 'Hvilke egenskaper må du gi hver elementtype?', 'Bjelke: tverrsnitt og material. Skall: tykkelse og material. Solid: bare material, fordi geometrien inneholder resten. Material er E-modul, Poissons ratio og tetthet.'),
  ('Frihetsgrader', 'Hvor mange frihetsgrader har nodene i bjelke, skall og solid?', 'Bjelke 6, skall 6 og solid 3. De seks er tre translasjoner og tre rotasjoner.'),
  ('Solid har bare 3 frihetsgrader', 'Hva er konsekvensen av at solidnoder bare har tre frihetsgrader?', 'Ingen rotasjon i noden. Kobling mot bjelke eller skall overfører ikke moment uten overlapp, og bøyning krever minst 4–5 elementer over tykkelsen.'),
- ('Grovt mesh', 'Hva skjer med et for grovt mesh?', 'Modellen blir for stiv, spenningstopper glattes ut, og averaged og unaveraged viser ulike tall. Sjekk konvergens på forskyvning først.'),
+ ('Grovt mesh', 'Hva skjer med et for grovt mesh?', 'Modellen blir for stiv, spenningstopper glattes ut, og average og unaverage viser ulike tall. Sjekk konvergens på forskyvning først.'),
  ('Gausspunkt', 'Hva er et Gausspunkt?', 'Et integrasjonspunkt inne i elementet, der spenningen beregnes. 4 for lineære og 9 for andre ordens elementer. Verdiene ekstrapoleres til nodene.'),
  ('Diskretisering', 'Hva er diskretisering?', 'Å dele modellen i elementer koblet i noder. Oppløsningen tilpasses det du vil analysere, med gradvis forfining der spenningsgradientene er store.'),
  ('Stivhetsmatrisen', 'Forklar ligningen stivhetsmatrise ganger nodevektor er lik kraftvektor.', '[K] × [u] = [F]. K kommer fra geometri, tverrsnitt og material. F er de kjente kreftene. r er forskyvningene i nodene, som løses. Tøyning og spenning regnes etterpå.'),
  ('Singularitet', 'Hva er en singularitet, og hva gjør du med den?', 'Spenningen divergerer ved forfining i stedet for å konvergere, typisk i skarpe hjørner og ved punktlaster. Den er begrenset til én node eller ett element, og kan lineariseres.'),
- ('Postprosessering', 'Hva ser du etter i postprosesseringen?', 'Deformasjonsformen først. Så om spenningen og deformasjonen er innenfor akseptkriteriene. Sammenlign averaged og unaveraged for å vurdere meshet.'),
- ('Averaged og unaveraged', 'Hva er forskjellen på averaged og unaveraged?', 'Averaged midler naboelementenes verdier i noden og gir glatte plott. Unaveraged viser én verdi per element og gir hakkete plott. Stor forskjell betyr grovt mesh.'),
+ ('Postprosessering', 'Hva ser du etter i postprosesseringen?', 'Deformasjonsformen først. Så om spenningen og deformasjonen er innenfor akseptkriteriene. Sammenlign average og unaverage for å vurdere meshet.'),
+ ('Average og unaverage', 'Hva er forskjellen på average og unaverage?', 'Average midler naboelementenes verdier i noden og gir glatte plott. Unaverage viser én verdi per element og gir hakkete plott. Stor forskjell betyr grovt mesh.'),
  ('Validering', 'Hvilke tre måter har du å validere en analyse på?', 'Fysiske forsøk, sammenlignbare tilfeller og manuell kontroll.'),
  ('Fysiske forsøk', 'Gi et eksempel på validering med fysisk forsøk fra kurset.', 'Strekktesten av T-stubben i lab, opp til 100 kN, sammenlignet med solidanalysen.'),
  ('Sammenlignbare tilfeller', 'Gi et eksempel på et sammenlignbart tilfelle fra kurset.', 'Formelen fra Roark for plate med hull, og nedbøyningsformelen for den korte bjelken.'),
@@ -231,19 +231,19 @@ kort(S, 'Gausspunkter', 'Hvor skjer spenningsberegningen i et element, og hvor m
      'I Gausspunktene (integrasjonspunktene). 4 punkter for lineære elementer og 9 punkter for andre ordens elementer.', 'post', 'lysbilde 4')
 tekst(S, 'Ekstrapolasjon til node', 'Node P deles av elementene E1, E2, E3 og E4. Hvordan får noden sin spenning?',
       'Spenningen beregnes i Gausspunktene i hvert element. Hvert element ekstrapolerer sin verdi til node P, så noden får fire verdier: S1, S2, S3 og S4.', 'post', 'lysbilde 3–5')
-kort(S, 'Averaged', 'Hva er et averaged plott?',
+kort(S, 'Averaged', 'Hva er et average plott?',
      'Noden får gjennomsnittet av verdiene fra elementene rundt: Sp = (S1 + S2 + S3 + S4)/4. Det gir kontinuerlige og glatte plott.', 'post', 'lysbilde 6')
-kort(S, 'Unaveraged', 'Hva er et unaveraged plott?',
+kort(S, 'Unaveraged', 'Hva er et unaverage plott?',
      'Sp har fire ulike verdier, én per element. Det gir diskontinuerlige og hakkete plott.', 'post', 'lysbilde 7')
-valg(S, 'Elemental mean', 'Hvilket plott gir hvert element én uniform verdi?',
-     ['Elemental mean', 'Averaged', 'Unaveraged', 'Von Mises'], 0,
-     ['Riktig: elemental mean er gjennomsnittet av Gausspunktene i elementet.',
-      'Averaged midler i nodene, og gir en jevn overgang gjennom elementet.',
-      'Unaveraged viser elementets egne ekstrapolerte nodeverdier, som varierer innenfor elementet.',
+valg(S, 'Mean', 'Hvilket plott gir hvert element én uniform verdi?',
+     ['Mean', 'Averaged', 'Unaveraged', 'Von Mises'], 0,
+     ['Riktig: mean er gjennomsnittet av Gausspunktene i elementet.',
+      'Average midler i nodene, og gir en jevn overgang gjennom elementet.',
+      'Unaverage viser elementets egne ekstrapolerte nodeverdier, som varierer innenfor elementet.',
       'Von Mises er en spenningskomponent, ikke en måte å midle på. Den kan vises med alle tre plottypene.'], 'post', 'lysbilde 8')
-regn(S, 'Averaged spenning i node P', 'De fire elementene rundt node P ekstrapolerer 180, 200, 220 og 240 MPa til noden. Hva viser averaged-plottet i P?',
-     [('Sp', '210', 0.5, 'MPa')], '$S_p = (180 + 200 + 220 + 240)/4 = 210$ MPa. Unaveraged viser alle fire verdiene, og spredningen på 60 MPa forteller at meshet er grovt her.', 'post', 'lysbilde 6')
-tekst(S, 'Hva skal man bruke?', 'Averaged, unaveraged og elemental mean viser ulike tall. Hva forteller forskjellen, og hva gjør du?',
+regn(S, 'Average spenning i node P', 'De fire elementene rundt node P ekstrapolerer 180, 200, 220 og 240 MPa til noden. Hva viser average-plottet i P?',
+     [('Sp', '210', 0.5, 'MPa')], '$S_p = (180 + 200 + 220 + 240)/4 = 210$ MPa. Unaverage viser alle fire verdiene, og spredningen på 60 MPa forteller at meshet er grovt her.', 'post', 'lysbilde 6')
+tekst(S, 'Hva skal man bruke?', 'Average, unaverage og mean viser ulike tall. Hva forteller forskjellen, og hva gjør du?',
       'Store forskjeller mellom plottene tyder på unøyaktig diskretisering, altså grovt mesh. Ved konvergerende spenning skal de vise tilnærmet det samme. Ved divergerende spenning har du en singularitet, for eksempel ved geometri. Den er svært begrenset, til én node eller ett element, og håndteres med linearisering.', 'post', 'lysbilde 9')
 kort(S, 'Usikkerhetene i analysen', 'Hvilke usikkerheter inngår i den totale usikkerheten i en analyse?',
      'U_total = U_geom + U_mat + U_last + U_BC + U_mesh: geometri, material, last, grensebetingelser og mesh.', 'post', 'lysbilde 10')

@@ -1,7 +1,7 @@
 // Se og forstå: fire modeller til. Lastes etter seforsta.js og seforsta_mesh.js (som har elementløseren).
 //  1) Symmetri: platen med hull som hel og halv modell.
 //  2) Euler-Bernoulli mot Timoshenko: samme bjelke etter de to teoriene, for ulike forhold mellom lengde og høyde.
-//  3) Averaged, unaveraged og elementsnitt: samme resultat vist på tre måter, regnet med elementløseren.
+//  3) Average, unaverage og mean: samme resultat vist på tre måter, regnet med elementløseren.
 //  4) Lastpåføring: fordelt last mot last i én node, regnet med elementløseren.
 (function(){
   const SF = window.SeForsta; if(!SF) return;
@@ -75,17 +75,17 @@
   const ring = (T, farge) => new T.Mesh(new T.TorusGeometry(.3, .04, 8, 28), new T.MeshBasicMaterial({color:farge}));
   const nivaaValg = () => velgHtml('n', 'Mesh', NIV.map((x, i) => [i, x[0] + ' × ' + x[1] + ' elementer']));
 
-  // ====================== 3) Averaged, unaveraged og elementsnitt ======================
-  const VIS = {u:'unaveraged', a:'averaged', e:'elemental mean'};
-  const snitt = { id:'averaged', navn:'Averaged, unaveraged og elementsnitt', kort:'Samme resultat vist på tre måter, og hva forskjellen forteller om meshet', utenModus:true,
+  // ====================== 3) Average, unaverage og mean ======================
+  const VIS = {u:'unaveraged', a:'averaged', e:'mean'};
+  const snitt = { id:'averaged', navn:'Average, unaverage og mean', kort:'Samme resultat vist på tre måter, og hva forskjellen forteller om meshet', utenModus:true,
     kam:{mal:[5, -.4, 0], r:15, az:.2, el:.16}, start:{def:1, mesh:1, farge:1},
     steg:[
-      {t:'1. Unaveraged: det elementene faktisk sier', cfg:{n:0, vis:'u'}, x:'Utkrageren er regnet med 8 × 2 lineære elementer. Fargene viser von Mises-spenningen slik hvert element selv beregner den. Legg merke til at fargen hopper i grensen mellom to elementer. I en node som deles av fire elementer, finnes det fire ulike svar.', si:'«Unaveraged viser spenningen hvert element gir, uten glatting. Hoppene mellom elementene er synlige.»', v:{def:1, mesh:1, farge:1}},
-      {t:'2. Averaged: glattet i nodene', cfg:{n:0, vis:'a'}, x:'Nå er verdiene i hver node erstattet med gjennomsnittet av det naboelementene gir. Bildet blir pent og sammenhengende. Det er dette de fleste programmer viser som standard. Men glattingen skjuler hoppene, og dermed skjuler den hvor grovt meshet er.', si:'«Averaged er gjennomsnittet i nodene. Det ser penere ut, men kan skjule at meshet er for grovt.»', v:{def:1, mesh:1, farge:1}},
-      {t:'3. Elemental mean: én verdi per element', cfg:{n:0, vis:'e'}, x:'Den tredje varianten fra lysarket: gjennomsnittet av Gausspunktene i hvert element, altså én farge per element. Toppverdien blir lavere, fordi den høyeste spenningen ligger i kanten av elementet og jevnes ut.', si:'«Elemental mean er snittet over elementet. Den gir lavest toppverdi av de tre.»', v:{def:1, mesh:1, farge:1}},
-      {t:'4. Sammenlign tallene', cfg:{n:0, vis:'u'}, x:'Tabellen viser de tre verdiene i den svarte ringen, på overkanten en firedel ut fra veggen. Håndregningen der er 56 MPa. Med grovt mesh spriker de tre mye. Det er selve testen: stor forskjell mellom averaged, unaveraged og elemental mean betyr at diskretiseringen er for unøyaktig der.', si:'«Stor forskjell mellom averaged og unaveraged tyder på unøyaktig diskretisering. Da forfiner jeg.»', v:{def:1, mesh:1, farge:1}},
+      {t:'1. Unaverage: det elementene faktisk sier', cfg:{n:0, vis:'u'}, x:'Utkrageren er regnet med 8 × 2 lineære elementer. Fargene viser von Mises-spenningen slik hvert element selv beregner den. Legg merke til at fargen hopper i grensen mellom to elementer. I en node som deles av fire elementer, finnes det fire ulike svar.', si:'«Unaverage viser spenningen hvert element gir, uten glatting. Hoppene mellom elementene er synlige.»', v:{def:1, mesh:1, farge:1}},
+      {t:'2. Average: glattet i nodene', cfg:{n:0, vis:'a'}, x:'Nå er verdiene i hver node erstattet med gjennomsnittet av det naboelementene gir. Bildet blir pent og sammenhengende. Det er dette de fleste programmer viser som standard. Men glattingen skjuler hoppene, og dermed skjuler den hvor grovt meshet er.', si:'«Average er gjennomsnittet i nodene. Det ser penere ut, men kan skjule at meshet er for grovt.»', v:{def:1, mesh:1, farge:1}},
+      {t:'3. Mean: én verdi per element', cfg:{n:0, vis:'e'}, x:'Den tredje varianten fra lysarket: gjennomsnittet av Gausspunktene i hvert element, altså én farge per element. Toppverdien blir lavere, fordi den høyeste spenningen ligger i kanten av elementet og jevnes ut.', si:'«Mean er snittet over elementet. Den gir lavest toppverdi av de tre.»', v:{def:1, mesh:1, farge:1}},
+      {t:'4. Sammenlign tallene', cfg:{n:0, vis:'u'}, x:'Tabellen viser de tre verdiene i den svarte ringen, på overkanten en firedel ut fra veggen. Håndregningen der er 56 MPa. Med grovt mesh spriker de tre mye. Det er selve testen: stor forskjell mellom average, unaverage og mean betyr at diskretiseringen er for unøyaktig der.', si:'«Stor forskjell mellom average og unaverage tyder på unøyaktig diskretisering. Da forfiner jeg.»', v:{def:1, mesh:1, farge:1}},
       {t:'5. Finere mesh', cfg:{n:1, vis:'u'}, x:'16 × 4 elementer. Hoppene mellom elementene er mindre, og de tre tallene har nærmet seg hverandre og håndregningen.', si:'«Når meshet forfines, går forskjellen mellom de tre mot null.»', v:{def:1, mesh:1, farge:1}},
-      {t:'6. Konvergert', cfg:{n:2, vis:'u'}, x:'32 × 8 elementer. Unaveraged og averaged er nå nesten like, og bildet ser likt ut uansett visning. Da kan du stole på spenningen i dette punktet. Elemental mean ligger fortsatt litt under, fordi den måler midt i elementet og ikke i kanten.', si:'«Viser averaged og unaveraged omtrent det samme, er spenningen konvergert der.»', v:{def:1, mesh:1, farge:1}},
+      {t:'6. Konvergert', cfg:{n:2, vis:'u'}, x:'32 × 8 elementer. Unaverage og average er nå nesten like, og bildet ser likt ut uansett visning. Da kan du stole på spenningen i dette punktet. Mean ligger fortsatt litt under, fordi den måler midt i elementet og ikke i kanten.', si:'«Viser average og unaverage omtrent det samme, er spenningen konvergert der.»', v:{def:1, mesh:1, farge:1}},
       {t:'7. Unntaket: singulariteten', cfg:{n:2, vis:'u'}, x:'Se på hjørnene ved innspenningen, øverst og nederst til venstre. Der er forskjellen stor selv med fint mesh, og den blir ikke mindre ved forfining. Slik bruker du visningene til å skille: forskjell som krymper, er et mesh som nærmer seg riktig svar. Forskjell som blir stående, er en singularitet. Bytt visning og mesh under modellen.', si:'«Krymper forskjellen ved forfining, er det en reell spenning. Blir den stående, er det en singularitet.»', v:{def:1, mesh:1, farge:1}},
     ],
     bygg(T, ctx){ const g = new T.Group(), c = {n:0, vis:'u'}, tg = tegner(T, g), rg = ring(T, 0x1b1f24); let R = null, panel = null; g.add(rg, SF.boks(T, .5, 4.4, 3, 0x7b8794, -.25, 0, 0)); const last = SF.pil(T, [10, 2.9, 0], [0, -1, 0], 1.8); g.add(last); ctx.scene.add(g);
@@ -94,7 +94,7 @@
       bygg();
       return { settCfg(n){ Object.assign(c, n); bygg(); }, kontroller(){ return velgHtml('vis', 'Visning', Object.entries(VIS)) + nivaaValg(); }, bind(el, stopp){ panel = el; bindValg(el, c, stopp, bygg); },
         tegn(v){ const f = v.def * ctx.skala * 1.06; tg.tegn(f, v.mesh); const p = R.xy(node()), u = R.U(node()); rg.position.set(p[0] / 100 + f * u[0], p[1] / 100 + f * u[1], .25); last.position.y = 2.9 - f * R.ned; },
-        info(){ const k = node(), u = R.maks(k), a = R.snitt(k), e = R.elemVed(k), b = t => `<strong style="color:#1971c2">${t}</strong>`; return [['Visning nå', VIS[c.vis]], ['Unaveraged i ringen', (c.vis === 'u' ? b : x => x)(tall(u, 1) + ' MPa')], ['Averaged i ringen', (c.vis === 'a' ? b : x => x)(tall(a, 1) + ' MPa')], ['Elemental mean ved ringen', (c.vis === 'e' ? b : x => x)(tall(e, 1) + ' MPa')], ['Forskjell unaveraged – averaged', tall(100 * (u - a) / u, 1) + ' %'], ['Håndregning M·y/I', '56,3 MPa']]; },
+        info(){ const k = node(), u = R.maks(k), a = R.snitt(k), e = R.elemVed(k), b = t => `<strong style="color:#1971c2">${t}</strong>`; return [['Visning nå', VIS[c.vis]], ['Unaverage i ringen', (c.vis === 'u' ? b : x => x)(tall(u, 1) + ' MPa')], ['Average i ringen', (c.vis === 'a' ? b : x => x)(tall(a, 1) + ' MPa')], ['Mean ved ringen', (c.vis === 'e' ? b : x => x)(tall(e, 1) + ' MPa')], ['Forskjell unaverage – average', tall(100 * (u - a) / u, 1) + ' %'], ['Håndregning M·y/I', '56,3 MPa']]; },
         fjern(){ tg.fjern(); fjernAlt(g); } }; } };
 
   // ====================== 4) Lastpåføring: fordelt last mot én node ======================

@@ -735,9 +735,9 @@ const oppgNokkel = q => { const m = /^(mH\d+)-(\d+)[a-z]?$/.exec(q.id||''); retu
 window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1};
 </script>
 <script src="bank_fem.js?v=0812k"></script>
-<script src="bank_fem_pugg.js?v=0712c"></script>
+<script src="bank_fem_pugg.js?v=0812k"></script>
 <script src="bank_fem_forklaring.js?v=0812k"></script>
-<script src="fem_figurer.js?v=0712a"></script>
+<script src="fem_figurer.js?v=0812k"></script>
 <script src="bank_fem_visuell.js?v=0812a"></script>
 <script src="huskerom.js?v=0812k"></script>
 <script src="huskerom_anim.js?v=0812k"></script>
@@ -747,10 +747,10 @@ window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1
 <script src="videoer_dybde2.js?v=0812d"></script>
 <script src="videoer_dybde3.js?v=0812d"></script>
 <script src="seforsta.js?v=0812k"></script>
-<script src="seforsta_mesh.js?v=0812g"></script>
+<script src="seforsta_mesh.js?v=0812k"></script>
 <script src="seforsta_mer.js?v=0812k"></script>
 <script src="seforsta_ekstra.js?v=0812f"></script>
-<script src="seforsta_flere.js?v=0812g"></script>
+<script src="seforsta_flere.js?v=0812k"></script>
 <script src="bank_var.js?v=0112c"></script>
 <script src="vendor/math.js"></script>
 <script>
@@ -1790,7 +1790,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '08.12 kl. 18.30';
+const APP_VER = '08.12 kl. 18.40';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -1858,7 +1858,7 @@ const ACTS = [];
     {id:'fem-bj2', type:'set', set:'fBjelke2', min:40, pri:1, t:'Øv på «Bjelkeelementer del 2 og oppsummering» (13 spørsmål)', g:'Mål: [K] × [u] = [F], Euler-Bernoulli mot Timoshenko, laster og randbetingelser.'},
     {id:'fem-skall', type:'set', set:'fSkall', min:25, pri:1, t:'Øv på «Skallelementer» (9 spørsmål)', g:'Mål: bruksområde, svakheter, elementkvalitet og kontakter.'},
     {id:'fem-solid', type:'set', set:'fSolid', min:25, pri:1, t:'Øv på «Solidelementer og kontakter» (8 spørsmål)', g:'Mål: tre frihetsgrader, shear locking og kobling mot skall.'},
-    {id:'fem-post', type:'set', set:'fPost', min:25, pri:1, t:'Øv på «Postprosessering» (8 spørsmål)', g:'Mål: Gausspunkter, averaged og unaveraged, og linearisering av singulariteter.'},
+    {id:'fem-post', type:'set', set:'fPost', min:25, pri:1, t:'Øv på «Postprosessering» (8 spørsmål)', g:'Mål: Gausspunkter, average og unaverage, og linearisering av singulariteter.'},
     {id:'fem-dok', type:'set', set:'fDok', min:15, pri:2, t:'Øv på «Dokumentasjon og kvalitetskontroll» (6 spørsmål)', g:'Mål: innholdet i en strukturdesignrapport og de tre formene for kontroll.'},
     {id:'fem-forst', type:'set', set:'fForst', min:45, pri:1, t:'Øv på «Forståelse og sammenheng» (32 kort)', g:'Mål: forklare hvorfor, hva det brukes til og hvordan temaene henger sammen, ikke bare hva begrepene betyr.'},
   ];
