@@ -3,7 +3,7 @@ Hver rad: (tittel, spørsmål, svar slik det kan sies høyt, utdyping, kilde, ly
 KORT = [
 # ---------------- Fra ligningen til resultatet ----------------
 ('Modellen og ligningen',
- 'Den matematiske modellen har fire deler: geometri, materiale, last og grensebetingelser. Hvor havner hver av dem i ligningen [F] = [K] × [r], og hva er det programmet egentlig løser?',
+ 'Den matematiske modellen har fire deler: geometri, materiale, last og grensebetingelser. Hvor havner hver av dem i ligningen [K] × [u] = [F], og hva er det programmet egentlig løser?',
  'Geometri og materiale bestemmer stivhetsmatrisen K. Lasten er kraftvektoren F. Grensebetingelsene er de forskyvningene i r som er kjent på forhånd, som regel null. Programmet løser de ukjente forskyvningene, og regner tøyning, spenning og reaksjonskrefter ut etterpå.',
  'Dette forklarer tre ting på en gang. Feil E-modul eller tykkelse gir feil K, og da blir alle forskyvninger feil. Mangler grensebetingelser, kan K ikke løses, og du får melding om stivlegemebevegelse. Og fordi spenningen er etterarbeid, er den mindre nøyaktig enn forskyvningen. På muntlig: tegn ligningen, og pek på hvor hvert valg i modellen går inn.', 'pros', 'Sammenheng'),
 ('Forskyvning før spenning',

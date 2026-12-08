@@ -162,12 +162,12 @@ window.HUSK_ANIM = (function(){
     return steg(t, [[0, 'T-stykke boltet til underlaget, strekk i steget'], [2, 'En tynn flens bøyer seg og vipper om ytterkanten'], [5.5, 'Hevarmkraften Q kommer i tillegg: boltkraften blir større enn F/2']]); }};
 
   // ---------- Rom 5: Løsning ----------
-  A['los-0'] = {d:10, p:9.5, f(g, t){ const i = t < 1 ? -1 : t < 3.5 ? 2 : t < 6 ? 0 : 1, u = ph(t, 6.5, 8.5), X = [190, 300, 410], navn = ['K', 'r', 'R'];
+  A['los-0'] = {d:10, p:9.5, f(g, t){ const i = t < 1 ? -1 : t < 3.5 ? 2 : t < 6 ? 0 : 1, u = ph(t, 6.5, 8.5), X = [190, 300, 410], navn = ['K', 'u', 'F'];
     navn.forEach((s, k)=>{ if(k === i) rekt(g, X[k] - 38, 52, 76, 84, k === 1 ? 'rgba(46,139,87,.16)' : 'rgba(31,111,191,.14)', k === 1 ? C.gr : C.bl, 3); txt(g, s, X[k], 96, 68, C.sv); }); txt(g, '·', 245, 92, 60, C.sv); txt(g, '=', 355, 94, 56, C.sv);
-    txt(g, i === 2 ? 'R: lastene (kjent)' : i === 0 ? 'K: stivheten (kjent)' : i === 1 ? 'r: forskyvningene i nodene (ukjent)' : '', 300, 164, 17, i === 1 ? C.gr : C.bl);
+    txt(g, i === 2 ? 'F: lastene (kjent)' : i === 0 ? 'K: stivheten (kjent)' : i === 1 ? 'u: forskyvningene i nodene (ukjent)' : '', 300, 164, 17, i === 1 ? C.gr : C.bl);
     fast(g, 100, 200, 290); const x = [100, 220 + 14*u, 340 + 30*u, 460 + 50*u]; for(let k = 0; k < 3; k++) fjaer(g, x[k] + (k ? 9 : 0), x[k + 1] - 9, 245); for(let k = 1; k < 4; k++){ sirkel(g, x[k] - (x[k] - (100 + 120*k)), 245, 0); sirkel(g, x[k], 245, 9, i === 1 ? C.gr : C.st); }
     pil(g, x[3] + 14, 245, x[3] + 66, 245, C.last, 4); alfa(g, u, ()=>{ for(let k = 1; k < 4; k++){ linje(g, 100 + 120*k, 275, 100 + 120*k, 300, C.gra, 1.5); pil(g, 100 + 120*k, 290, x[k] + 0.1, 290, C.gr, 2.5); } });
-    return steg(t, [[0, 'Likningen programmet løser'], [1, 'Lastene R er kjent'], [3.5, 'Stivheten K er kjent fra materiale, geometri og elementer'], [6, 'Programmet løser for forskyvningene r. Alt annet regnes etterpå']]); }};
+    return steg(t, [[0, 'Likningen programmet løser'], [1, 'Lastene F er kjent'], [3.5, 'Stivheten K er kjent fra materiale, geometri og elementer'], [6, 'Programmet løser for forskyvningene u. Alt annet regnes etterpå']]); }};
   A['los-1'] = {d:11, p:10.5, f(g, t){ const u = ph(t, 2, 4), v = ph(t, 5, 7), w = ph(t, 7.3, 8), s = 58, x0 = 213, y0 = 130;
     fjaer(g, 159, 291, 60, C.bl); fjaer(g, 309, 441, 60, C.last); [150, 300, 450].forEach((x, i)=>{ sirkel(g, x, 60, 9, C.st); txt(g, String(i + 1), x, 34, 15, C.st); }); txt(g, 'k₁', 225, 88, 17, C.bl); txt(g, 'k₂', 375, 88, 17, C.last);
     for(let i = 0; i < 3; i++) for(let j = 0; j < 3; j++) rekt(g, x0 + s*j, y0 + s*i, s, s, '#fff', C.gra, 1.5); txt(g, 'K =', 170, y0 + s*1.5, 22, C.sv);

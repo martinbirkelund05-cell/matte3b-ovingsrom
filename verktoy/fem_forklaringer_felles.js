@@ -32,7 +32,7 @@ module.exports = {
 "fBjelke-6": "Bjelkemodellen gir kreftene i hver stav, men den vet ikke hvordan stavene er sveist sammen. I et hulprofilknutepunkt kan gurtveggen gi etter selv om stavene tåler kraften. Derfor regnes knutepunktets kapasitet for hånd etter standard, eller knutepunktet modelleres med skall eller solid.",
 "fBjelke-7": "Forelesningen viser at en bjelkeanalyse ikke er ferdig når stavene er kontrollert. Bruddformene i tabellen, som flytning i gurtveggen og gjennomlokking, skjer lokalt i knutepunktet. Dette er et godt eksempel å bruke når du blir spurt om begrensningene til bjelkeelementer.",
 "fBjelke-8": "Forskjellen merkes bare for korte og høye bjelker. Det var poenget med bjelkeøvingen: en utkrager som er like høy som lang, får nesten 80 % større nedbøyning enn Euler-Bernoulli-formelen gir. For slanke bjelker er de to teoriene like.",
-"fBjelke-9": "Den lille bokstaven gjelder ett element, den store hele konstruksjonen. Elementmatrisene legges sammen i de nodene elementene deler, og det gir ett ligningssett for hele modellen. Faglærer skriver det samme som kraftmatrise er lik stivhetsmatrise ganger responsmatrise.",
+"fBjelke-9": "Den lille bokstaven gjelder ett element, den store hele konstruksjonen. Elementmatrisene legges sammen i de nodene elementene deler, og det gir ett ligningssett for hele modellen. Det er ligningen K · u = F.",
 
 // ---------------- Randbetingelser ----------------
 "fRand-1": "En modell som ikke er holdt fast, kan flyttes uten at det koster kraft. Da finnes det uendelig mange løsninger, og programmet kan ikke velge. I 3D må alle seks stivlegemebevegelser være hindret. A-ramma uten sylinder er et eksempel: den kan rotere fritt om fotboltene.",
@@ -63,7 +63,7 @@ module.exports = {
 
 // ---------------- Pugg: grunnlaget ----------------
 "pGrunn-1": "Poenget er at et problem som ikke kan løses eksakt, deles i mange små biter som hver er enkle. Tilnærmingen blir bedre jo flere og mindre elementene er. Rekkefølgen er alltid den samme: forskyvninger først, så tøyninger og spenninger.",
-"pGrunn-2": "For én fjær er dette F = k·u. For en hel modell er K en matrise med én rad per frihetsgrad. Faglærer skriver det som [F] = [K] × [r], med r for respons. Begge skrivemåtene betyr det samme.",
+"pGrunn-2": "For én fjær er dette F = k·u. For en hel modell er K en matrise med én rad per frihetsgrad.",
 "pGrunn-3": "Forskyvningene i nodene er de eneste ukjente i ligningssettet. Tøyning, spenning og reaksjonskrefter er etterarbeid. Det forklarer hvorfor forskyvningen er det mest nøyaktige resultatet, og hvorfor konvergens sjekkes på den først.",
 "pGrunn-4": "Hvert steg i kjeden taper litt nøyaktighet. Tøyningen er hvor fort forskyvningen endrer seg, og med lineære elementer blir den konstant i hvert element. Derfor trenger du finere mesh for å få god spenning enn for å få god forskyvning.",
 "pGrunn-5": "Elementene henger bare sammen i nodene. To deler som ikke deler noder og ikke har kontakt, vet ikke om hverandre. Antall frihetsgrader per node bestemmer hva noden kan overføre: en solidnode kan ikke overføre moment alene.",
