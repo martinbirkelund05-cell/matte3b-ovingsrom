@@ -38,7 +38,8 @@
         K[(2 * ia + 1) * nd + 2 * ib] += w * (D12 * B.by[a] * B.bx[b] + D33 * B.bx[a] * B.by[b]); K[(2 * ia + 1) * nd + 2 * ib + 1] += w * (D11 * B.by[a] * B.by[b] + D33 * B.bx[a] * B.bx[b]); }); }); }));
     // Lasten fordeles på nodene i den frie enden, med vektene som hører til elementkanten
     const tipp = []; for(let j = 0; j <= NY; j += c.orden === 1 ? 2 : 1) tipp.push([id(NX, j), c.orden === 1 ? (j === 0 || j === NY ? .5 : 1) : (j % 2 ? 4/6 : (j === 0 || j === NY ? 1/6 : 2/6))]);
-    tipp.forEach(t => { F[2 * fri.get(t[0]) + 1] -= P * t[1] / c.ny; });
+    if(c.punkt) F[2 * fri.get(id(NX, NY)) + 1] -= P;   // hele lasten i én node, øverst i den frie enden
+    else tipp.forEach(t => { F[2 * fri.get(t[0]) + 1] -= P * t[1] / c.ny; });
     // Cholesky
     for(let j = 0; j < nd; j++){ let s = K[j * nd + j]; for(let k = 0; k < j; k++) s -= K[j * nd + k] * K[j * nd + k]; const d = Math.sqrt(s); K[j * nd + j] = d;
       for(let i = j + 1; i < nd; i++){ let t = K[i * nd + j]; for(let k = 0; k < j; k++) t -= K[i * nd + k] * K[j * nd + k]; K[i * nd + j] = t / d; } }
@@ -49,7 +50,7 @@
     const punkt = (e, x, y) => { const s = form(c.form, c.orden, x, y), B = Bmat(e, x, y); let px = 0, py = 0, ux = 0, uy = 0, exx = 0, eyy = 0, gxy = 0;
       e.forEach((n, k) => { const p = xy(n), u = U(n); px += s.N[k] * p[0]; py += s.N[k] * p[1]; ux += s.N[k] * u[0]; uy += s.N[k] * u[1]; exx += B.bx[k] * u[0]; eyy += B.by[k] * u[1]; gxy += B.by[k] * u[0] + B.bx[k] * u[1]; });
       const sx = D11 * exx + D12 * eyy, sy = D12 * exx + D11 * eyy, t = D33 * gxy; return {p:[px, py], u:[ux, uy], vm:Math.sqrt(sx * sx - sx * sy + sy * sy + 3 * t * t)}; };
-    return {el, brukt, xy, U, ned, punkt, nNoder:brukt.length, nLign:nd};
+    return {el, brukt, xy, U, ned, punkt, id, NX, NY, nNoder:brukt.length, nLign:nd};
   }
   const I = TK * H * H * H / 12, TEORI = P * L * L * L / (3 * E * I) + P * L / (5 / 6 * D33 * TK * H);   // bjelketeori med skjærdeformasjon
   const teoriKurve = x => P * x * x * (3 * L - x) / (6 * E * I) + P * x / (5 / 6 * D33 * TK * H);
