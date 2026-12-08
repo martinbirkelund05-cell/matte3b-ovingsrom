@@ -102,9 +102,10 @@ window.Husk3D = (function(){
     requestAnimationFrame(bilde);
     function vis(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, t.tittel, r.farge); t.lapp.material.needsUpdate = true; }
     function skjul(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn('?', 170, null, r.farge); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, H.plasser[k].navn, r.farge); t.lapp.material.needsUpdate = true; }
+    function visIkon(rom, k){ const t = ting[rom][k]; t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; }
     function aapneDor(rom, aapen){ dorer[rom].mal = aapen===false ? 0 : 1; }
     function stopp(){ if(!levende) return; levende = false; if(ro) ro.disconnect(); if(ferdig){ ferdig(); ferdig = null; } renderer.dispose(); if(dom.parentNode) dom.parentNode.removeChild(dom); }
-    return {gaaTil, vis, skjul, aapneDor, stopp, renderer};
+    return {gaaTil, vis, visIkon, skjul, aapneDor, stopp, renderer};
   }
   return {lag};
 })();
