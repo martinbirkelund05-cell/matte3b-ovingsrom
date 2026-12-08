@@ -225,12 +225,12 @@ window.SeForsta = (function(){
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); el.insertBefore(renderer.domElement, el.firstChild);
     const scene = new T.Scene(); scene.background = new T.Color(0xeef2f6); scene.add(new T.HemisphereLight(0xffffff, 0xc4ccd4, 2.1)); const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(4, 9, 7); scene.add(sol);
     const kamera = new T.PerspectiveCamera(40, 1, .1, 200), ctx = {scene, skala:1, modus:'elem'}, kam = {mal:new T.Vector3(), r:15, az:.5, el:.3};
-    let sc = null, inn = null, si = -1, steg = 0, v = {}, mal = {}, spiller = false, ventet = 0, forrige = 0, lever = true, tallTid = 0, sistInfo = '';
+    let sc = null, inn = null, si = -1, steg = 0, v = {}, mal = {}, spiller = false, ventet = 0, forrige = 0, lever = true, tallTid = 0, sistInfo = '', stegKam = false;
     const settKam = () => { const ce = Math.cos(kam.el); kamera.position.set(kam.mal.x + kam.r * Math.sin(kam.az) * ce, kam.mal.y + kam.r * Math.sin(kam.el), kam.mal.z + kam.r * Math.cos(kam.az) * ce); kamera.lookAt(kam.mal); };
     const str = () => { const w = el.clientWidth, h = el.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); };
     function visSteg(){ const s = sc.steg[steg]; mal = Object.assign({}, s.v); q('#sf-t').textContent = s.t; q('#sf-x').textContent = s.x; q('#sf-si').textContent = s.si;
       q('#sf-prikker').innerHTML = sc.steg.map((_, i) => `<button data-i="${i}" class="${i === steg ? 'on' : ''}" title="${sc.steg[i].t}">${i + 1}</button>`).join(''); q('#sf-prikker').querySelectorAll('button').forEach(b => b.onclick = () => { stoppSpill(); steg = +b.dataset.i; visSteg(); });
-      if(s.cfg && inn.settCfg) inn.settCfg(s.cfg); q('#sf-forr').disabled = steg === 0; q('#sf-neste').disabled = steg === sc.steg.length - 1; ventet = 0; }
+      if(s.cfg && inn.settCfg) inn.settCfg(s.cfg); if(s.kam || stegKam){ const k = s.kam || sc.kam; kam.mal.set(...k.mal); kam.r = k.r; kam.az = k.az; kam.el = k.el; stegKam = !!s.kam; } q('#sf-forr').disabled = steg === 0; q('#sf-neste').disabled = steg === sc.steg.length - 1; ventet = 0; }
     function velg(i){ if(inn){ inn.fjern(); } for(let k = scene.children.length - 1; k >= 0; k--){ const o = scene.children[k]; if(!o.isLight) scene.remove(o); }
       si = i; sc = LISTE[i]; steg = 0; v = Object.assign({}, sc.start); inn = sc.bygg(T, ctx); kam.mal.set(...sc.kam.mal); kam.r = sc.kam.r; kam.az = sc.kam.az; kam.el = sc.kam.el;
       main.querySelectorAll('.sf-topp button[data-s]').forEach((b, k) => b.classList.toggle('on', k === i)); q('#sf-kort').textContent = sc.kort + '.'; const farger = sc.steg.some(s => s.v.farge); q('#sf-skala').style.display = farger ? '' : 'none'; q('#sf-modusl').style.display = farger && !sc.utenModus ? '' : 'none';
