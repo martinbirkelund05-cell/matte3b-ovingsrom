@@ -211,7 +211,7 @@ window.HUSK_ANIM = (function(){
       txt(g, d[1], x + 150, 52, 16, C.sv); graf(g, x + 10, 320, 210, 230, 'finere mesh', 'σ maks'); const P = d[3].map((y, k)=>[x + 40 + 38*k, 320 - y]).slice(0, N); sti(g, P, d[2], 3); P.forEach(p=>sirkel(g, p[0], p[1], 6, d[2]));
       alfa(g, ph(t, 6.5, 7.3), ()=>{ if(i === 0){ pil(g, x + 196, 128, x + 204, 96, C.last, 3); txt(g, 'vokser uten grense', x + 100, 118, 14, C.last); } else { linje(g, x + 20, 172, x + 215, 172, C.gr, 1.5, [6, 5]); txt(g, 'endelig verdi', x + 150, 236, 14, C.gr); } }); });
     return steg(t, [[0, 'Forfin meshet og følg største spenning'], [3.9, 'Singularitet: tallet stiger og stiger og kan ikke brukes'], [6.5, 'Spenningskonsentrasjon: konvergerer mot en verdi du kan bruke']]); }};
-  A['kontroll-3'] = {d:10, p:9.5, f(g, t){ const n = t < 6 ? 4 : 14, w = 420/n; txt(g, 'Unaverage', 90, 62, 16, C.sv, 'left'); txt(g, 'Averaged', 90, 192, 16, C.sv, 'left');
+  A['kontroll-3'] = {d:10, p:9.5, f(g, t){ const n = t < 6 ? 4 : 14, w = 420/n; txt(g, 'Unaverage', 90, 62, 16, C.sv, 'left'); txt(g, 'Average', 90, 192, 16, C.sv, 'left');
     for(let i = 0; i < n; i++){ g.fillStyle = varme(Math.pow((i + 0.5)/n, 1.6)); g.fillRect(90 + w*i, 78, w + 0.5, 70); } nett(g, 90, 78, 420, 70, n, 1, '#ffffff', 1.5); rekt(g, 90, 78, 420, 70, null, C.st, 2.5);
     for(let i = 0; i < 84; i++){ g.fillStyle = varme(Math.pow((i + 0.5)/84, 1.6)); g.fillRect(90 + 5*i, 208, 5.5, 70); } rekt(g, 90, 208, 420, 70, null, C.st, 2.5);
     if(t < 6) alfa(g, ph(t, 3, 3.8), ()=>{ [1, 2, 3].forEach(i=>linje(g, 90 + 105*i, 70, 90 + 105*i, 156, C.sv, 3)); txt(g, 'store sprang mellom elementene: for grovt mesh', 300, 315, 15, C.last); });
