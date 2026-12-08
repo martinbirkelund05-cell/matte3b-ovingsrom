@@ -164,6 +164,10 @@ window.SeForsta = (function(){
   // ---------- Siden ----------
   const CSS = `.sf-topp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.sf-topp button{border:1px solid var(--line,#d5dbe1);background:#fff;border-radius:10px;padding:8px 12px;text-align:left;cursor:pointer;font:inherit;max-width:240px}
 .sf-topp button strong{display:block;font-size:14px}.sf-topp button span{display:none}.sf-topp button{padding:6px 11px !important}.sf-topp button.on{border-color:#1971c2;box-shadow:0 0 0 2px #d0ebff}
+.sf-tema{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.sf-tema button{position:relative;text-align:left;font:inherit;background:#fff;border:1px solid var(--line,#d5dbe1);border-radius:12px;padding:14px 14px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.sf-tema button:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}.sf-tema strong{font-size:17px;padding-right:30px}.sf-tema span{font-size:13.5px;color:#3b444d;line-height:1.4}.sf-tema em{font-style:normal;font-size:12.5px;color:#5b6570;margin-top:auto}.sf-tema .sf-nr{position:absolute;right:12px;top:10px;font-size:13px;color:#868e96;font-weight:600}
+.sf-lenke{font:inherit;background:none;border:0;color:#1971c2;cursor:pointer;padding:0}.sf-lenke:hover{text-decoration:underline}
+.sf-lerret{border-radius:12px;overflow:hidden;border:1px solid var(--line,#d5dbe1);background:#fff}.sf-lerret canvas{display:block;width:100%;height:auto}.sf-bildetekst{margin:8px 2px 0;min-height:2.8em;font-size:14.5px;line-height:1.4}
 .sf-flate{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:14px;align-items:start}@media(max-width:900px){.sf-flate{grid-template-columns:1fr}}
 @media(max-width:600px){.sf-topp button span{display:none}.sf-topp button{padding:6px 10px}.sf-3d{height:340px !important}}
 .sf-3d{position:relative;height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#d5dbe1);background:#eef2f6}.sf-3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -173,20 +177,50 @@ window.SeForsta = (function(){
 .sf-styr select{font:inherit;font-size:13px;padding:3px 4px;border-radius:6px;border:1px solid var(--line,#d5dbe1);background:#fff}.sf-styr label{font-size:13px;color:#3b444d;display:flex;gap:5px;align-items:center}.sf-prikker{display:flex;gap:5px;margin-left:auto}.sf-prikker button{width:26px;height:26px;padding:0;border-radius:50%;font-size:12px}.sf-prikker button.on{background:#1b1f24;color:#fff;border-color:#1b1f24}
 .sf-tekst h3{margin:0 0 6px}.sf-tekst p{margin:0 0 10px;line-height:1.5}.sf-si{background:#fff9db;border-left:4px solid #f08c00;padding:8px 10px;border-radius:6px;font-size:14.5px}
 .sf-tall{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.sf-tall td{padding:5px 0;border-top:1px solid var(--line,#e3e8ed)}.sf-tall td:last-child{text-align:right;font-weight:600}`;
-  let aktiv = null;
+  // Temaene følger de seks rommene i Huskerommet. modeller = id-ene til 3D-modellene som hører til, rom = rommet animasjonene hentes fra.
+  const TEMAER = [
+    {id:'ideal', navn:'Idealisering', ing:'Fra virkelig konstruksjon til modell: problemformulering, kraftgang, forenkling, symmetri og håndoverslag.', modeller:['aramme', 'bjelke']},
+    {id:'element', navn:'Elementvalg', ing:'Bjelke, skall og solid, frihetsgrader, bjelketeori og kobling mellom elementtyper.', modeller:['typer', 'elementer']},
+    {id:'mesh', navn:'Mesh', ing:'Elementstørrelse, 1. og 2. orden, heksaeder og tetraeder, konvergens og låsing.', modeller:['utkrager', 'meshlab', 'elementer', 'hull']},
+    {id:'rand', navn:'Laster og randbetingelser', ing:'Opplager, stivlegemebevegelse, lastpåføring, kontakt og bolter.', modeller:['bjelke', 'aramme']},
+    {id:'los', navn:'Løsning: K · r = R', ing:'Stivhetsmatrisen, forskyvning, tøyning og spenning, lineær og ikke-lineær løsning.', modeller:['fjaerer', 'utkrager']},
+    {id:'kontroll', navn:'Resultatkontroll', ing:'Reaksjonskrefter, deformasjonsfigur, singularitet, hvilken spenning du leser, og håndkontroll.', modeller:['singularitet', 'hull', 'bjelke']},
+  ];
+  let aktiv = null, tema = null;   // tema: null = oversikten, 'alle' = alle modellene, ellers id-en til et tema
+  function oversikt(main){ const H = window.HUSKEROM, A = window.HUSK_ANIM || {};
+    main.innerHTML = `<h1 style="margin-bottom:4px">Se og forstå</h1><p class="muted" style="margin:0 0 16px">Velg et tema. Da får du 3D-modellene og animasjonene som handler om akkurat det temaet. Begynn med det du er minst sikker på.</p>
+      <div class="sf-tema">${TEMAER.map((t, i) => { const rom = H && H.rom.find(r => r.id === t.id), nA = rom ? rom.ting.filter((_, k) => A[t.id + '-' + k]).length : 0, nM = SCENER.filter(s => t.modeller.includes(s.id)).length;
+        return `<button data-t="${t.id}" style="border-top:4px solid ${rom ? rom.farge : '#1971c2'}"><span class="sf-nr">${i + 1}</span><strong>${t.navn}</strong><span>${t.ing}</span><em>${nM} 3D-modeller${nA ? ' · ' + nA + ' animasjoner' : ''}</em></button>`; }).join('')}</div>
+      <p style="margin:14px 0 0"><button class="sf-lenke" data-t="alle">Vis alle ${SCENER.length} 3D-modellene samlet</button></p>`;
+    main.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tema = b.dataset.t; render(main); window.scrollTo(0, 0); }); }
+  // Animasjonene fra Huskerommet for ett rom: fem poster, lerret som går i sløyfe, og teksten som hører til
+  function animasjoner(main, rom){ const A = window.HUSK_ANIM || {}, poster = rom.ting.map((t, k) => ({t, k, an:A[rom.id + '-' + k]})).filter(p => p.an); if(!poster.length) return;
+    const boks = document.createElement('div'); boks.innerHTML = `<h2 style="margin:26px 0 4px">Animasjoner: ${rom.steg}</h2><p class="muted small" style="margin:0 0 10px">De samme små filmene som står på tavlene i Huskerommet (${rom.navn}). Én for hver post i rommet.</p>
+      <div class="sf-topp" id="sh-poster">${poster.map((p, i) => `<button data-p="${i}"><strong>${p.t.ikon || ''} ${p.t.tittel}</strong></button>`).join('')}</div>
+      <div class="sf-flate"><div><div class="sf-lerret"><canvas id="sh-c" width="1200" height="760"></canvas></div><p class="sf-bildetekst" id="sh-tekst"></p><div class="sf-styr"><button class="pri" id="sh-spill">❚❚ Pause</button><button id="sh-forr">‹ Forrige</button><button id="sh-neste">Neste ›</button><button id="sh-start">↺ Fra start</button></div></div>
+        <div class="card sf-tekst" style="margin:0"><h3 id="sh-t"></h3><ul id="sh-punkter" style="margin:0 0 10px;padding-left:20px;line-height:1.5"></ul><div class="sf-si"><span class="small muted">Huskeknagg fra Huskerommet</span><div id="sh-knagg"></div></div></div></div>`;
+    main.appendChild(boks); const c = boks.querySelector('#sh-c'), g = c.getContext('2d'), q = id => boks.querySelector(id); let i = 0, t = 0, gaar = true, forrige = 0;
+    const velgPost = n => { i = (n + poster.length) % poster.length; t = 0; const p = poster[i]; q('#sh-t').textContent = p.t.tittel; q('#sh-punkter').innerHTML = p.t.punkter.map(x => `<li>${x}</li>`).join(''); q('#sh-knagg').textContent = (p.t.bilde ? p.t.bilde + ' ' : '') + (p.t.knagg || ''); boks.querySelectorAll('#sh-poster button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+    boks.querySelectorAll('#sh-poster button').forEach(b => b.onclick = () => velgPost(+b.dataset.p)); q('#sh-forr').onclick = () => velgPost(i - 1); q('#sh-neste').onclick = () => velgPost(i + 1); q('#sh-start').onclick = () => { t = 0; };
+    q('#sh-spill').onclick = () => { gaar = !gaar; q('#sh-spill').textContent = gaar ? '❚❚ Pause' : '▶ Spill av'; };
+    const bilde = naa => { if(!document.body.contains(c)) return; const dt = Math.min(.1, (naa - forrige) / 1000 || 0); forrige = naa; const an = poster[i].an; if(gaar) t = (t + dt) % an.d;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.setTransform(2, 0, 0, 2, 0, 0); let tekst = ''; g.save(); try{ tekst = an.f(g, t) || ''; }catch(_){ } g.restore(); if(q('#sh-tekst').textContent !== tekst) q('#sh-tekst').textContent = tekst; requestAnimationFrame(bilde); };
+    velgPost(0); requestAnimationFrame(bilde); window.__seAnim = {velgPost, tid(x){ t = x; }}; }
   function render(main){
     const T = window.THREE; if(aktiv){ aktiv.stopp(); aktiv = null; }
     if(!T){ main.innerHTML = '<div class="card"><p class="muted">Laster 3D-visningen …</p></div>';   // biblioteket hentes først når siden åpnes
       const sk = document.createElement('script'); sk.src = 'vendor/three.min.js'; sk.onload = () => { if(location.hash === '#seforsta') render(main); };
       sk.onerror = () => { main.innerHTML = '<div class="card"><p>3D-visningen ble ikke lastet (vendor/three.min.js mangler).</p></div>'; }; document.head.appendChild(sk); return; }
     if(!document.getElementById('sf-css')){ const st = document.createElement('style'); st.id = 'sf-css'; st.textContent = CSS; document.head.appendChild(st); }
-    main.innerHTML = `<h1 style="margin-bottom:4px">Se og forstå</h1><p class="muted" style="margin:0 0 14px">Modeller du kan spille av steg for steg. Dra i modellen for å snu den, og rull for å zoome. Noen modeller bruker håndformler, andre regnes med en liten elementløser her i nettleseren. Ingen av tallene er hentet fra Ansys.</p>
-      <div class="sf-topp">${SCENER.map((s, i) => `<button data-s="${i}"><strong>${s.navn}</strong><span>${s.kort}</span></button>`).join('')}</div>
+    if(!tema){ oversikt(main); return; }
+    const T0 = TEMAER.find(t => t.id === tema), LISTE = T0 ? T0.modeller.map(id => SCENER.find(s => s.id === id)).filter(Boolean) : SCENER, rom = T0 && window.HUSKEROM ? window.HUSKEROM.rom.find(r => r.id === T0.id) : null;
+    main.innerHTML = `<p style="margin:0 0 6px"><button class="sf-lenke" id="sf-tilbake">‹ Alle temaer</button></p><h1 style="margin-bottom:4px">${T0 ? T0.navn : 'Alle 3D-modellene'}</h1><p class="muted" style="margin:0 0 14px">${T0 ? T0.ing + ' ' : ''}3D-modellene spilles av steg for steg. Dra i modellen for å snu den, og rull for å zoome. Noen bruker håndformler, andre regnes med en liten elementløser her i nettleseren. Ingen av tallene er hentet fra Ansys.</p>
+      <div class="sf-topp">${LISTE.map((s, i) => `<button data-s="${i}"><strong>${s.navn}</strong><span>${s.kort}</span></button>`).join('')}</div>
       <p class="muted small" id="sf-kort" style="margin:-4px 0 10px"></p><div class="sf-flate"><div><div class="sf-3d" id="sf-3d"><div class="sf-hint">dra for å snu · rull for å zoome</div><div class="sf-skala" id="sf-skala"><div><span>lav</span><span>spenning</span><span>høy</span></div><i></i></div></div>
         <div class="sf-styr"><button class="pri" id="sf-spill">▶ Spill av</button><button id="sf-forr">‹ Forrige</button><button id="sf-neste">Neste ›</button><div class="sf-prikker" id="sf-prikker"></div></div>
         <div class="sf-styr"><label>Deformasjon <input type="range" id="sf-skalering" min="0" max="2" step="0.1" value="1"></label><label id="sf-modusl">Spenning vist <select id="sf-modus"><option value="elem">per element</option><option value="node">glattet i nodene</option></select></label></div><div class="sf-styr" id="sf-ekstra"></div></div>
         <div class="card sf-tekst" style="margin:0"><h3 id="sf-t"></h3><p id="sf-x"></p><div class="sf-si"><span class="small muted">Slik kan du si det på muntlig</span><div id="sf-si"></div></div><table class="sf-tall" id="sf-tall"></table></div></div>`;
-    const el = main.querySelector('#sf-3d'), q = id => main.querySelector(id);
+    const el = main.querySelector('#sf-3d'), q = id => main.querySelector(id); q('#sf-tilbake').onclick = () => { tema = null; render(main); window.scrollTo(0, 0); }; if(rom) animasjoner(main, rom);
     let renderer; try{ renderer = new T.WebGLRenderer({antialias:true}); }catch(_){ el.innerHTML = '<p style="padding:20px">Nettleseren får ikke startet 3D-visning (WebGL).</p>'; return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); el.insertBefore(renderer.domElement, el.firstChild);
     const scene = new T.Scene(); scene.background = new T.Color(0xeef2f6); scene.add(new T.HemisphereLight(0xffffff, 0xc4ccd4, 2.1)); const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(4, 9, 7); scene.add(sol);
@@ -198,14 +232,14 @@ window.SeForsta = (function(){
       q('#sf-prikker').innerHTML = sc.steg.map((_, i) => `<button data-i="${i}" class="${i === steg ? 'on' : ''}" title="${sc.steg[i].t}">${i + 1}</button>`).join(''); q('#sf-prikker').querySelectorAll('button').forEach(b => b.onclick = () => { stoppSpill(); steg = +b.dataset.i; visSteg(); });
       if(s.cfg && inn.settCfg) inn.settCfg(s.cfg); q('#sf-forr').disabled = steg === 0; q('#sf-neste').disabled = steg === sc.steg.length - 1; ventet = 0; }
     function velg(i){ if(inn){ inn.fjern(); } for(let k = scene.children.length - 1; k >= 0; k--){ const o = scene.children[k]; if(!o.isLight) scene.remove(o); }
-      si = i; sc = SCENER[i]; steg = 0; v = Object.assign({}, sc.start); inn = sc.bygg(T, ctx); kam.mal.set(...sc.kam.mal); kam.r = sc.kam.r; kam.az = sc.kam.az; kam.el = sc.kam.el;
-      main.querySelectorAll('.sf-topp button').forEach((b, k) => b.classList.toggle('on', k === i)); q('#sf-kort').textContent = sc.kort + '.'; const farger = sc.steg.some(s => s.v.farge); q('#sf-skala').style.display = farger ? '' : 'none'; q('#sf-modusl').style.display = farger && !sc.utenModus ? '' : 'none';
+      si = i; sc = LISTE[i]; steg = 0; v = Object.assign({}, sc.start); inn = sc.bygg(T, ctx); kam.mal.set(...sc.kam.mal); kam.r = sc.kam.r; kam.az = sc.kam.az; kam.el = sc.kam.el;
+      main.querySelectorAll('.sf-topp button[data-s]').forEach((b, k) => b.classList.toggle('on', k === i)); q('#sf-kort').textContent = sc.kort + '.'; const farger = sc.steg.some(s => s.v.farge); q('#sf-skala').style.display = farger ? '' : 'none'; q('#sf-modusl').style.display = farger && !sc.utenModus ? '' : 'none';
       q('#sf-ekstra').innerHTML = inn.kontroller ? inn.kontroller() : ''; if(inn.bind) inn.bind(q('#sf-ekstra'), stoppSpill); visSteg(); }
     const stoppSpill = () => { spiller = false; q('#sf-spill').textContent = '▶ Spill av'; };
     q('#sf-spill').onclick = () => { if(spiller) return stoppSpill(); if(steg === sc.steg.length - 1){ steg = 0; v = Object.assign({}, sc.start); visSteg(); } spiller = true; ventet = 0; q('#sf-spill').textContent = '❚❚ Pause'; };
     q('#sf-forr').onclick = () => { stoppSpill(); if(steg > 0){ steg--; visSteg(); } }; q('#sf-neste').onclick = () => { stoppSpill(); if(steg < sc.steg.length - 1){ steg++; visSteg(); } };
     q('#sf-skalering').oninput = e => { ctx.skala = +e.target.value; }; q('#sf-modus').onchange = e => { ctx.modus = e.target.value; };
-    main.querySelectorAll('.sf-topp button').forEach(b => b.onclick = () => { stoppSpill(); velg(+b.dataset.s); });
+    main.querySelectorAll('.sf-topp button[data-s]').forEach(b => b.onclick = () => { stoppSpill(); velg(+b.dataset.s); });
     const c = renderer.domElement; let dra = null;
     c.addEventListener('pointerdown', e => { dra = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
     c.addEventListener('pointermove', e => { if(!dra) return; kam.az -= (e.clientX - dra[0]) * .008; kam.el = Math.max(-1.3, Math.min(1.4, kam.el + (e.clientY - dra[1]) * .008)); dra = [e.clientX, e.clientY]; });
@@ -220,7 +254,7 @@ window.SeForsta = (function(){
       settKam(); renderer.render(scene, kamera); requestAnimationFrame(bilde); }
     function stopp(){ lever = false; if(ro) ro.disconnect(); if(inn) inn.fjern(); renderer.dispose(); }
     aktiv = {stopp}; velg(0); requestAnimationFrame(bilde);
-    window.__seForsta = {velg, tilSteg(i){ steg = i; visSteg(); for(const k in mal) v[k] = mal[k]; }, sett(k, x){ ctx[k] = x; }};   // brukes av testene
+    window.__seForsta = {tema(x){ tema = x; render(main); }, velg, tilSteg(i){ steg = i; visSteg(); for(const k in mal) v[k] = mal[k]; }, sett(k, x){ ctx[k] = x; }};   // brukes av testene
   }
-  return {render, SCENER, cmap, merke, pil, boks, get scener(){ return SCENER.map(s => s.navn); }};
+  return {render, SCENER, TEMAER, settTema(x){ tema = x; }, cmap, merke, pil, boks, get scener(){ return SCENER.map(s => s.navn); }};
 })();
