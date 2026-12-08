@@ -28,6 +28,18 @@ window.Husk3D = (function(){
       const linjer = String(tekst).split('\n'); linjer.forEach((l, i)=>g.fillText(l, c.width/2, c.height/2 + (i - (linjer.length-1)/2) * px * 1.15 + px*0.04));
       const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
     const skilt = (tekst, w, h, x, y, z, rotY, bak, forgr) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map:tegn(tekst, 54, bak || '#ffffff', forgr || '#1b1f24', 1024, Math.round(1024*h/w))})); m.position.set(x, y, z); m.rotation.y = rotY || 0; scene.add(m); return m; };
+    // Navnelapp over hver ting: plassnummer og temaet i klartekst (bare plassnavnet så lenge tingen er skjult)
+    const lapp = (nr, tekst, c) => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 192; const g = cv.getContext('2d'), F = px=>`600 ${px}px system-ui, "Segoe UI", sans-serif`;
+      let linjer = [tekst], px = 76; g.font = F(px); const maks = 1024 - 190;
+      while(px > 52 && g.measureText(tekst).width > maks){ px -= 4; g.font = F(px); }
+      if(g.measureText(tekst).width > maks){ const ord = tekst.split(' '); let best = 1, min = Infinity; for(let i = 1; i < ord.length; i++){ const d = Math.abs(ord.slice(0,i).join(' ').length - ord.slice(i).join(' ').length); if(d < min){ min = d; best = i; } }
+        linjer = [ord.slice(0,best).join(' '), ord.slice(best).join(' ')]; px = 58; g.font = F(px); while(px > 34 && Math.max(...linjer.map(l=>g.measureText(l).width)) > maks){ px -= 3; g.font = F(px); } }
+      const bredde = Math.min(1024 - 8, Math.max(...linjer.map(l=>g.measureText(l).width)) + 178), x0 = (1024 - bredde)/2;
+      g.fillStyle = 'rgba(255,255,255,.96)'; g.strokeStyle = c; g.lineWidth = 8; g.beginPath(); g.roundRect(x0, 6, bredde, 180, 40); g.fill(); g.stroke();
+      g.fillStyle = c; g.beginPath(); g.arc(x0 + 78, 96, 52, 0, Math.PI*2); g.fill();
+      g.fillStyle = '#ffffff'; g.font = F(68); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(nr), x0 + 78, 100);
+      g.fillStyle = '#1b1f24'; g.font = F(px); g.textAlign = 'left'; linjer.forEach((l, i)=>g.fillText(l, x0 + 148, 100 + (i - (linjer.length-1)/2) * px * 1.12));
+      const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
     const dorer = [], ting = [];
     // Vegg på tvers med døråpning i midten
     const dorvegg = (z, c) => { const side = (B - DOR_B)/2; boks(side, HOY, 0.16, c, -(DOR_B/2 + side/2), HOY/2, z); boks(side, HOY, 0.16, c, DOR_B/2 + side/2, HOY/2, z); boks(DOR_B, HOY - DOR_H, 0.16, c, 0, DOR_H + (HOY - DOR_H)/2, z); };
@@ -56,9 +68,9 @@ window.Husk3D = (function(){
       boks(1.5, 1.2, 0.05, 0xfafafa, -2.3, 1.65, z0 - D + 0.12); boks(1.6, 1.3, 0.03, mork, -2.3, 1.65, z0 - D + 0.1);            // tavle på veggen
       ting.push(r.ting.map((t, k)=>{ const p = PLASS[k], s = new T.Sprite(new T.SpriteMaterial({map:tegn(o.skjult ? '?' : t.ikon, o.skjult ? 170 : 180, null, o.skjult ? r.farge : null), transparent:true}));
         s.position.set(p.ting[0], p.ting[1] + 0.25, z0 + p.ting[2]); s.scale.set(0.95, 0.95, 1); scene.add(s);
-        const nr = new T.Sprite(new T.SpriteMaterial({map:tegn(String(k+1), 120, null, r.farge), transparent:true}));
-        nr.position.set(p.ting[0], p.ting[1] + 0.95, z0 + p.ting[2]); nr.scale.set(0.3, 0.3, 1); scene.add(nr);
-        return {sprite:s, ikon:t.ikon, y:s.position.y}; }));
+        const nr = new T.Sprite(new T.SpriteMaterial({map:lapp(k+1, o.skjult ? H.plasser[k].navn : t.tittel, r.farge), transparent:true}));
+        nr.position.set(p.ting[0], p.ting[1] + 0.98, z0 + p.ting[2]); nr.scale.set(1.8, 0.3375, 1); scene.add(nr);
+        return {sprite:s, lapp:nr, ikon:t.ikon, tittel:t.tittel, y:s.position.y}; }));
     });
     // Kamera: glir mellom faste ståsteder, og kan dreies med mus eller finger
     const pos = new T.Vector3(0, OYE, 1.6), mot = new T.Vector3(0, 1.4, -4), fraP = pos.clone(), fraM = mot.clone(), tilP = pos.clone(), tilM = mot.clone();
@@ -88,8 +100,8 @@ window.Husk3D = (function(){
       mal.set(pos.x + Math.sin(a)*Math.cos(b)*lengde, pos.y + Math.sin(b)*lengde, pos.z - Math.cos(a)*Math.cos(b)*lengde); kamera.lookAt(mal);
       renderer.render(scene, kamera); requestAnimationFrame(bilde); }
     requestAnimationFrame(bilde);
-    function vis(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; }
-    function skjul(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn('?', 170, null, r.farge); t.sprite.material.needsUpdate = true; }
+    function vis(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, t.tittel, r.farge); t.lapp.material.needsUpdate = true; }
+    function skjul(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn('?', 170, null, r.farge); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, H.plasser[k].navn, r.farge); t.lapp.material.needsUpdate = true; }
     function aapneDor(rom, aapen){ dorer[rom].mal = aapen===false ? 0 : 1; }
     function stopp(){ if(!levende) return; levende = false; if(ro) ro.disconnect(); if(ferdig){ ferdig(); ferdig = null; } renderer.dispose(); if(dom.parentNode) dom.parentNode.removeChild(dom); }
     return {gaaTil, vis, skjul, aapneDor, stopp, renderer};
