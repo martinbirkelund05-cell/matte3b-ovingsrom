@@ -684,7 +684,7 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
   <a class="brand" href="#hjem"><span class="mark">∭</span>Studieplattform</a>
   <div id="filebar" class="row" style="gap:6px;margin-left:auto" hidden></div><span id="syncst"></span>
   <nav id="topnav" style="margin-left:0">
-    <a href="#hjem">Hjem</a><a href="#gjoremal">Plan</a><a href="#pugg">Elementmetoden</a><a href="#okt">Matte</a><a href="#mer">Mer</a>
+    <a href="#hjem">Hjem</a><a href="#gjoremal">Plan</a><a href="#pugg">Elementmetoden</a><a href="#seforsta">Se og forstå</a><a href="#okt">Matte</a><a href="#mer">Mer</a>
   </nav>
 </header>
 <div id="oktsek" hidden></div>
@@ -1101,7 +1101,7 @@ function route(){
 function typeset(el){ if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(()=>{}); }
 function ctxFag(h){
   if(/^(fag|okt)-(mek|fem)$/.test(h)) return h.slice(4);
-  if(h==='muntlig' || h==='pugg' || h==='huskerom' || h==='seforsta') return 'fem';
+  if(h==='muntlig' || h==='pugg' || h==='huskerom') return 'fem';
   if(h.startsWith('oving-')){ const k = h.slice(6); return (window.__SETS||{})[k] ? window.__SETS[k].fag : 'matte'; }
   if(h.startsWith('q-')){ const q = QBY[h.slice(2)]; return q ? (q.fag||'matte') : null; }
   if(h.startsWith('forsok-')){ const ss = STATE.sessions[h.slice(7)]; if(!ss) return null; return (window.__SETS||{})[ss.oving] ? window.__SETS[ss.oving].fag : 'matte'; }
@@ -1113,9 +1113,9 @@ function renderSide(h){
   const a = (href, txt, on, cls) => `<a href="${href}" class="${on?'active':''} ${cls||''}">${txt}</a>`;
   const under = (f, liste) => ctx===f ? liste.map(([href, txt, on])=>a(href, txt, on, 'sub')).join('') : '';
   const iQ = h.startsWith('q-') || h.startsWith('oving-') || h.startsWith('forsok-');
-  s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender')
+  s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender') + a('#seforsta','Se og forstå (3D)',h==='seforsta')
     + `<div class="grp">Fag</div>`
-    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#huskerom','Huskerom',h==='huskerom'], ['#seforsta','Se og forstå',h==='seforsta'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
+    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#huskerom','Huskerom',h==='huskerom'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
     + a('#okt','Matte 3B',ctx==='matte') + under('matte', [['#okt','Økt',h==='okt' || h==='diagnose'], ['#oversikt','Oversikt',h==='oversikt' || h==='fag-matte'], ['#ovinger','Øvinger',h==='ovinger' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#ovinger')], ['#eksamen','Eksamenssett',h==='eksamen' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#eksamen')], ['#komp','Kompendium',h==='komp' || h.startsWith('komp-')], ['#python','Python-pugging',h.startsWith('python')]])
     + `<div class="grp">Annet</div>` + a('#notater','Notater og feil',h==='notater') + a('#om','Synk og innstillinger',h==='om') + `<div class="small muted" style="padding:16px 10px 0">Versjon ${APP_VER}</div>`;
 }
@@ -1128,7 +1128,7 @@ function oppFor(h){
   if(h.startsWith('komp-')) return '#komp';
   if(h.startsWith('python-')) return '#python';
   if(h==='fag-mek' || h==='fag-fem') return oktHash(h.slice(4));
-  if(h==='muntlig' || h==='huskerom' || h==='seforsta') return '#pugg';
+  if(h==='muntlig' || h==='huskerom') return '#pugg';
   if(h==='kalender') return '#gjoremal';
   if(['oversikt','fag-matte','ovinger','eksamen','komp','python','diagnose','gjoremal-matte'].includes(h)) return '#okt';
   return '#hjem';
