@@ -226,3 +226,15 @@ Singularitetsmodellen er bygd om. De to vinklene står nå ved siden av hverandr
 | Radius 150 mm | for grovt | for grovt | 180 | 193 | 197 |
 
 Tallene er høyeste von Mises-spenning i MPa. «For grovt» betyr at elementene er for store til å legge noder i begge ender av buen.
+
+## Se og forstå: fem modeller til (08.12)
+
+Fem nye 3D-modeller (`seforsta_ekstra.js`), så siden nå har 14. Temaene er hentet fra en samling 2D-animasjoner Magnus hadde som forslag. Modellene er laget på nytt i 3D her, ikke kopiert.
+
+- **Skallelementet innenfra** (Elementvalg): midtflaten, tykkelsen som et tall, de seks frihetsgradene vist én og én i node J, integrasjonspunktene, og membran pluss bøyning gjennom tykkelsen.
+- **Kobling: solid mot bjelke eller skall** (Elementvalg): uten overlapp blir koblingen et hengsel, med overlapp overføres moment, og overlappen gir dobbelt materiale.
+- **Elementkvalitet** (Mesh): ett element med skyvere for aspektforhold og vinkel, mot grensene under 3 og 45–135 grader.
+- **Kontakt: bonded mot frictionless** (Laster og randbetingelser): en kloss på en plate i trekk, trykk og skyv.
+- **T-stykket fra oblig skall** (Laster og randbetingelser, Resultatkontroll): moment FL/8 = 250 000 Nmm, bøyespenning 6M/(b·t²) for valgt tykkelse, minste tykkelse 6,12 mm, nedbøyning mot platetykkelse, og skallmodellen mot den virkelige skjøten med sveis.
+
+Tallene i T-stykket er håndregning med bjelketeori. Elementkvalitet, kontakt og kobling er illustrasjoner av prinsippet, ikke beregninger.

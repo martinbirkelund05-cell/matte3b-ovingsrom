@@ -256,5 +256,5 @@ window.SeForsta = (function(){
     aktiv = {stopp}; velg(0); requestAnimationFrame(bilde);
     window.__seForsta = {tema(x){ tema = x; render(main); }, velg, tilSteg(i){ steg = i; visSteg(); for(const k in mal) v[k] = mal[k]; }, sett(k, x){ ctx[k] = x; }};   // brukes av testene
   }
-  return {render, SCENER, TEMAER, settTema(x){ tema = x; }, cmap, merke, pil, boks, get scener(){ return SCENER.map(s => s.navn); }};
+  return {render, SCENER, TEMAER, lagGrid, settTema(x){ tema = x; }, cmap, merke, pil, boks, get scener(){ return SCENER.map(s => s.navn); }};
 })();
