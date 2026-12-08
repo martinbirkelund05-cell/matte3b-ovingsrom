@@ -1,0 +1,235 @@
+// Dybdevideoer, del 3: forenkling og lastvei, håndoverslag, solidelementer, opplagre, laster, kontroll og dokumentasjon.
+// Samme mal som videoer_dybde.js og videoer_dybde2.js. Tallene er hentet fra Martins egne øvinger og semesteroppgave:
+//  - Lekteren: 1716 MPa i et skallkryss som ikke konvergerte (fundamentet erstattet av fotavtrykk), M = 112 000 kNm ga ca. 133 MPa.
+//  - Øving 3, plate med hull: tabellverdi (formfaktor 2,3) 461 MPa mot 465 MPa i elementanalysen.
+//  - A-rammen: sylinderkraft ca. 700 kN for hånd, 689 kN i programmet og i egen rammeløser. Feil fortegn på horisontalkraften ga 392 kNm
+//    på dekket i stedet for 829 kNm (689 kN · 1,20 m). Gaffel mot kuleledd i beinbolten: 363 → 400 kNm midt på bjelken.
+//    Kroklast 159,4 kN + egenvekt 22,0 kN = 181,4 kN vertikal reaksjon. Lastpunktet sank 22 mm på 6,5 m.
+// Skisser som ikke er i målestokk, er merket «Prinsippskisse».
+(function(){
+  const VD = window.Videoer; if(!VD || !VD.leggTil || !VD.D) return;
+  const {C, ph, mix, inn, linje, sti, pil, txt, alfa, rekt, sirkel, bue, fast, nett, hake, kryss, merke, graf, dof, kube, illustr, S1} = VD.T;
+  const {tag, kam, fl, l3, p3, boks3, nett3, helplate} = VD.D;
+  const PI = Math.PI;
+  const M = {"d-forenkling": ["En god modell starter med et spørsmål. I semesteroppgaven var spørsmålet: tåler dekket på lekteren kreftene fra A-rammen?", "Følg så lastveien. Lasten henger i kroken, går gjennom rammen, ned i beinbolten og sylinderfestet, og videre inn i dekket på lekteren.", "Første forsøk var å modellere hele fundamentet med alle småplatene. Det ga en spenning på over sytten hundre megapascal i et skarpt platekryss, og tallet bare steg med finere mesh.", "Løsningen var å forenkle. Fundamentet ble erstattet av et fotavtrykk på dekket, med kreftene satt rett på. Da svarer modellen på det oppgaven spør om.", "Hva tapte vi? Spenningene i selve fundamentet. Det er kompromisset, og det må du si høyt: hva du har fjernet, hvorfor, og hva det koster."], "d-hand": ["Et håndoverslag er fasiten du lager selv, før programmet får si noe.", "Ta lekteren. Bøyemomentet midtskips er hundre og tolv tusen kilonewtonmeter. Lekteren regnes som en hul bjelke, og sigma er lik M delt på W. Det gir omtrent hundre og trettitre megapascal.", "For platen med hull finnes en tabellverdi. Nominell spenning i nettotverrsnittet ganges med en formfaktor på to komma tre. Det gir fire hundre og sekstién megapascal. Elementanalysen ga fire hundre og sekstifem.", "For A-rammen er det nok med likevekt. Momentlikevekt om beinbolten ga en sylinderkraft på rundt sju hundre kilonewton. Programmet ga seks hundre og åttini.", "Overslaget trenger ikke treffe helt. Det skal gi riktig størrelsesorden. Er avviket stort, er det modellen du skal mistenke først, ikke overslaget."], "d-solid": ["Solidelementer bruker du når delen er massiv, og når spenningen varierer i alle tre retninger.", "Flensen i A-rammen er et typisk tilfelle. Tykke plater, bolter og kontaktflater som kan åpne seg. Det klarer verken bjelke eller skall å beskrive.", "Prisen er regnetid. Halverer du elementstørrelsen, får du omtrent åtte ganger så mange elementer. Derfor modellerer du bare detaljen med solid, og henter kreftene fra bjelkemodellen.", "Men pass på i skjøten. En solidnode har ingen rotasjoner. Kobler du et skall eller en bjelke rett på, blir forbindelsen et hengsel. Momentet må overføres som et kraftpar, eller fordeles over en flate.", "Og husk elementkvaliteten. Heksaedre og kvadratiske tetraedre er gode. Lineære tetraedre er altfor stive og bør unngås."], "d-opplager": ["Et legeme i rommet kan bevege seg på seks måter: tre forskyvninger og tre rotasjoner. Opplagrene dine må stoppe alle seks.", "Glemmer du én, finner ikke programmet noen løsning. I bjelkemodellen av A-rammen ble det satt et hengsel i sylinderen samtidig som noden var fri til å rotere. Da kunne sylinderen spinne fritt, og programmet meldte at likningen ikke har noen løsning.", "Men for mye er også feil. Låser du en hel kant fast, kan ikke platen trekke seg sammen på tvers. Det gir kunstige spenningstopper i hjørnene.", "Valget betyr noe for svaret. I A-rammen ble beinbolten modellert som en gaffel som holder igjen rotasjon. Med kuleledd i stedet økte momentet midt på bjelken med ti prosent. Kreftene var uendret.", "Så spør deg selv for hvert opplager: hva holder igjen i virkeligheten? Og når du er usikker, regn begge variantene og vis forskjellen."], "d-last": ["En last skal stå der den virker, med riktig størrelse og riktig retning. Det høres enkelt ut, men det er her de dyreste feilene skjer.", "I semesteroppgaven skulle kreftene fra A-rammen settes på lekteren. Kraften på lekteren er det motsatte av opplagerreaksjonen. Den vertikale kraften ble snudd, men ikke den horisontale. Momentet på dekket ble under halvparten av det riktige.", "Feilen ble funnet fordi tallene ble kontrollert mot likevekt: sylinderkraften ganger armen skulle gi åtte hundre og tjueni kilonewtonmeter.", "Så til fordelingen. En punktlast i én node gir uendelig spenning. Fordel den på en flate som ligner den virkelige kontaktflaten.", "Og et stykke unna spiller fordelingen ingen rolle. Det er Saint-Venants prinsipp: bare størrelsen og plasseringen av lasten merkes langt borte."], "d-dok": ["Tre raske kontroller avslører de fleste modellfeil, og ingen av dem krever at du ser på spenninger.", "Én: likevekt. I bjelkemodellen av A-rammen var kroklasten hundre og femtini kilonewton og egenvekten tjueto. Summen av de vertikale reaksjonene var hundre og åttién. Det stemmer.", "To: deformasjonen. Spill av den deformerte formen med overdrevet skala. Beveger noe seg som det ikke skulle, eller står noe stille som burde flytte seg? Lastpunktet på rammen sank tjueto millimeter på seks og en halv meter. Det er rimelig.", "Tre: en uavhengig beregning. A-rammen ble også regnet med en egen, enkel rammeløser. Sylinderkraften ble seks hundre og åttini kilonewton i begge.", "Til slutt skriver du ned det en annen trenger for å gjenta analysen: program og versjon, enheter, materiale, elementtype, mesh, laster og opplagre. Og forenklingene, med hva de koster."]};
+  const glod = (g, x, y, r)=>{ const rg = g.createRadialGradient(x, y, 1, x, y, r); rg.addColorStop(0, 'rgba(209,68,47,0.95)'); rg.addColorStop(1, 'rgba(209,68,47,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, 2*r, 2*r); };
+  const FARGER = ['#2bd4c4', '#35d07a', '#7ddc2e', '#d8d32b', '#e59a2a', '#d1442f'];
+  // A-rammen sett fra siden: lekter, bein (B til T), sylinder (S til M) og krok (K). Prinsippskisse.
+  function aramme(g, ox, oy, s, o){ o = o || {}; const B = [ox, oy], T = [ox + 115*s, oy - 230*s], S = [ox - 150*s, oy], Mp = [mix(B[0], T[0], 0.55), mix(B[1], T[1], 0.55)], K = [T[0], oy - 80*s];
+    rekt(g, ox - 200*s, oy, 250*s, 46*s, C.lys, C.st, 2.5); linje(g, ox - 250*s, oy + 30*s, ox - 204*s, oy + 30*s, C.bl, 2); linje(g, ox + 54*s, oy + 30*s, ox + 220*s, oy + 30*s, C.bl, 2);
+    linje(g, B[0], B[1], T[0], T[1], C.st, 8*s); linje(g, S[0], S[1], Mp[0], Mp[1], o.syl || C.or, 6*s);
+    if(!o.utenKrok){ linje(g, T[0], T[1], K[0], K[1], C.sv, 1.5); rekt(g, K[0] - 15*s, K[1], 30*s, 26*s, C.gra, C.st, 2); }
+    [B, S, Mp].forEach(p=>sirkel(g, p[0], p[1], 6, C.hv, C.st, 2.5)); return {B, T, S, M:Mp, K}; }
+  const langs = (pts, u)=>{ const L = pts.slice(1).map((p, i)=>Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), tot = L.reduce((a, b)=>a + b, 0); let d = u*tot; for(let i = 0; i < L.length; i++){ if(d <= L[i] || i === L.length - 1){ const f = Math.min(1, d/L[i]); return [mix(pts[i][0], pts[i + 1][0], f), mix(pts[i][1], pts[i + 1][1], f)]; } d -= L[i]; } };
+  // Fundament med småplater på et dekk, i 3D.
+  function dekk3(g, P){ fl(g, P, [[-1.7, 0, -1.2], [1.7, 0, -1.2], [1.7, 0, 1.2], [-1.7, 0, 1.2]], 'rgba(227,233,239,0.95)', C.st, 2.5); nett3(g, P, 0, -1.7, 1.7, -1.2, 1.2, 8, 6, 'rgba(31,111,191,0.35)', 1); }
+  function fundament3(g, P){ boks3(g, P, [-0.04, 0, -0.6], [0.04, 0.8, 0.6]); boks3(g, P, [-0.6, 0, -0.04], [0.6, 0.8, 0.04]); boks3(g, P, [-0.6, 0.8, -0.6], [0.6, 0.86, 0.6]); }
+
+  // ---------- Fra virkelighet til modell: spørsmål, lastvei, forenkling ----------
+  const forenkling = [
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); aramme(g, 330, 330, 1);
+      alfa(g, inn(t, 1.4), ()=>txt(g, '?', 620, 200, 110, C.bl));
+      alfa(g, inn(t, 3.2), ()=>txt(g, 'Tåler dekket kreftene fra A-rammen?', 400, 62, 23, C.sv));
+      alfa(g, inn(t, 5.6), ()=>{ rekt(g, 130, 326, 250, 8, C.last); txt(g, 'dekket på lekteren', 255, 405, 18, C.last); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); const a = aramme(g, 330, 330, 1); txt(g, 'Følg lastveien', 400, 50, 22, C.sv);
+      const u = ph(t, 10.6, 15.2); if(u > 0 && u < 1){ const p = langs([a.K, a.T, a.M, a.B], u); sirkel(g, p[0], p[1], 10, C.last); }
+      const v = ph(t, 13.9, 16); if(v > 0 && v < 1){ const p = langs([a.M, a.S], v); sirkel(g, p[0], p[1], 10, C.last); }
+      alfa(g, inn(t, 11), ()=>txt(g, '1  krok', a.K[0] + 62, a.K[1] + 14, 18, C.last));
+      alfa(g, inn(t, 12.4), ()=>txt(g, '2  ramme', a.T[0] + 62, a.T[1] + 20, 18, C.last));
+      alfa(g, inn(t, 13.9), ()=>txt(g, '3  beinbolt', a.B[0] + 10, a.B[1] + 70, 18, C.last));
+      alfa(g, inn(t, 15), ()=>txt(g, '3  sylinderfeste', a.S[0], a.S[1] + 70, 18, C.last));
+      alfa(g, inn(t, 16.5), ()=>{ pil(g, a.B[0], a.B[1] + 8, a.B[0], a.B[1] + 40, C.last, 3.5); pil(g, a.S[0], a.S[1] + 8, a.S[0], a.S[1] + 40, C.last, 3.5); merke(g, '4  inn i dekket', 630, 345, C.last, 19); });
+      illustr(g); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); const P = kam(240, 300, 105, -0.6 + 0.06*Math.sin(t*0.6), 0.5); txt(g, 'Semesteroppgaven: fundamentet på lekteren', 400, 50, 16, C.st, 'center', 500); dekk3(g, P); fundament3(g, P);
+      alfa(g, inn(t, 21.7), ()=>txt(g, 'alle småplatene modellert', 240, 420, 18, C.st));
+      alfa(g, inn(t, 23.6), ()=>{ const p = P([0, 0, 0.6]); glod(g, p[0], p[1], 34); txt(g, '1716 MPa', 610, 120, 34, C.last); txt(g, 'i et skarpt platekryss', 610, 156, 17, C.last); });
+      alfa(g, inn(t, 28), ()=>{ graf(g, 500, 390, 230, 170, 'finere mesh', 'σ'); const u = ph(t, 28.2, 30.2); sti(g, [0, 0.25, 0.5, 0.75, 1].filter(s=>s <= u + 0.01).map(s=>[520 + 180*s, 380 - 30 - 120*s*s]), C.last, 3.5); if(u >= 1) txt(g, 'stiger og stiger', 585, 232, 16, C.last); }); },
+    (g, t)=>{ tag(g, 'Tjener', C.gr); const P = kam(240, 300, 105, -0.6 + 0.06*Math.sin(t*0.6), 0.5), u = ph(t, 32.9, 34.4); dekk3(g, P);
+      alfa(g, inn(t, 34.4), ()=>fl(g, P, [[-0.6, 0.01, -0.6], [0.6, 0.01, -0.6], [0.6, 0.01, 0.6], [-0.6, 0.01, 0.6]], 'rgba(31,111,191,0.45)', C.bl, 3));
+      alfa(g, 1 - u, ()=>fundament3(g, P));
+      alfa(g, inn(t, 34.4), ()=>{ txt(g, 'fotavtrykk på dekket', 610, 130, 22, C.bl); });
+      alfa(g, inn(t, 36.2), ()=>{ [[-0.45, -0.45], [0.45, -0.45], [0.45, 0.45], [-0.45, 0.45]].forEach(q=>p3(g, P, [q[0], 0.85, q[1]], [q[0], 0.06, q[1]], C.last, 3.5)); txt(g, 'kreftene satt rett på', 610, 170, 19, C.last); });
+      alfa(g, inn(t, 39.4), ()=>{ merke(g, 'svarer på det oppgaven spør om', 590, 260, C.gr, 18); hake(g, 590, 310, 20, C.gr); }); },
+    (g, t)=>{ tag(g, 'Taper', C.last); const P = kam(200, 250, 80, -0.6, 0.5);
+      alfa(g, 0.45, ()=>fundament3(g, P)); alfa(g, inn(t, 43.1), ()=>{ kryss(g, 200, 215, 60); txt(g, 'spenningene i selve fundamentet', 200, 340, 18, C.last); });
+      alfa(g, inn(t, 45.2), ()=>txt(g, 'Si kompromisset høyt:', 590, 120, 22, C.sv));
+      [['hva du har fjernet', 48.2], ['hvorfor', 49.5], ['hva det koster', 50.9]].forEach((r, i)=>alfa(g, inn(t, r[1]), ()=>{ sirkel(g, 480, 180 + i*58, 16, C.or); txt(g, String(i + 1), 480, 180 + i*58, 18, C.hv); txt(g, r[0], 510, 180 + i*58, 21, C.sv, 'left'); })); },
+  ];
+
+  // ---------- Håndoverslag ----------
+  const hand = [
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); rekt(g, 110, 110, 240, 200, C.hv, C.st, 2.5); [0, 1, 2].forEach(i=>linje(g, 135, 170 + i*45, 325, 170 + i*45, C.lys, 2)); txt(g, 'σ = M / W', 230, 150, 26, C.bl); txt(g, '≈ … MPa', 230, 240, 22, C.bl);
+      alfa(g, inn(t, 0.3), ()=>merke(g, '1  håndoverslaget', 230, 355, C.bl, 19));
+      alfa(g, inn(t, 3.1), ()=>{ rekt(g, 450, 110, 240, 170, C.sv, C.st, 2.5); FARGER.forEach((c, i)=>rekt(g, 462 + i*36, 122, 36, 146, c)); rekt(g, 545, 280, 50, 22, C.gra); linje(g, 510, 304, 630, 304, C.st, 5); merke(g, '2  programmet', 570, 355, C.st, 19); pil(g, 362, 205, 438, 205, C.sv, 3.5); }); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Semesteroppgaven: lekteren', 400, 50, 16, C.st, 'center', 500); const P = kam(250, 235, 1, -0.55, 0.45); boks3(g, P, [-190, -26, -50], [190, 26, 50]);
+      alfa(g, inn(t, 7.4), ()=>{ bue(g, 70, 250, 34, PI*0.6, PI*1.4, C.last, 4); bue(g, 430, 215, 34, -PI*0.4, PI*0.4, C.last, 4); txt(g, 'M = 112 000 kNm', 250, 120, 24, C.last); txt(g, 'bøyemoment midtskips', 250, 150, 15, C.st, 'center', 500); });
+      alfa(g, inn(t, 11.2), ()=>{ rekt(g, 560, 110, 170, 100, C.hv, C.st, 9); txt(g, 'hul bjelke', 645, 240, 18, C.st); });
+      alfa(g, inn(t, 13.8), ()=>txt(g, 'σ = M / W', 645, 300, 28, C.bl));
+      alfa(g, inn(t, 16.6), ()=>txt(g, '≈ 133 MPa', 645, 350, 32, C.bl)); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Øving 3: plate med hull', 400, 50, 16, C.st, 'center', 500); helplate(g, 50, 150, 300, 120, 24, true);
+      alfa(g, inn(t, 19.8), ()=>txt(g, 'tabellverdi', 205, 310, 19, C.st));
+      alfa(g, inn(t, 22), ()=>txt(g, 'σ i nettotverrsnittet', 560, 130, 21, C.sv));
+      alfa(g, inn(t, 25.4), ()=>txt(g, '× formfaktor 2,3', 560, 172, 21, C.or));
+      alfa(g, inn(t, 27.8), ()=>{ linje(g, 450, 198, 670, 198, C.sv, 2); txt(g, '= 461 MPa', 560, 232, 30, C.bl); });
+      alfa(g, inn(t, 31), ()=>{ txt(g, 'elementanalysen: 465 MPa', 560, 300, 22, C.gr); hake(g, 560, 350, 22, C.gr); txt(g, 'avvik under 1 %', 560, 395, 17, C.gr); }); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Semesteroppgaven: A-rammen', 400, 50, 16, C.st, 'center', 500); const a = aramme(g, 300, 340, 1);
+      alfa(g, inn(t, 34.5), ()=>{ pil(g, a.K[0], a.K[1] + 30, a.K[0], a.K[1] + 80, C.last, 4); txt(g, 'kroklast', a.K[0] + 52, a.K[1] + 60, 16, C.last); });
+      alfa(g, inn(t, 36.2), ()=>{ bue(g, a.B[0], a.B[1], 30, -PI*0.9, -PI*0.1, C.bl, 3.5); txt(g, 'ΣM = 0 om beinbolten', 600, 120, 22, C.bl); });
+      alfa(g, inn(t, 37.5), ()=>{ const dx = a.S[0] - a.M[0], dy = a.S[1] - a.M[1], n = Math.hypot(dx, dy); pil(g, a.M[0] - 14, a.M[1] - 26, a.M[0] - 14 + dx/n*70, a.M[1] - 26 + dy/n*70, C.or, 4); txt(g, 'sylinderkraft', a.M[0] - 110, a.M[1] - 40, 16, C.or); });
+      alfa(g, inn(t, 39), ()=>txt(g, 'overslag: ca. 700 kN', 600, 190, 24, C.bl));
+      alfa(g, inn(t, 41.4), ()=>{ txt(g, 'programmet: 689 kN', 600, 240, 24, C.gr); hake(g, 600, 290, 22, C.gr); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); const sø = (x, h1, h2, c)=>{ rekt(g, x, 320 - h1, 60, h1, C.bl); rekt(g, x + 80, 320 - h2, 60, h2, c); linje(g, x - 20, 320, x + 160, 320, C.sv, 2.5); txt(g, 'overslag', x + 30, 340, 14, C.st, 'center', 500); txt(g, 'program', x + 110, 340, 14, C.st, 'center', 500); };
+      sø(120, 170, 162, C.gr); alfa(g, inn(t, 46.2), ()=>{ merke(g, 'riktig størrelsesorden', 190, 110, C.gr, 18); hake(g, 190, 390, 20, C.gr); });
+      alfa(g, inn(t, 48.6), ()=>{ sø(500, 170, 60, C.last); txt(g, 'stort avvik?', 570, 110, 20, C.last); });
+      alfa(g, inn(t, 49.9), ()=>merke(g, 'mistenk modellen først', 570, 390, C.last, 19)); illustr(g); },
+  ];
+
+  // ---------- Solidelementer ----------
+  function tetra(g, P, kvad, c){ const A = [-0.9, -0.6, 0.6], B = [0.9, -0.6, 0.5], Cc = [0, -0.6, -0.8], D = [0, 0.8, 0], k = [[A, B], [B, Cc], [Cc, A], [A, D], [B, D], [Cc, D]];
+    k.forEach((e, i)=>l3(g, P, e[0], e[1], c || C.st, 2.5, i === 2 ? [5, 4] : null)); [A, B, Cc, D].forEach(p=>{ const q = P(p); sirkel(g, q[0], q[1], 6, C.sv); });
+    if(kvad) k.forEach(e=>{ const q = P([(e[0][0] + e[1][0])/2, (e[0][1] + e[1][1])/2, (e[0][2] + e[1][2])/2]); sirkel(g, q[0], q[1], 5, C.bl); }); }
+  const solid = [
+    (g, t)=>{ tag(g, 'Antar'); const P = kam(400, 255, 105, -0.6 + 0.1*Math.sin(t*0.7), 0.45); boks3(g, P, [-1, -0.6, -0.7], [1, 0.6, 0.7]);
+      alfa(g, inn(t, 1.7), ()=>txt(g, 'massiv del', 400, 60, 22, C.sv));
+      [[[1, 0, 0], [1.75, 0, 0], 'σx', C.last], [[0, 0.6, 0], [0, 1.3, 0], 'σy', C.gr], [[0, 0, 0.7], [0, 0, 1.6], 'σz', C.bl]].forEach((q, i)=>alfa(g, inn(t, 3.2 + i*0.5), ()=>{ p3(g, P, q[0], q[1], q[3], 4); const p = P(q[1]); txt(g, q[2], p[0] + (i === 1 ? 26 : 10), p[1] + (i === 1 ? 0 : 24), 22, q[3]); }));
+      alfa(g, inn(t, 4.8), ()=>merke(g, 'spenningen varierer i alle tre retninger', 400, 415, C.bl, 18)); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Semesteroppgaven: flensen på A-rammen', 400, 50, 16, C.st, 'center', 500); const d = 9*ph(t, 12.2, 13.6), kant = (y0)=>{ const p = []; for(let i = 0; i <= 20; i++){ p.push([220 + 18*i, y0 - d*Math.sin(PI*i/20)]); } return p; };
+      rekt(g, 220, 270, 360, 38, C.lys, C.st, 2.5); sti(g, kant(270).concat(kant(232).reverse()), C.st, 2.5, null, '#d5dde5'); rekt(g, 391, 110 - d, 18, 122, '#d5dde5', C.st, 2.5); rekt(g, 391, 308, 18, 90, C.lys, C.st, 2.5);
+      [270, 530].forEach(x=>{ linje(g, x, 222, x, 318, C.sv, 6); linje(g, x - 11, 222, x + 11, 222, C.sv, 7); linje(g, x - 11, 318, x + 11, 318, C.sv, 7); });
+      pil(g, 400, 100 - d, 400, 66 - d + 14, C.last, 4);
+      alfa(g, inn(t, 9.8), ()=>{ txt(g, 'tykke plater', 110, 270, 18, C.st); linje(g, 168, 270, 214, 270, C.st, 1.5); });
+      alfa(g, inn(t, 11), ()=>{ txt(g, 'bolter', 620, 222, 18, C.sv); linje(g, 548, 222, 588, 222, C.sv, 1.5); });
+      alfa(g, inn(t, 12.2), ()=>{ txt(g, 'kontakt som kan åpne seg', 250, 372, 18, C.last); linje(g, 290, 358, 360, 272, C.last, 1.5); });
+      alfa(g, inn(t, 13.6), ()=>{ txt(g, 'bjelke', 650, 300, 20, C.st); kryss(g, 710, 300, 18); txt(g, 'skall', 650, 340, 20, C.st); kryss(g, 710, 340, 18); txt(g, 'solid', 650, 380, 20, C.gr); hake(g, 710, 380, 18, C.gr); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Taper', C.last); const b = ph(t, 24.6, 25.2);
+      alfa(g, 1 - b, ()=>{ txt(g, 'Prisen er regnetid', 400, 60, 22, C.sv); kube(g, 110, 170, 130, 2, C.bl); txt(g, '8 elementer', 200, 345, 18, C.sv);
+        alfa(g, inn(t, 19.9), ()=>{ pil(g, 300, 235, 380, 235, C.sv, 3.5); txt(g, 'halver', 340, 210, 17, C.st); kube(g, 430, 170, 130, 4, C.bl); });
+        alfa(g, inn(t, 22.9), ()=>{ txt(g, '64 elementer', 520, 345, 18, C.sv); merke(g, '× 8 for hver halvering', 660, 130, C.last, 18); }); });
+      alfa(g, b, ()=>{ const a = aramme(g, 280, 340, 1); txt(g, 'bjelkemodell', 150, 120, 20, C.st); rekt(g, a.B[0] - 26, a.B[1] - 40, 52, 52, null, C.last, 3);
+        txt(g, 'solid bare i detaljen', 610, 150, 21, C.last); const P = kam(610, 250, 50, -0.6, 0.45); boks3(g, P, [-1, -0.25, -0.8], [1, 0.25, 0.8]); boks3(g, P, [-0.25, 0.25, -0.25], [0.25, 1.2, 0.25]); linje(g, a.B[0] + 30, a.B[1] - 20, 540, 250, C.last, 1.5, [6, 5]);
+        alfa(g, inn(t, 28.2), ()=>{ pil(g, 430, 380, 560, 330, C.or, 3.5); txt(g, 'kreftene hentes fra bjelkemodellen', 560, 405, 17, C.or); }); illustr(g); }); },
+    (g, t)=>{ tag(g, 'Taper', C.last); rekt(g, 90, 150, 200, 200, C.lys, C.st, 2.5); nett(g, 90, 150, 200, 200, 4, 4, C.bl, 1.2); for(let i = 0; i <= 4; i++) for(let j = 0; j <= 4; j++) sirkel(g, 90 + 50*i, 150 + 50*j, 4, C.sv);
+      txt(g, 'solid', 190, 380, 18, C.st); const fiks = ph(t, 39.2, 39.7), th = (1 - fiks)*0.3*Math.sin((t - 34.9)*2.4)*ph(t, 34.9, 35.6), ex = 290 + 250*Math.cos(th), ey = 250 + 250*Math.sin(th);
+      linje(g, 290, 250, ex, ey, C.or, 8); txt(g, 'bjelke eller skall', 470, 215, 18, C.or); sirkel(g, 290, 250, 8, C.hv, C.last, 3);
+      alfa(g, inn(t, 32.9), ()=>{ txt(g, 'en solidnode har ingen rotasjoner', 400, 60, 21, C.sv); });
+      alfa(g, inn(t, 32.9)*(1 - fiks), ()=>dof(g, 650, 150, t, 32.9, 33.6, true));
+      alfa(g, inn(t, 37.3)*(1 - fiks), ()=>merke(g, 'forbindelsen blir et hengsel', 520, 350, C.last, 19));
+      alfa(g, inn(t, 39.7), ()=>{ linje(g, 290, 196, 290, 304, C.sv, 6); pil(g, 300, 200, 370, 200, C.gr, 4); pil(g, 370, 300, 300, 300, C.gr, 4); merke(g, 'kraftpar', 440, 300, C.gr, 19); });
+      alfa(g, inn(t, 42.9), ()=>txt(g, 'eller fordel momentet over en flate', 520, 390, 19, C.gr)); illustr(g); },
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); txt(g, 'Elementkvalitet', 400, 60, 22, C.sv); const y = 0.5 + 0.12*Math.sin(t*0.7);
+      alfa(g, inn(t, 47), ()=>{ const P = kam(140, 225, 62, -y, 0.45); boks3(g, P, [-0.8, -0.8, -0.8], [0.8, 0.8, 0.8]); txt(g, 'heksaeder', 140, 340, 19, C.sv); hake(g, 140, 385, 20, C.gr); });
+      alfa(g, inn(t, 48.8), ()=>{ tetra(g, kam(400, 230, 80, -y, 0.35), true); txt(g, 'kvadratisk tetraeder', 400, 340, 19, C.sv); hake(g, 400, 385, 20, C.gr); });
+      alfa(g, inn(t, 51.2), ()=>{ tetra(g, kam(660, 230, 80, -y, 0.35), false); txt(g, 'lineært tetraeder', 660, 340, 19, C.sv); kryss(g, 660, 385, 20); txt(g, 'altfor stivt', 660, 420, 17, C.last); }); },
+  ];
+
+  // ---------- Opplagre ----------
+  const opplager = [
+    (g, t)=>{ tag(g, 'Antar'); const P = kam(250, 250, 90, -0.6 + 0.08*Math.sin(t*0.7), 0.45); boks3(g, P, [-0.9, -0.45, -0.6], [0.9, 0.45, 0.6]); txt(g, 'et legeme i rommet', 250, 60, 21, C.sv);
+      dof(g, 580, 230, t, 2.2, 4.5, false);
+      alfa(g, inn(t, 2.2), ()=>txt(g, '3 forskyvninger', 580, 330, 19, C.bl)); alfa(g, inn(t, 4.5), ()=>txt(g, '3 rotasjoner', 580, 360, 19, C.or));
+      alfa(g, inn(t, 6.7), ()=>merke(g, 'opplagrene må stoppe alle seks', 400, 420, C.last, 19)); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Semesteroppgaven: bjelkemodellen av A-rammen', 400, 50, 16, C.st, 'center', 500); const a = aramme(g, 300, 340, 1, {utenKrok:true}), mx = (a.S[0] + a.M[0])/2, my = (a.S[1] + a.M[1])/2;
+      alfa(g, inn(t, 14.2), ()=>{ sirkel(g, a.S[0], a.S[1], 12, null, C.last, 3); sirkel(g, a.M[0], a.M[1], 12, null, C.last, 3); txt(g, 'hengsel i sylinderen', 150, 225, 17, C.last); });
+      alfa(g, inn(t, 16.7), ()=>txt(g, '+ noden fri til å rotere', 150, 250, 17, C.last));
+      alfa(g, inn(t, 19), ()=>{ const a0 = t*5; bue(g, mx, my, 22, a0, a0 + 4.6, C.last, 4); txt(g, 'sylinderen spinner fritt', 610, 180, 20, C.last); txt(g, 'om sin egen akse', 610, 208, 16, C.st, 'center', 500); });
+      alfa(g, inn(t, 21.9), ()=>{ rekt(g, 470, 250, 280, 70, '#fff4f1', C.last, 2.5); txt(g, 'Feilmelding:', 610, 272, 15, C.last); txt(g, 'likningen har ingen løsning', 610, 298, 19, C.sv); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Taper', C.last); const u = ph(t, 27.3, 30.5), s = 16*u, x1 = 560 + 50*u, f = x=>1 - Math.exp(-(x - 180)/45), topp = [], bunn = [];
+      for(let i = 0; i <= 30; i++){ const x = 180 + (x1 - 180)*i/30; topp.push([x, 150 + s*f(x)]); bunn.push([x, 310 - s*f(x)]); }
+      rekt(g, 180, 150, 380, 160, null, C.gra, 1.5); sti(g, topp.concat(bunn.reverse()), C.st, 2.5, null, C.lys); fast(g, 180, 135, 325); pil(g, x1 + 8, 230, x1 + 70, 230, C.last, 4);
+      alfa(g, inn(t, 25.8), ()=>txt(g, 'For mye fastholding er også feil', 400, 60, 21, C.sv));
+      alfa(g, inn(t, 28.6), ()=>{ pil(g, 430, 120, 430, 150 + s - 4, C.bl, 2.5); pil(g, 430, 340, 430, 310 - s + 4, C.bl, 2.5); txt(g, 'platen vil trekke seg sammen på tvers', 430, 370, 17, C.bl); });
+      alfa(g, inn(t, 31.2), ()=>{ glod(g, 184, 154, 34); glod(g, 184, 306, 34); txt(g, 'kunstige', 95, 215, 17, C.last); txt(g, 'spenningstopper', 95, 238, 17, C.last); txt(g, 'i hjørnene', 95, 261, 17, C.last); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Semesteroppgaven: beinbolten i A-rammen', 400, 50, 16, C.st, 'center', 500); const sk = 0.55, y0 = 370;
+      alfa(g, inn(t, 37.6), ()=>{ rekt(g, 150, y0 - 363*sk, 90, 363*sk, C.bl); txt(g, '363 kNm', 195, y0 - 363*sk - 18, 22, C.bl); txt(g, 'gaffel', 195, y0 + 22, 18, C.sv); txt(g, 'holder igjen rotasjon', 195, y0 + 46, 14, C.st, 'center', 500); });
+      alfa(g, inn(t, 42.5), ()=>{ const h = 400*sk*ph(t, 42.6, 43.8); rekt(g, 330, y0 - h, 90, h, C.or); txt(g, '400 kNm', 375, y0 - 400*sk - 18, 22, C.or); txt(g, 'kuleledd', 375, y0 + 22, 18, C.sv); txt(g, 'fri rotasjon', 375, y0 + 46, 14, C.st, 'center', 500); });
+      linje(g, 120, y0, 450, y0, C.sv, 2.5); txt(g, 'moment midt på bjelken', 285, 95, 16, C.st, 'center', 500);
+      alfa(g, inn(t, 45.2), ()=>merke(g, '+ 10 %', 620, 190, C.last, 24));
+      alfa(g, inn(t, 46.4), ()=>txt(g, 'kreftene var uendret', 620, 250, 19, C.st)); },
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st);
+      alfa(g, inn(t, 49.1), ()=>txt(g, 'For hvert opplager:', 400, 90, 20, C.st)); alfa(g, inn(t, 50.8), ()=>txt(g, 'Hva holder igjen i virkeligheten?', 400, 140, 28, C.bl));
+      alfa(g, inn(t, 53.2), ()=>{ [[250, 'A', C.bl], [550, 'B', C.or]].forEach(q=>{ rekt(g, q[0] - 90, 215, 180, 100, C.hv, q[2], 3); txt(g, 'variant ' + q[1], q[0], 265, 21, q[2]); }); txt(g, 'usikker?', 400, 265, 18, C.st); });
+      alfa(g, inn(t, 55.6), ()=>merke(g, 'regn begge og vis forskjellen', 400, 380, C.gr, 20)); },
+  ];
+
+  // ---------- Laster ----------
+  const last = [
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); linje(g, 150, 300, 650, 300, C.st, 10); fast(g, 150, 250, 350); pil(g, 480, 170, 480, 290, C.last, 5);
+      alfa(g, inn(t, 1.1), ()=>{ merke(g, 'riktig sted', 200, 110, C.bl, 19); linje(g, 150, 340, 480, 340, C.bl, 2); linje(g, 480, 330, 480, 350, C.bl, 2); linje(g, 150, 330, 150, 350, C.bl, 2); });
+      alfa(g, inn(t, 2.5), ()=>{ merke(g, 'riktig størrelse', 400, 110, C.or, 19); txt(g, 'F', 505, 215, 26, C.last); });
+      alfa(g, inn(t, 4.2), ()=>{ merke(g, 'riktig retning', 610, 110, C.gr, 19); bue(g, 480, 170, 26, -PI*0.85, -PI*0.15, C.gr, 3); });
+      alfa(g, inn(t, 7.1), ()=>merke(g, 'her skjer de dyreste feilene', 400, 410, C.last, 20)); illustr(g); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Semesteroppgaven: kreftene fra A-rammen på lekteren', 400, 50, 16, C.st, 'center', 500);
+      txt(g, 'reaksjon på rammen', 200, 100, 18, C.st); sirkel(g, 200, 240, 9, C.hv, C.st, 3); pil(g, 200, 320, 200, 256, C.bl, 4.5); pil(g, 120, 240, 186, 240, C.bl, 4.5);
+      alfa(g, inn(t, 14.8), ()=>{ pil(g, 300, 240, 400, 240, C.sv, 3); txt(g, 'motsatt', 350, 215, 17, C.sv); txt(g, 'kraft på lekteren', 600, 100, 18, C.st); rekt(g, 480, 250, 240, 40, C.lys, C.st, 2.5); sirkel(g, 600, 250, 7, C.sv); });
+      alfa(g, inn(t, 18.9), ()=>{ pil(g, 600, 170, 600, 238, C.gr, 4.5); txt(g, 'vertikal: snudd', 600, 150, 17, C.gr); hake(g, 680, 150, 14, C.gr); });
+      alfa(g, inn(t, 20.6), ()=>{ pil(g, 520, 232, 586, 232, C.last, 4.5); txt(g, 'horisontal: ikke snudd', 600, 318, 17, C.last); kryss(g, 706, 318, 14); });
+      alfa(g, inn(t, 22.6), ()=>txt(g, 'moment på dekket: 392 kNm', 280, 390, 22, C.last));
+      alfa(g, inn(t, 24.4), ()=>txt(g, 'riktig: 829 kNm', 600, 390, 22, C.gr)); },
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); txt(g, 'Kontroll mot likevekt', 400, 50, 21, C.sv); const a = aramme(g, 280, 340, 1, {utenKrok:true}), dx = a.M[0] - a.S[0], dy = a.M[1] - a.S[1], n = Math.hypot(dx, dy), k = ((a.B[0] - a.S[0])*dx + (a.B[1] - a.S[1])*dy)/(n*n), F = [a.S[0] + k*dx, a.S[1] + k*dy];
+      alfa(g, inn(t, 28.5), ()=>{ pil(g, a.M[0] - 12, a.M[1] - 24, a.M[0] - 12 - dx/n*80, a.M[1] - 24 - dy/n*80, C.or, 4.5); txt(g, '689 kN', a.M[0] - 120, a.M[1] - 60, 20, C.or); });
+      alfa(g, inn(t, 30), ()=>{ linje(g, a.B[0], a.B[1], F[0], F[1], C.bl, 3, [6, 4]); txt(g, 'arm 1,20 m', F[0] - 6, F[1] - 26, 17, C.bl); });
+      alfa(g, inn(t, 28.5), ()=>txt(g, '689 kN × 1,20 m', 600, 150, 26, C.sv));
+      alfa(g, inn(t, 31.4), ()=>{ txt(g, '≈ 829 kNm', 600, 200, 32, C.gr); hake(g, 600, 250, 22, C.gr); });
+      alfa(g, inn(t, 32.9), ()=>{ txt(g, '392 kNm', 600, 320, 24, C.last); linje(g, 540, 320, 660, 320, C.last, 3.5); txt(g, 'slik ble feilen funnet', 600, 356, 16, C.st, 'center', 500); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Antar'); const plate = x=>{ rekt(g, x, 270, 280, 50, C.lys, C.st, 2.5); nett(g, x, 270, 280, 50, 14, 2, C.bl, 1); };
+      plate(60); alfa(g, inn(t, 37.1), ()=>{ pil(g, 200, 170, 200, 264, C.last, 5); txt(g, 'punktlast i én node', 200, 140, 19, C.last); });
+      alfa(g, inn(t, 38.7), ()=>{ glod(g, 200, 276, 34); txt(g, 'σ → ∞', 200, 360, 26, C.last); kryss(g, 200, 405, 18); });
+      alfa(g, inn(t, 40.9), ()=>{ plate(460); for(let i = 0; i < 6; i++) pil(g, 550 + i*20, 205, 550 + i*20, 264, C.gr, 3); rekt(g, 545, 264, 110, 6, C.gr); txt(g, 'fordelt på en flate', 600, 140, 19, C.gr); });
+      alfa(g, inn(t, 43.1), ()=>{ txt(g, 'som ligner den virkelige kontaktflaten', 600, 360, 17, C.gr); hake(g, 600, 405, 18, C.gr); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Tjener', C.gr); const stav = (y, fordelt)=>{ rekt(g, 180, y, 440, 70, '#cfe3f5', C.st, 2.5); fast(g, 620, y - 12, y + 82, 1);
+        if(fordelt){ g.save(); const lg = g.createLinearGradient(180, 0, 300, 0); lg.addColorStop(0, 'rgba(46,139,87,0.5)'); lg.addColorStop(1, 'rgba(46,139,87,0)'); g.fillStyle = lg; g.fillRect(181, y + 1, 119, 68); g.restore(); for(let i = 0; i < 4; i++) pil(g, 176, y + 10 + i*17, 116, y + 10 + i*17, C.gr, 3); }
+        else { glod(g, 190, y + 35, 60); rekt(g, 130, y + 1, 49, 68, '#fafbfc'); linje(g, 180, y, 180, y + 70, C.st, 2.5); pil(g, 176, y + 35, 96, y + 35, C.last, 5); } };
+      stav(110, false); stav(260, true); txt(g, 'punktlast', 110, 96, 16, C.last); txt(g, 'fordelt', 110, 246, 16, C.gr);
+      alfa(g, inn(t, 45.4), ()=>{ rekt(g, 350, 100, 250, 240, null, C.bl, 2.5); txt(g, 'et stykke unna: samme spenning', 475, 365, 18, C.bl); });
+      alfa(g, inn(t, 47.5), ()=>merke(g, 'Saint-Venants prinsipp', 400, 60, C.bl, 20));
+      alfa(g, inn(t, 49.7), ()=>txt(g, 'bare størrelsen og plasseringen merkes langt borte', 400, 415, 18, C.sv)); illustr(g); },
+  ];
+
+  // ---------- Kontroll og dokumentasjon ----------
+  const dok = [
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); txt(g, 'Tre raske kontroller', 400, 70, 24, C.sv);
+      [['likevekt', 0.8], ['deformasjonen', 1.6], ['en uavhengig beregning', 2.4]].forEach((r, i)=>alfa(g, inn(t, r[1]), ()=>{ sirkel(g, 250, 150 + i*70, 22, C.bl); txt(g, String(i + 1), 250, 150 + i*70, 22, C.hv); txt(g, r[0], 295, 150 + i*70, 24, C.sv, 'left'); }));
+      alfa(g, inn(t, 4), ()=>merke(g, 'uten å se på en eneste spenning', 400, 400, C.gr, 19)); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, '1  Likevekt · bjelkemodellen av A-rammen', 400, 50, 17, C.st, 'center', 500); const a = aramme(g, 280, 330, 1);
+      alfa(g, inn(t, 11.6), ()=>{ pil(g, a.K[0], a.K[1] + 28, a.K[0], a.K[1] + 86, C.last, 4.5); txt(g, '159,4 kN', a.K[0] + 60, a.K[1] + 60, 19, C.last); txt(g, 'kroklast', a.K[0] + 60, a.K[1] + 82, 14, C.st, 'center', 500); });
+      alfa(g, inn(t, 13.5), ()=>{ pil(g, a.M[0] + 26, a.M[1] - 30, a.M[0] + 26, a.M[1] + 26, C.or, 4.5); txt(g, '22,0 kN', a.M[0] - 60, a.M[1] - 50, 19, C.or); txt(g, 'egenvekt', a.M[0] - 60, a.M[1] - 28, 14, C.st, 'center', 500); });
+      alfa(g, inn(t, 15.9), ()=>{ pil(g, a.B[0], a.B[1] + 70, a.B[0], a.B[1] + 12, C.gr, 4.5); pil(g, a.S[0], a.S[1] + 70, a.S[0], a.S[1] + 12, C.gr, 4.5); txt(g, 'vertikale reaksjoner', (a.B[0] + a.S[0])/2, a.B[1] + 90, 16, C.gr); });
+      alfa(g, inn(t, 13.5), ()=>txt(g, '159,4 + 22,0', 610, 150, 26, C.sv));
+      alfa(g, inn(t, 17.5), ()=>{ linje(g, 520, 176, 700, 176, C.sv, 2); txt(g, '= 181,4 kN', 610, 208, 30, C.gr); });
+      alfa(g, inn(t, 19.4), ()=>{ hake(g, 610, 262, 24, C.gr); txt(g, 'det stemmer', 610, 305, 18, C.gr); }); illustr(g); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, '2  Deformasjonen · spill av med overdrevet skala', 400, 50, 17, C.st, 'center', 500); const ox = 280, oy = 340, B = [ox, oy], T = [ox + 115, oy - 230], S = [ox - 150, oy];
+      const u = t < 31 ? 0.5 - 0.5*Math.cos((t - 21)*1.6) : mix(0.5 - 0.5*Math.cos(16), 1, ph(t, 31, 32.3)), T2 = [T[0] + 16*u, T[1] + 34*u], bein = k=>{ const p = []; for(let i = 0; i <= 20; i++){ const s = i/20; p.push([mix(B[0], T[0], s) + k*16*u*s*s + k*10*u*Math.sin(PI*s)*0.4, mix(B[1], T[1], s) + k*34*u*s*s]); } return p; };
+      rekt(g, ox - 200, oy, 250, 46, C.lys, C.st, 2.5); linje(g, B[0], B[1], T[0], T[1], C.gra, 3, [7, 5]); const Mp = bein(1)[11]; linje(g, S[0], S[1], Mp[0], Mp[1], C.or, 6); sti(g, bein(1), C.bl, 8); [B, S, Mp].forEach(p=>sirkel(g, p[0], p[1], 6, C.hv, C.st, 2.5));
+      alfa(g, inn(t, 27), ()=>{ txt(g, 'Beveger noe seg som det ikke skulle?', 610, 130, 18, C.sv); });
+      alfa(g, inn(t, 29.3), ()=>{ txt(g, 'Står noe stille som burde flytte seg?', 610, 162, 18, C.sv); });
+      alfa(g, inn(t, 32.5), ()=>{ pil(g, T[0] - 40, T[1], T[0] - 40, T2[1], C.last, 3); txt(g, '22 mm', T[0] - 84, T[1] + 18, 20, C.last); });
+      alfa(g, inn(t, 34.3), ()=>{ txt(g, '22 mm på 6,5 m', 600, 240, 24, C.bl); txt(g, 'omtrent L / 300', 600, 274, 18, C.st); });
+      alfa(g, inn(t, 35.6), ()=>{ hake(g, 600, 320, 22, C.gr); txt(g, 'rimelig', 600, 360, 18, C.gr); });
+      txt(g, 'deformasjonen er tegnet overdrevet', 790, 438, 12, C.gra, 'right', 500); },
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, '3  Uavhengig beregning · sylinderkraften i A-rammen', 400, 50, 17, C.st, 'center', 500);
+      rekt(g, 90, 140, 260, 170, C.hv, C.bl, 3); txt(g, 'programmet', 220, 175, 19, C.bl);
+      alfa(g, inn(t, 39.6), ()=>{ rekt(g, 450, 140, 260, 170, C.hv, C.or, 3); txt(g, 'egen, enkel rammeløser', 580, 175, 19, C.or); });
+      alfa(g, inn(t, 45), ()=>{ txt(g, '689 kN', 220, 245, 40, C.sv); txt(g, '689 kN', 580, 245, 40, C.sv); });
+      alfa(g, inn(t, 46.7), ()=>{ txt(g, '=', 400, 235, 44, C.gr); hake(g, 400, 370, 26, C.gr); }); },
+    (g, t)=>{ tag(g, 'Slik gjør du det', C.st); txt(g, 'Skriv ned det en annen trenger for å gjenta analysen', 400, 70, 20, C.sv);
+      [['program og versjon', 51.4], ['enheter', 53.7], ['materiale', 54.7], ['elementtype', 55.7], ['mesh', 56.8], ['laster', 57.9], ['opplagre', 58.8]].forEach((r, i)=>alfa(g, inn(t, r[1]), ()=>{ const x = i < 4 ? 130 : 450, y = 140 + (i < 4 ? i : i - 4)*52; hake(g, x, y, 14, C.gr); txt(g, r[0], x + 30, y, 22, C.sv, 'left'); }));
+      alfa(g, inn(t, 60.2), ()=>merke(g, 'forenklingene, med hva de koster', 400, 390, C.or, 21)); },
+  ];
+
+  // ---------- Registrering ----------
+  const seg = (id, tider, titler)=>M[id].map((tekst, i)=>S1(tider[i], titler[i], tekst));
+  VD.leggTil({id:'d-forenkling', forelder:'ideal', deler:[0, 1, 2], tittel:'Fra spørsmål til forenklet modell', steg:'Dybde', d:51.6, plakat:38, scener:forenkling, seg:seg('d-forenkling', [0, 8.64, 18.64, 30.64, 41.12], ['Start med spørsmålet', 'Følg lastveien', 'Første forsøk: alt med', 'Forenklingen: fotavtrykk', 'Kompromisset']),
+    oppg:'Hvordan går du fra en virkelig konstruksjon til en forenklet modell? Bruk fundamentet på lekteren som eksempel.', stikk:['Start med spørsmålet: tåler dekket kreftene fra A-rammen?', 'Følg lastveien: krok, ramme, beinbolt og sylinderfeste, dekk', 'Første forsøk med alle småplatene ga 1716 MPa i et skarpt platekryss, og tallet steg med finere mesh', 'Fundamentet ble erstattet av et fotavtrykk med kreftene satt rett på', 'Tapt: spenningene i selve fundamentet', 'Si hva du har fjernet, hvorfor, og hva det koster']});
+  VD.leggTil({id:'d-hand', forelder:'ideal', deler:[4], tittel:'Håndoverslag: tre ekte eksempler', steg:'Dybde', d:52.48, plakat:28.5, scener:hand, seg:seg('d-hand', [0, 4.88, 18.72, 32.72, 43.04], ['Fasiten du lager selv', 'Lekteren som hul bjelke', 'Plate med hull: tabellverdi', 'A-rammen: likevekt', 'Hvor godt må det treffe?']),
+    oppg:'Hva er et håndoverslag, og hvordan brukte du det i øvingene og semesteroppgaven?', stikk:['Lages før programmet får si noe', 'Lekteren: M = 112 000 kNm, σ = M / W ≈ 133 MPa', 'Plate med hull: nominell spenning × formfaktor 2,3 = 461 MPa, elementanalysen ga 465 MPa', 'A-rammen: momentlikevekt om beinbolten ga ca. 700 kN, programmet 689 kN', 'Overslaget skal gi riktig størrelsesorden', 'Stort avvik: mistenk modellen først']});
+  VD.leggTil({id:'d-solid', forelder:'element', deler:[3], tittel:'Solidelementer: når, pris og fallgruver', steg:'Dybde', d:53.28, plakat:11.5, scener:solid, seg:seg('d-solid', [0, 6.32, 17.12, 29.68, 44], ['Når bruker du solid?', 'Flensen på A-rammen', 'Prisen er regnetid', 'Skjøten mot skall og bjelke', 'Elementkvalitet']),
+    oppg:'Når velger du solidelementer, hva koster det, og hva må du passe på i overgangen til skall eller bjelke?', stikk:['Massive deler der spenningen varierer i alle tre retninger', 'Flensen på A-rammen: tykke plater, bolter og kontakt som kan åpne seg', 'Halvert elementstørrelse gir ca. åtte ganger så mange elementer', 'Modeller bare detaljen med solid, hent kreftene fra bjelkemodellen', 'En solidnode har ingen rotasjoner: skall eller bjelke rett på blir et hengsel', 'Overfør momentet som kraftpar eller fordelt over en flate', 'Heksaedre og kvadratiske tetraedre er gode, lineære tetraedre er for stive']});
+  VD.leggTil({id:'d-opplager', forelder:'rand', deler:[1, 2], tittel:'Opplagre: for lite, for mye og riktig', steg:'Dybde', d:56.72, plakat:22.5, scener:opplager, seg:seg('d-opplager', [0, 8.96, 24.32, 34.16, 48.24], ['Seks bevegelser må stoppes', 'For lite: sylinderen som spant', 'For mye: låst kant', 'Gaffel eller kuleledd', 'Spørsmålet du stiller']),
+    oppg:'Hva skjer med for få og for mange fastholdinger, og hvordan velger du opplager? Bruk A-rammen som eksempel.', stikk:['Et legeme har seks stivlegemebevegelser: tre forskyvninger og tre rotasjoner', 'Mangler én, finnes ingen løsning. A-rammen: hengslet sylinder med fri node kunne spinne om egen akse', 'For mye: en helt låst kant hindrer tverrkontraksjon og gir kunstige spenningstopper i hjørnene', 'Beinbolten som gaffel: 363 kNm. Som kuleledd: 400 kNm (+10 %), kreftene uendret', 'Spør hva som holder igjen i virkeligheten', 'Usikker: regn begge variantene og vis forskjellen']});
+  VD.leggTil({id:'d-last', forelder:'rand', deler:[3], tittel:'Laster: sted, størrelse og retning', steg:'Dybde', d:53.68, plakat:31.8, scener:last, seg:seg('d-last', [0, 9.44, 25.6, 35.2, 44.28], ['Tre ting må stemme', 'Fortegnsfeilen på lekteren', 'Funnet med likevekt', 'Punktlast eller fordelt', 'Saint-Venants prinsipp']),
+    oppg:'Hva må du kontrollere når du setter på laster, og hva sier Saint-Venants prinsipp?', stikk:['Lasten skal ha riktig sted, størrelse og retning', 'Kraft på lekteren er det motsatte av opplagerreaksjonen i rammen', 'Horisontalkraften ble ikke snudd: 392 kNm på dekket i stedet for 829 kNm', 'Funnet ved likevektskontroll: 689 kN × 1,20 m ≈ 829 kNm', 'Punktlast i én node gir uendelig spenning: fordel den på en flate som ligner kontaktflaten', 'Saint-Venant: et stykke unna merkes bare størrelsen og plasseringen']});
+  VD.leggTil({id:'d-dok', forelder:'kontroll', deler:[1, 2], tittel:'Tre kontroller og hva du dokumenterer', steg:'Dybde', d:62.48, plakat:19.8, scener:dok, seg:seg('d-dok', [0, 6.72, 20.6, 37.12, 47.84], ['Tre raske kontroller', 'Én: likevekt', 'To: deformasjonen', 'Tre: uavhengig beregning', 'Dokumentasjonen']),
+    oppg:'Hvilke kontroller gjør du før du ser på spenningene, og hva skal dokumentasjonen inneholde?', stikk:['Likevekt: 159,4 kN kroklast + 22,0 kN egenvekt = 181,4 kN vertikal reaksjon', 'Deformasjon: spill av med overdrevet skala. Lastpunktet sank 22 mm på 6,5 m', 'Uavhengig beregning: egen rammeløser ga 689 kN i sylinderen, samme som programmet', 'Dokumenter program og versjon, enheter, materiale, elementtype, mesh, laster og opplagre', 'Og forenklingene, med hva de koster']});
+  // Deler i oversiktsvideoene som ellers ikke ville fått en anbefalt dybdevideo.
+  [['rand', 0, 'd-opplager'], ['los', 0, 'd-stivhet'], ['los', 2, 'd-spenning'], ['kontroll', 0, 'd-dok']].forEach(k=>{ const v = VD.liste.find(x=>x.id === k[0]); if(v && v.seg[k[1]] && !v.seg[k[1]].dyp) v.seg[k[1]].dyp = k[2]; });
+})();
