@@ -204,3 +204,12 @@ Knappene for modellene er gjort kompakte, og beskrivelsen av den valgte modellen
 ## Se og forstå: skarpt hjørne mot radius (08.12)
 
 Singularitetsmodellen kan nå regnes med hjørnet avrundet til radius 100 mm. To nye steg og et valg under modellen. Tabellen viser begge side om side: skarpt hjørne gir 133, 171, 229 og 311 MPa for elementer på 200, 100, 50 og 25 mm, med radius gir det 111, 157, 189 og 209 MPa. Økningen vokser for det skarpe hjørnet og avtar med radius.
+
+## Se og forstå: delt inn i temaer, med animasjonene fra Huskerommet (08.12)
+
+«Se og forstå» åpner nå på en oversikt med seks temaer, de samme som rommene i Huskerommet: idealisering, elementvalg, mesh, laster og randbetingelser, løsning og resultatkontroll. Velger du et tema, ser du bare det som hører til:
+
+- 3D-modellene for temaet (to til fire per tema, noen modeller ligger under flere temaer).
+- De fem animasjonene fra det tilsvarende rommet i Huskerommet (`huskerom_anim.js`), med punktene og huskeknaggen fra `huskerom.js`. De går i sløyfe og kan pauses og startes på nytt.
+
+Fra oversikten kan du også åpne alle ni 3D-modellene samlet. Temaene og hvilke modeller som hører til, står i listen `TEMAER` i `seforsta.js`. Filene til Huskerommet er ikke endret, de bare leses.
