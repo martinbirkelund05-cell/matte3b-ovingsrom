@@ -1777,7 +1777,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '08.12 kl. 14.00';
+const APP_VER = '08.12 kl. 14.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -4042,7 +4042,7 @@ function puggInfo(q){
   const siste = h[h.length-1]; let rekke = 0, forrige = Infinity;
   for(let k=h.length-1; k>=0; k--){ const r = h[k]; if(!(r[1]===1 && !r[3] && !r[4])) break; if(forrige - r[0] > 6e5){ rekke++; } forrige = r[0]; }   // riktige med under 10 min mellomrom teller som én
   if(!siste[1]) return {st:'feil', rekke:0, due:siste[0], n:h.length, sist:siste[0]};
-  if(!rekke) return {st:'lærer', rekke:0, due:siste[0] + 6e5, n:h.length, sist:siste[0]};
+  if(!rekke) return {st:'lærer', rekke:0, due:siste[0] + 2*36e5, n:h.length, sist:siste[0]};   // delvis riktig: tilbake om to timer
   const tilEks = (pd(FAG.fem.exam).getTime() + 9*36e5 - siste[0]) / 864e5;
   const dager = Math.min(PUGG_INT[Math.min(rekke, 4)], Math.max(0.4, tilEks/2));   // alt repeteres minst én gang til før muntlig
   return {st: rekke>=2 ? 'kan' : 'lærer', rekke, due: siste[0] + dager*864e5, n:h.length, sist:siste[0]};
@@ -4050,23 +4050,29 @@ function puggInfo(q){
 function puggTall(qs){ const now = Date.now(), t = {n:qs.length, ny:0, feil:0, laerer:0, kan:0, forfalt:0};
   qs.forEach(q=>{ const i = puggInfo(q); if(i.st==='ny') t.ny++; else if(i.st==='feil'){ t.feil++; t.forfalt++; } else { if(i.st==='kan') t.kan++; else t.laerer++; if(i.due<=now) t.forfalt++; } }); return t; }
 function puggIDag(){ const m = pd(todayStr()).getTime(); let n = 0, ok = 0; puggQs().forEach(q=>{ const a = STATE.attempts[fieldKey(q.id, q.fields[0].i)]; ((a && a.hist) || []).forEach(r=>{ if(r[0]>=m && r[2]==='pugg'){ n++; if(r[1]) ok++; } }); }); return {n, ok}; }
-// Køen: bom først, så forfalte repetisjoner, så nye kort. Nye kort hentes ett og ett fra hvert tema (tyngste tema først), og rekkefølgen
-// flettes slik at to kort på rad helst ikke er fra samme tema.
+// Køen: så lenge det finnes kort du ikke har sett, er minst halve runden nye kort. Resten er bom (høyst 30 %) og forfalte repetisjoner.
+// Kort du svarte på for under en halvtime siden, hviler til neste runde, og bom og repetisjoner trekkes i litt ulik rekkefølge hver gang,
+// slik at to runder på rad ikke blir like. Nye kort hentes ett og ett fra hvert tema (tyngste tema først), og rekkefølgen flettes slik at
+// to kort på rad helst ikke er fra samme tema.
 function puggKo(modus, tema, n, qids){
   const now = Date.now(), flett = L => { const ut = []; const r = L.slice(); while(r.length){ const f = ut[ut.length-1]; let k = r.findIndex(q=>!f || (q.topic!==f.topic && puggKind(q)!==puggKind(f))); if(k<0) k = r.findIndex(q=>!f || q.topic!==f.topic); if(k<0) k = 0; ut.push(r.splice(k,1)[0]); } return ut; };
   if(qids) return flett(qids.map(id=>QBY[id]).filter(q=>q && puggbar(q))).map(q=>q.id);
   const pool = puggQs().filter(q=>(modus==='bland' || puggKind(q)===modus) && (!tema || tema==='alle' || q.topic===tema)), I = new Map(pool.map(q=>[q.id, puggInfo(q)]));
-  const feil = pool.filter(q=>I.get(q.id).st==='feil').sort((a,b)=>I.get(a.id).due - I.get(b.id).due);
-  const rep = pool.filter(q=>{ const i = I.get(q.id); return i.st!=='ny' && i.st!=='feil' && i.due<=now; }).sort((a,b)=>I.get(a.id).due - I.get(b.id).due);
+  const HVILE = 18e5, hviler = q=>now - (I.get(q.id).sist || 0) < HVILE, slump = new Map(pool.map(q=>[q.id, Math.random()]));
+  const eldst = (a,b)=>(I.get(a.id).due + slump.get(a.id)*36e5) - (I.get(b.id).due + slump.get(b.id)*36e5);   // eldst først, men med opptil en times slingring
+  const feil = pool.filter(q=>I.get(q.id).st==='feil' && !hviler(q)).sort(eldst);
+  const rep = pool.filter(q=>{ const i = I.get(q.id); return i.st!=='ny' && i.st!=='feil' && i.due<=now && !hviler(q); }).sort(eldst);
   const perT = {}; pool.filter(q=>I.get(q.id).st==='ny').forEach(q=>(perT[q.topic] = perT[q.topic] || []).push(q));
   const tn = Object.keys(perT).sort((a,b)=>((TOPICS[b]||{}).vekt||0) - ((TOPICS[a]||{}).vekt||0)), nye = [];
   tn.forEach((t, j)=>{ const g = {kort:[], mc:[], skriv:[]}; perT[t].forEach(q=>g[puggKind(q)].push(q)); const ut = [], rk = ['kort','mc','skriv']; for(let k=0;k<j%3;k++) rk.push(rk.shift());   // i hvert tema veksler formene, og temaene starter på hver sin form
     while(g.kort.length || g.mc.length || g.skriv.length) rk.forEach(k=>{ if(g[k].length) ut.push(g[k].shift()); }); perT[t] = ut; });
   while(tn.some(t=>perT[t].length)) tn.forEach(t=>{ if(perT[t].length) nye.push(perT[t].shift()); });
-  const valgt = feil.slice(0, n); const nRep = Math.max(0, Math.min(rep.length, nye.length ? Math.round(n*0.7) - valgt.length : n - valgt.length));
-  valgt.push(...rep.slice(0, nRep)); valgt.push(...nye.slice(0, n - valgt.length)); valgt.push(...rep.slice(nRep, nRep + n - valgt.length));
-  if(valgt.length < n){ const tatt = new Set(valgt.map(q=>q.id));   // ingenting mer er forfalt: ta det som forfaller først (ekstra runde)
-    valgt.push(...pool.filter(q=>!tatt.has(q.id)).sort((a,b)=>I.get(a.id).due - I.get(b.id).due).slice(0, n - valgt.length)); }
+  const nNye = Math.min(nye.length, Math.max(Math.ceil(n*0.5), n - feil.length - rep.length)), plass = n - nNye;
+  const nFeil = Math.min(feil.length, Math.max(Math.round(n*0.3), plass - rep.length)), nRep = Math.min(rep.length, plass - nFeil);
+  const valgt = feil.slice(0, nFeil).concat(rep.slice(0, nRep), nye.slice(0, nNye));
+  valgt.push(...feil.slice(nFeil, nFeil + n - valgt.length)); valgt.push(...rep.slice(nRep, nRep + n - valgt.length));
+  if(valgt.length < n){ const tatt = new Set(valgt.map(q=>q.id));   // ingenting mer er forfalt: ta det du har sett færrest ganger og ikke nettopp svarte på
+    valgt.push(...pool.filter(q=>!tatt.has(q.id)).sort((a,b)=>(hviler(a) - hviler(b)) || (I.get(a.id).n - I.get(b.id).n) || eldst(a,b)).slice(0, n - valgt.length)); }
   return flett(valgt).map(q=>q.id);
 }
 async function puggStart(o){ o = o || {}; const inst = puggInst(), modus = o.modus || inst.modus, tema = o.tema || inst.tema, n = o.n || inst.n;
@@ -4104,7 +4110,7 @@ function renderFemPugg(main){
   <div class="card pg-hero" style="--fc:${F.farge}">
     <div class="small muted">Neste runde · ${esc(PUGG_MODI[inst.modus])}${inst.tema!=='alle'?' · '+esc(shortTopic(TOPICS[inst.tema].navn)):''}</div>
     <h1 style="margin:2px 0 6px">${esc(hva)}</h1>
-    <p class="small muted" style="margin:0 0 12px">Du svarer før du ser fasiten. Kort du bommer på, kommer igjen i samme runde, og deretter med økende mellomrom fram til muntlig.</p>
+    <p class="small muted" style="margin:0 0 12px">Du svarer før du ser fasiten. Minst halve runden er kort du ikke har sett før. Kort du bommer på, kommer igjen én gang senere i runden, og deretter med økende mellomrom fram til muntlig.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary big" id="pg-start">Start runde</button><span class="small muted">${Math.min(inst.n, pool.length)} kort · ca. ${fmtMin(Math.max(5, Math.round(Math.min(inst.n, pool.length)*1.3/5)*5))}</span></div>
     <div class="pg-ctl"><span class="small muted">Form</span>${Object.entries(PUGG_MODI).map(([k,v])=>`<button class="chip ${inst.modus===k?'on':''}" data-pg-modus="${k}">${v}</button>`).join('')}</div>
     <div class="pg-ctl"><span class="small muted">Lengde</span>${[10,20,30,50].map(k=>`<button class="chip ${inst.n===k?'on':''}" data-pg-n="${k}">${k} kort</button>`).join('')}</div>
@@ -4127,7 +4133,7 @@ function renderFemPugg(main){
     <ul style="margin:0;padding-left:20px">
       <li><strong>Hent fram svaret selv.</strong> Du svarer før fasiten vises. Å teste seg selv er den studieteknikken som har best dokumentert effekt, sammen med fordelt repetisjon (Dunlosky m.fl. 2013).</li>
       <li><strong>Repetisjon med økende mellomrom.</strong> Et kort du klarer, kommer igjen etter ca. 10 timer, så 1, 2 og 4 dager. Mellomrommene er kortet ned slik at alt repeteres minst én gang til før muntlig.</li>
-      <li><strong>Bom kommer igjen til du klarer det.</strong> Et kort du bommer på, legges inn igjen noen kort senere i samme runde, og regnes først som «sitter» når du har klart det to ganger med pause mellom (successive relearning, Rawson og Dunlosky).</li>
+      <li><strong>Bom kommer igjen til du klarer det.</strong> Et kort du bommer på, legges inn igjen én gang senere i samme runde, hviler en halvtime, og regnes først som «sitter» når du har klart det to ganger med pause mellom (successive relearning, Rawson og Dunlosky).</li>
       <li><strong>Blandede temaer og former.</strong> Rundene veksler mellom temaer og mellom flashcards, flervalg og innskriving. Det føles tyngre enn å ta ett tema om gangen, men gir bedre hukommelse og trener deg i å kjenne igjen hva et spørsmål handler om.</li>
       <li><strong>Forklaring med en gang.</strong> Flervalg forklarer hvorfor alternativet du valgte er feil, ikke bare hva som er riktig.</li>
       <li><strong>Skriv først, se fasiten etterpå.</strong> På flashcards skriver du svaret med egne ord, sammenligner med fasiten og velger hva du eventuelt bommet på. Lysbilder fra kilden vises først etter at du har svart.</li><li><strong>Forklar høyt.</strong> Eksamen er muntlig. Bruk Prøvemuntlig når kortene sitter.</li>
@@ -4176,7 +4182,7 @@ function puggKort(main){
   const logg = async (ok, del)=>{ if(C.ferdig) return; C.ferdig = true; C.ok = ok; C.del = !!del;
     await recordAttempt(q, f, {ok, mode:'pugg', hint:!!del, fasit:false});
     if(!P.svar.some(s=>s.q===q.id)) P.svar.push({q:q.id, ok: ok && !del, del:!!del});
-    if((!ok || del) && (P.om[q.id]||0) < 2){ P.om[q.id] = (P.om[q.id]||0) + 1; P.ko.splice(Math.min(P.ko.length, P.i + 4), 0, q.id); } };
+    if(!ok && !P.om[q.id]){ P.om[q.id] = 1; P.ko.splice(Math.min(P.ko.length, P.i + 7), 0, q.id); } };   // bom kommer igjen én gang i runden, sju kort senere. Delvis riktig tas i en senere runde.
   const visFb = (cls, html)=>{ fb.hidden = false; fb.className = 'pg-fb '+cls; fb.innerHTML = html + figEtter + puggKilde(q) + videre; typeset(fb); $('#pg-neste').onclick = neste; $('#pg-neste').focus(); };
   if(kind==='mc'){
     sv.querySelectorAll('.pg-opt').forEach(b=>b.onclick = async ()=>{ if(C.ferdig) return; const k = +b.dataset.k, ok = k===f.ans;
