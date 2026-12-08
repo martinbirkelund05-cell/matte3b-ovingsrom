@@ -172,7 +172,8 @@ window.SeForsta = (function(){
 @media(max-width:600px){.sf-topp button span{display:none}.sf-topp button{padding:6px 10px}.sf-3d{height:340px !important}}
 .sf-3d{position:relative;height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#d5dbe1);background:#eef2f6}.sf-3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .sf-skala{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border-radius:8px;padding:6px 8px;font-size:12px}.sf-skala i{display:block;width:150px;height:10px;border-radius:3px;background:linear-gradient(90deg,#2b4fd8,#23b5d3,#4fc45a,#f2d13c,#e0452b);margin:3px 0}
-.sf-skala div{display:flex;justify-content:space-between}.sf-hint{position:absolute;right:10px;top:8px;font-size:12px;color:#5b6570;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 7px}
+.sf-skala div{display:flex;justify-content:space-between}.sf-visk{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:2}.sf-visk button{font:inherit;font-size:13.5px;min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line,#d5dbe1);background:rgba(255,255,255,.94);border-radius:8px;cursor:pointer;color:#1b1f24}.sf-visk button:hover{background:#fff;border-color:#1971c2}.sf-visk button.on{background:#1971c2;border-color:#1971c2;color:#fff}@media(max-width:600px){.sf-hint{display:none}}
+.sf-hint{position:absolute;right:10px;top:8px;font-size:12px;color:#5b6570;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 7px}
 .sf-styr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.sf-styr button{font:inherit;border:1px solid var(--line,#d5dbe1);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}.sf-styr button.pri{background:#1971c2;border-color:#1971c2;color:#fff;font-weight:600;min-width:104px}
 .sf-styr select{font:inherit;font-size:13px;padding:3px 4px;border-radius:6px;border:1px solid var(--line,#d5dbe1);background:#fff}.sf-styr label{font-size:13px;color:#3b444d;display:flex;gap:5px;align-items:center}.sf-prikker{display:flex;gap:5px;margin-left:auto}.sf-prikker button{width:26px;height:26px;padding:0;border-radius:50%;font-size:12px}.sf-prikker button.on{background:#1b1f24;color:#fff;border-color:#1b1f24}
 .sf-tekst h3{margin:0 0 6px}.sf-tekst p{margin:0 0 10px;line-height:1.5}.sf-si{background:#fff9db;border-left:4px solid #f08c00;padding:8px 10px;border-radius:6px;font-size:14.5px}
@@ -216,7 +217,7 @@ window.SeForsta = (function(){
     const T0 = TEMAER.find(t => t.id === tema), LISTE = T0 ? T0.modeller.map(id => SCENER.find(s => s.id === id)).filter(Boolean) : SCENER, rom = T0 && window.HUSKEROM ? window.HUSKEROM.rom.find(r => r.id === T0.id) : null;
     main.innerHTML = `<p style="margin:0 0 6px"><button class="sf-lenke" id="sf-tilbake">‹ Alle temaer</button></p><h1 style="margin-bottom:4px">${T0 ? T0.navn : 'Alle 3D-modellene'}</h1><p class="muted" style="margin:0 0 14px">${T0 ? T0.ing + ' ' : ''}3D-modellene spilles av steg for steg. Dra i modellen for å snu den, og rull for å zoome. Noen bruker håndformler, andre regnes med en liten elementløser her i nettleseren. Ingen av tallene er hentet fra Ansys.</p>
       <div class="sf-topp">${LISTE.map((s, i) => `<button data-s="${i}"><strong>${s.navn}</strong><span>${s.kort}</span></button>`).join('')}</div>
-      <p class="muted small" id="sf-kort" style="margin:-4px 0 10px"></p><div class="sf-flate"><div><div class="sf-3d" id="sf-3d"><div class="sf-hint">dra for å snu · rull for å zoome</div><div class="sf-skala" id="sf-skala"><div><span>lav</span><span>spenning</span><span>høy</span></div><i></i></div></div>
+      <p class="muted small" id="sf-kort" style="margin:-4px 0 10px"></p><div class="sf-flate"><div><div class="sf-3d" id="sf-3d"><div class="sf-hint">dra: snu · høyreklikk eller shift + dra: flytt · rull: zoom · dobbeltklikk: nullstill</div><div class="sf-visk" id="sf-visk"><button data-k="flytt" title="Dra snur figuren. Trykk for å flytte i stedet.">⟳ Snur</button><button data-k="inn" title="Zoom inn">+</button><button data-k="ut" title="Zoom ut">−</button><button data-k="null" title="Tilbake til utgangsvisningen">Nullstill</button></div><div class="sf-skala" id="sf-skala"><div><span>lav</span><span>spenning</span><span>høy</span></div><i></i></div></div>
         <div class="sf-styr"><button class="pri" id="sf-spill">▶ Spill av</button><button id="sf-forr">‹ Forrige</button><button id="sf-neste">Neste ›</button><div class="sf-prikker" id="sf-prikker"></div></div>
         <div class="sf-styr"><label>Deformasjon <input type="range" id="sf-skalering" min="0" max="2" step="0.1" value="1"></label><label id="sf-modusl">Spenning vist <select id="sf-modus"><option value="elem">per element</option><option value="node">glattet i nodene</option></select></label></div><div class="sf-styr" id="sf-ekstra"></div></div>
         <div class="card sf-tekst" style="margin:0"><h3 id="sf-t"></h3><p id="sf-x"></p><div class="sf-si"><span class="small muted">Slik kan du si det på muntlig</span><div id="sf-si"></div></div><table class="sf-tall" id="sf-tall"></table></div></div>`;
@@ -224,15 +225,17 @@ window.SeForsta = (function(){
     let renderer; try{ renderer = new T.WebGLRenderer({antialias:true}); }catch(_){ el.innerHTML = '<p style="padding:20px">Nettleseren får ikke startet 3D-visning (WebGL).</p>'; return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); el.insertBefore(renderer.domElement, el.firstChild);
     const scene = new T.Scene(); scene.background = new T.Color(0xeef2f6); scene.add(new T.HemisphereLight(0xffffff, 0xc4ccd4, 2.1)); const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(4, 9, 7); scene.add(sol);
-    const kamera = new T.PerspectiveCamera(40, 1, .1, 200), ctx = {scene, skala:1, modus:'elem'}, kam = {mal:new T.Vector3(), r:15, az:.5, el:.3};
+    const kamera = new T.PerspectiveCamera(40, 1, .1, 200), ctx = {scene, skala:1, modus:'elem'}, kam = {mal:new T.Vector3(), r:15, az:.5, el:.3}, naa = {mal:new T.Vector3(), r:15, az:.5, el:.3}, hjem = {mal:[0, 0, 0], r:15, az:.5, el:.3};   // kam er dit kameraet skal, naa er der det er (glir etter)
     let sc = null, inn = null, si = -1, steg = 0, v = {}, mal = {}, spiller = false, ventet = 0, forrige = 0, lever = true, tallTid = 0, sistInfo = '', stegKam = false;
-    const settKam = () => { const ce = Math.cos(kam.el); kamera.position.set(kam.mal.x + kam.r * Math.sin(kam.az) * ce, kam.mal.y + kam.r * Math.sin(kam.el), kam.mal.z + kam.r * Math.cos(kam.az) * ce); kamera.lookAt(kam.mal); };
+    const settKam = dt => { const u = dt == null ? 1 : 1 - Math.exp(-dt * 14); naa.mal.lerp(kam.mal, u); naa.r += (kam.r - naa.r) * u; naa.az += (kam.az - naa.az) * u; naa.el += (kam.el - naa.el) * u;
+      const ce = Math.cos(naa.el); kamera.position.set(naa.mal.x + naa.r * Math.sin(naa.az) * ce, naa.mal.y + naa.r * Math.sin(naa.el), naa.mal.z + naa.r * Math.cos(naa.az) * ce); kamera.lookAt(naa.mal); };
+    const tilKam = (k, straks) => { hjem.mal = k.mal.slice(); hjem.r = k.r; hjem.az = k.az; hjem.el = k.el; kam.mal.set(...k.mal); kam.r = k.r; kam.el = k.el; kam.az = k.az + Math.round((naa.az - k.az) / (2 * Math.PI)) * 2 * Math.PI; if(straks){ naa.az = kam.az = k.az; settKam(); } };
     const str = () => { const w = el.clientWidth, h = el.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); };
     function visSteg(){ const s = sc.steg[steg]; mal = Object.assign({}, s.v); q('#sf-t').textContent = s.t; q('#sf-x').textContent = s.x; q('#sf-si').textContent = s.si;
       q('#sf-prikker').innerHTML = sc.steg.map((_, i) => `<button data-i="${i}" class="${i === steg ? 'on' : ''}" title="${sc.steg[i].t}">${i + 1}</button>`).join(''); q('#sf-prikker').querySelectorAll('button').forEach(b => b.onclick = () => { stoppSpill(); steg = +b.dataset.i; visSteg(); });
-      if(s.cfg && inn.settCfg) inn.settCfg(s.cfg); if(s.kam || stegKam){ const k = s.kam || sc.kam; kam.mal.set(...k.mal); kam.r = k.r; kam.az = k.az; kam.el = k.el; stegKam = !!s.kam; } q('#sf-forr').disabled = steg === 0; q('#sf-neste').disabled = steg === sc.steg.length - 1; ventet = 0; }
+      if(s.cfg && inn.settCfg) inn.settCfg(s.cfg); if(s.kam || stegKam){ tilKam(s.kam || sc.kam); stegKam = !!s.kam; } q('#sf-forr').disabled = steg === 0; q('#sf-neste').disabled = steg === sc.steg.length - 1; ventet = 0; }
     function velg(i){ if(inn){ inn.fjern(); } for(let k = scene.children.length - 1; k >= 0; k--){ const o = scene.children[k]; if(!o.isLight) scene.remove(o); }
-      si = i; sc = LISTE[i]; steg = 0; v = Object.assign({}, sc.start); inn = sc.bygg(T, ctx); kam.mal.set(...sc.kam.mal); kam.r = sc.kam.r; kam.az = sc.kam.az; kam.el = sc.kam.el;
+      si = i; sc = LISTE[i]; steg = 0; v = Object.assign({}, sc.start); inn = sc.bygg(T, ctx); tilKam(sc.kam, true);
       main.querySelectorAll('.sf-topp button[data-s]').forEach((b, k) => b.classList.toggle('on', k === i)); q('#sf-kort').textContent = sc.kort + '.'; const farger = sc.steg.some(s => s.v.farge); q('#sf-skala').style.display = farger ? '' : 'none'; q('#sf-modusl').style.display = farger && !sc.utenModus ? '' : 'none';
       q('#sf-ekstra').innerHTML = inn.kontroller ? inn.kontroller() : ''; if(inn.bind) inn.bind(q('#sf-ekstra'), stoppSpill); visSteg(); }
     const stoppSpill = () => { spiller = false; q('#sf-spill').textContent = '▶ Spill av'; };
@@ -240,18 +243,29 @@ window.SeForsta = (function(){
     q('#sf-forr').onclick = () => { stoppSpill(); if(steg > 0){ steg--; visSteg(); } }; q('#sf-neste').onclick = () => { stoppSpill(); if(steg < sc.steg.length - 1){ steg++; visSteg(); } };
     q('#sf-skalering').oninput = e => { ctx.skala = +e.target.value; }; q('#sf-modus').onchange = e => { ctx.modus = e.target.value; };
     main.querySelectorAll('.sf-topp button[data-s]').forEach(b => b.onclick = () => { stoppSpill(); velg(+b.dataset.s); });
-    const c = renderer.domElement; let dra = null;
-    c.addEventListener('pointerdown', e => { dra = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
-    c.addEventListener('pointermove', e => { if(!dra) return; kam.az -= (e.clientX - dra[0]) * .008; kam.el = Math.max(-1.3, Math.min(1.4, kam.el + (e.clientY - dra[1]) * .008)); dra = [e.clientX, e.clientY]; });
-    const slipp = () => { dra = null; c.style.cursor = 'grab'; }; c.addEventListener('pointerup', slipp); c.addEventListener('pointercancel', slipp);
-    c.addEventListener('wheel', e => { e.preventDefault(); kam.r = Math.max(4, Math.min(60, kam.r * (e.deltaY > 0 ? 1.1 : .9))); }, {passive:false});
+    // Styring: dra snur, høyre museknapp / shift + dra / to fingre flytter, rull eller knip zoomer, dobbeltklikk nullstiller
+    const c = renderer.domElement, pek = new Map(); let flytt = false, knip = null;
+    const rMin = () => Math.max(1.2, hjem.r * .15), rMaks = () => Math.max(60, hjem.r * 4), zoom = f => { kam.r = Math.max(rMin(), Math.min(rMaks(), kam.r * f)); };
+    const panorer = (dx, dy) => { const m = 2 * naa.r * Math.tan(kamera.fov * Math.PI / 360) / (c.clientHeight || 400), h = new T.Vector3().setFromMatrixColumn(kamera.matrixWorld, 0), o = new T.Vector3().setFromMatrixColumn(kamera.matrixWorld, 1); kam.mal.addScaledVector(h, -dx * m).addScaledVector(o, dy * m); };
+    const snu = (dx, dy) => { kam.az -= dx * .006; kam.el = Math.max(-1.45, Math.min(1.45, kam.el + dy * .006)); };
+    const nullstill = () => { kam.mal.set(...hjem.mal); kam.r = hjem.r; kam.el = hjem.el; kam.az = hjem.az + Math.round((naa.az - hjem.az) / (2 * Math.PI)) * 2 * Math.PI; };
+    c.addEventListener('contextmenu', e => e.preventDefault());
+    c.addEventListener('pointerdown', e => { pek.set(e.pointerId, {x:e.clientX, y:e.clientY, pan:flytt || e.button === 2 || e.button === 1 || e.shiftKey}); try{ c.setPointerCapture(e.pointerId); }catch(_){} c.style.cursor = 'grabbing'; knip = null; if(e.button === 1) e.preventDefault(); });
+    c.addEventListener('pointermove', e => { const p = pek.get(e.pointerId); if(!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if(pek.size >= 2){ const [a, b] = [...pek.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; if(knip){ if(d > 0 && knip.d > 0) zoom(knip.d / d); panorer(mx - knip.x, my - knip.y); } knip = {d, x:mx, y:my}; return; }
+      if(p.pan) panorer(dx, dy); else snu(dx, dy); });
+    const slipp = e => { pek.delete(e.pointerId); knip = null; if(!pek.size) c.style.cursor = flytt ? 'move' : 'grab'; }; c.addEventListener('pointerup', slipp); c.addEventListener('pointercancel', slipp);
+    c.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; zoom(Math.exp(Math.max(-120, Math.min(120, d)) * (e.ctrlKey ? .008 : .0016))); }, {passive:false});
+    c.addEventListener('dblclick', nullstill);
+    const vk = q('#sf-visk'); if(vk){ vk.querySelector('[data-k=inn]').onclick = () => zoom(.8); vk.querySelector('[data-k=ut]').onclick = () => zoom(1.25); vk.querySelector('[data-k=null]').onclick = nullstill;
+      const fb = vk.querySelector('[data-k=flytt]'); fb.onclick = () => { flytt = !flytt; fb.classList.toggle('on', flytt); fb.textContent = flytt ? '✥ Flytter' : '⟳ Snur'; fb.title = flytt ? 'Dra flytter figuren. Trykk for å snu i stedet.' : 'Dra snur figuren. Trykk for å flytte i stedet.'; c.style.cursor = flytt ? 'move' : 'grab'; }; }
     const ro = window.ResizeObserver ? new ResizeObserver(str) : null; if(ro) ro.observe(el); str();
     function bilde(t){ if(!lever) return; if(!document.body.contains(el)){ stopp(); return; } const dt = Math.min(.1, (t - forrige) / 1000 || 0); forrige = t;
       let ferdig = true; for(const k in mal){ const d = mal[k] - (v[k] ?? mal[k]); if(v[k] === undefined) v[k] = mal[k]; if(Math.abs(d) > .002){ ferdig = false; v[k] += Math.sign(d) * Math.min(Math.abs(d), dt * (k === 'niva' ? 40 : 1.1)); } else v[k] = mal[k]; }
       const vis = {}; for(const k in v) vis[k] = k === 'niva' || k === 'syl' ? v[k] : glatt(Math.max(0, Math.min(1, v[k])));
       inn.tegn(vis); if(t - tallTid > 150){ tallTid = t; const inf = inn.info(vis), html = typeof inf === 'string' ? inf : inf.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); if(html !== sistInfo){ sistInfo = html; q('#sf-tall').innerHTML = html; } }
       if(spiller && ferdig){ ventet += dt; if(ventet > 3.2){ if(steg < sc.steg.length - 1){ steg++; visSteg(); } else stoppSpill(); } }
-      settKam(); renderer.render(scene, kamera); requestAnimationFrame(bilde); }
+      settKam(dt); renderer.render(scene, kamera); requestAnimationFrame(bilde); }
     function stopp(){ lever = false; if(ro) ro.disconnect(); if(inn) inn.fjern(); renderer.dispose(); }
     aktiv = {stopp}; velg(0); requestAnimationFrame(bilde);
     window.__seForsta = {tema(x){ tema = x; render(main); }, velg, tilSteg(i){ steg = i; visSteg(); for(const k in mal) v[k] = mal[k]; }, sett(k, x){ ctx[k] = x; }};   // brukes av testene
