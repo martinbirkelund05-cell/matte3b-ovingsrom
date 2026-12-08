@@ -4072,7 +4072,8 @@ function puggKo(modus, tema, n, qids){
   const rep = pool.filter(q=>{ const i = I.get(q.id); return i.st!=='ny' && i.st!=='feil' && i.due<=now && !hviler(q); }).sort(eldst);
   const perT = {}; pool.filter(q=>I.get(q.id).st==='ny').forEach(q=>(perT[q.topic] = perT[q.topic] || []).push(q));
   const tn = Object.keys(perT).sort((a,b)=>((TOPICS[b]||{}).vekt||0) - ((TOPICS[a]||{}).vekt||0)), nye = [];
-  tn.forEach((t, j)=>{ const g = {kort:[], mc:[], skriv:[]}; perT[t].forEach(q=>g[puggKind(q)].push(q)); g.mc.sort((a,b)=>(b.vis?1:0)-(a.vis?1:0));   // figuroppgavene kommer først blant flervalgene const ut = [], rk = ['kort','mc','skriv']; for(let k=0;k<j%3;k++) rk.push(rk.shift());   // i hvert tema veksler formene, og temaene starter på hver sin form
+  tn.forEach((t, j)=>{ const g = {kort:[], mc:[], skriv:[]}; perT[t].forEach(q=>g[puggKind(q)].push(q)); g.mc.sort((a,b)=>(b.vis?1:0)-(a.vis?1:0));   // figuroppgavene kommer først blant flervalgene
+    const ut = [], rk = ['kort','mc','skriv']; for(let k=0;k<j%3;k++) rk.push(rk.shift());   // i hvert tema veksler formene, og temaene starter på hver sin form
     while(g.kort.length || g.mc.length || g.skriv.length) rk.forEach(k=>{ if(g[k].length) ut.push(g[k].shift()); }); perT[t] = ut; });
   while(tn.some(t=>perT[t].length)) tn.forEach(t=>{ if(perT[t].length) nye.push(perT[t].shift()); });
   const nNye = Math.min(nye.length, Math.max(Math.ceil(n*0.5), n - feil.length - rep.length)), plass = n - nNye;
