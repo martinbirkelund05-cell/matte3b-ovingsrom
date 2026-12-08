@@ -1,9 +1,7 @@
 // Dybdevideoer til forklaringsvideoene (videoer.js): én video per pensumpunkt, hengt på en del av oversiktsvideoen.
 // Hver dybdevideo følger samme mal: hva vi ANTAR om virkeligheten, hva vi TJENER på det, og hva vi TAPER.
-// Der det er relevant tegnes modellen i 3D (enkel ortografisk projeksjon), og eksemplene er hentet fra øvingene og semesteroppgaven:
-//  - Øving 3, plate med hull 1000 x 300 x 5 mm, Ø100, 200 kN: hel modell 465,38 MPa og kvartmodell 465,36 MPa (mesh 3,125 mm).
-//  - Semesteroppgaven: A-ramme med SWL 25 t x 1,3 = 319 kN, og lekter 20 x 10 x 7 m med 10 mm plater.
-// Andre kurver og søyler er prinsippskisser og er merket slik. Tidene er sekunder i lydsporet lyd/<id>.mp3.
+// Der det er relevant tegnes modellen i 3D (enkel ortografisk projeksjon). Eksemplene er generelle, uten tall fra øvinger
+// eller semesteroppgave. Kurver og søyler er prinsippskisser og er merket slik. Tidene er sekunder i lydsporet lyd/<id>.mp3.
 (function(){
   const VD = window.Videoer; if(!VD || !VD.leggTil) return;
   const {W, H, C, ph, mix, inn, vis, linje, sti, pil, txt, alfa, rekt, sirkel, bue, boks, rulle, nett, hake, kryss, merke, graf, kurve, bjelke, ramme, illustr, S1} = VD.T;
@@ -55,7 +53,7 @@
       alfa(g, inn(t, 5.2), ()=>{ l3(g, P, [0, 0, -210], [0, 0, 210], C.bl, 2.5, [8, 6]); l3(g, P, [-560, 0, 0], [560, 0, 0], C.bl, 2.5, [8, 6]); });
       alfa(g, inn(t, 6.4), ()=>txt(g, 'Symmetrisk?', 600, 110, 21, C.sv, 'left'));
       ['geometri', 'materiale', 'opplagre', 'last'].forEach((s, i)=>alfa(g, inn(t, [8.64, 9.76, 10.88, 12][i]), ()=>{ hake(g, 612, 160 + i*46, 20); txt(g, s, 634, 160 + i*46, 21, C.sv, 'left'); }));
-      alfa(g, inn(t, 12), ()=>{ p3(g, P, [505, 0, 0], [660, 0, 0]); p3(g, P, [-505, 0, 0], [-660, 0, 0]); const a = P([-600, 0, 0]), b = P([600, 0, 0]); txt(g, '200 kN', a[0] + 6, a[1] - 22, 17, C.last); txt(g, '200 kN', b[0] - 6, b[1] + 24, 17, C.last); }); },
+      alfa(g, inn(t, 12), ()=>{ p3(g, P, [505, 0, 0], [660, 0, 0]); p3(g, P, [-505, 0, 0], [-660, 0, 0]); const a = P([-600, 0, 0]), b = P([600, 0, 0]); txt(g, 'F', a[0] + 6, a[1] - 22, 17, C.last); txt(g, 'F', b[0] - 6, b[1] + 24, 17, C.last); }); },
     (g, t)=>{ tag(g, 'Slik gjør du det', C.st); const P = kam(235, 205, 0.6, -0.5 + 0.08*Math.sin(t*0.6), 0.9), u = ph(t, 14.88, 16.8);
       alfa(g, 1 - u, ()=>{ const Q = kam(235 - 80*u, 205 + 14*u, 0.6, -0.5 + 0.08*Math.sin(t*0.6), 0.9); plate3t(g, Q, [-500, 0, -150, 150]); });
       plate3t(g, P, [0, 500, -150, 150]);
@@ -71,17 +69,17 @@
       alfa(g, vis(t, 31.6, 36.7), ()=>txt(g, 'halv modell: ½ så mange frihetsgrader', 240, 250, 19, C.gr));
       alfa(g, inn(t, 36.8), ()=>txt(g, 'kvart modell: ¼ så mange', 240, 250, 19, C.gr));
       alfa(g, inn(t, 37.68, 0.9), ()=>{ pil(g, cx + w/4, cy + 4, 470, 262, C.gra, 2.5); kvart(g, 410, 270, 0.62, true); txt(g, 'finere mesh der det trengs', 565, 398, 19, C.bl); });
-      alfa(g, inn(t, 40.48), ()=>{ pil(g, x + w + 6, cy, x + w + 52, cy, C.last, 3.5); pil(g, x - 6, cy, x - 52, cy, C.last, 3.5); txt(g, '200 kN', x + w + 36, cy - 22, 16, C.last); txt(g, '200 kN', x - 30, cy - 22, 16, C.last);
-        pil(g, 726, 316, 778, 316, C.last, 3.5); txt(g, '100 kN', 752, 292, 17, C.last); txt(g, 'lasten deles også', 240, 290, 19, C.last); }); },
+      alfa(g, inn(t, 40.48), ()=>{ pil(g, x + w + 6, cy, x + w + 52, cy, C.last, 3.5); pil(g, x - 6, cy, x - 52, cy, C.last, 3.5); txt(g, 'F', x + w + 36, cy - 22, 16, C.last); txt(g, 'F', x - 30, cy - 22, 16, C.last);
+        pil(g, 726, 316, 778, 316, C.last, 3.5); txt(g, 'F / 2', 752, 292, 17, C.last); txt(g, 'lasten deles også', 240, 290, 19, C.last); }); },
     (g, t)=>{ tag(g, 'Taper', C.last);
       alfa(g, inn(t, 44.48), ()=>{ ramme(g, 90, 180, 220, 150); linje(g, 200, 110, 200, 375, C.bl, 2.5, [8, 6]); ramme(g, 490, 180, 220, 150, C.gra, 7); linje(g, 600, 110, 600, 375, C.bl, 2.5, [8, 6]); });
       alfa(g, inn(t, 46.8), ()=>{ pil(g, 268, 95, 268, 170); txt(g, 'F', 290, 112, 22, C.last); txt(g, 'skjev last', 200, 408, 20, C.sv); });
       alfa(g, inn(t, 48.3), ()=>{ [490, 710].forEach(xx=>pil(g, xx, 95, xx, 170)); svai(g, 490, 180, 220, 150, 34 + 8*Math.sin(t*3), C.last, 4, [9, 6]); txt(g, 'knekkform til siden', 600, 408, 20, C.sv); });
       alfa(g, inn(t, 50.3), ()=>{ kryss(g, 200, 255, 60); kryss(g, 600, 255, 60); txt(g, 'finnes ikke i en halv modell', 400, 60, 21, C.last); }); },
-    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Øving 3: plate med hull', 400, 78, 21, C.sv); txt(g, '1000 × 300 × 5 mm, hull Ø100, 200 kN, mesh 3,125 mm', 400, 106, 15, C.st, 'center', 500);
+    (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Eksempel: plate med hull', 400, 78, 21, C.sv);
       helplate(g, 50, 170, 320, 96, 16, true); txt(g, 'hele platen', 210, 300, 18, C.st); kvart(g, 450, 165, 0.62, true, true); txt(g, 'kvartmodellen', 605, 300, 18, C.st);
-      alfa(g, inn(t, 55.84), ()=>txt(g, '465,36 MPa', 605, 345, 30, C.last)); alfa(g, inn(t, 59.2), ()=>{ txt(g, '465,38 MPa', 210, 345, 30, C.last); txt(g, '=', 408, 345, 34, C.gr); hake(g, 408, 395, 30); });
-      alfa(g, inn(t, 56.6), ()=>txt(g, 'σx maks ved hullkanten', 400, 428, 15, C.st, 'center', 500)); },
+      alfa(g, inn(t, 55.4), ()=>txt(g, 'kvart modell', 605, 345, 22, C.last)); alfa(g, inn(t, 57.6), ()=>{ txt(g, 'hele platen', 210, 345, 22, C.last); txt(g, '=', 408, 345, 34, C.gr); hake(g, 408, 395, 30); txt(g, 'samme spenning ved hullkanten', 408, 430, 16, C.gr); });
+      },
   ];
 
   // ---------- Bjelkeantakelsen ----------
@@ -117,11 +115,11 @@
       alfa(g, inn(t, 41.5), ()=>{ rekt(g, 60, 424, 16, 16, C.bl); txt(g, 'bøyning', 84, 433, 15, C.st, 'left', 500); }); alfa(g, inn(t, 46.2), ()=>{ rekt(g, 160, 424, 16, 16, C.or); txt(g, 'skjær', 184, 433, 15, C.st, 'left', 500); }); txt(g, 'nedbøyning', 400, 433, 15, C.st, 'center', 500); illustr(g); },
     (g, t)=>{ tag(g, 'Taper', C.last); const A = [250, 96], F1 = [120, 350], F2 = [380, 350], m = (p, q, u)=>[mix(p[0], q[0], u), mix(p[1], q[1], u)], K1 = m(A, F1, 0.55), K2 = m(A, F2, 0.55);
       [[A, F1], [A, F2], [K1, K2]].forEach(k=>linje(g, k[0][0], k[0][1], k[1][0], k[1][1], C.st, 6)); [A, F1, F2, K1, K2].forEach(p=>sirkel(g, p[0], p[1], 7, C.sv)); boks(g, 120, 356); boks(g, 380, 356);
-      pil(g, 250, 28, 250, 84); txt(g, '319 kN', 264, 40, 18, C.last, 'left'); txt(g, 'SWL 25 t × 1,3', 264, 62, 14, C.st, 'left', 500);
+      pil(g, 250, 28, 250, 84); txt(g, 'F', 264, 40, 18, C.last, 'left');
       const ring = (p, s, lx, ly, al)=>{ sirkel(g, p[0], p[1], 24, null, C.last, 3, [7, 5]); txt(g, s, lx, ly, 18, C.last, al || 'left'); };
       alfa(g, inn(t, 57.2), ()=>ring(A, 'knutepunkt', 288, 112)); alfa(g, inn(t, 58.6), ()=>{ const p = m(A, F2, 0.8); sirkel(g, p[0], p[1], 6, C.hv, C.sv, 2); ring(p, 'hull', p[0] + 34, p[1]); }); alfa(g, inn(t, 59.36), ()=>ring(F1, 'sveis', 86, 330, 'right'));
       alfa(g, inn(t, 54.4), ()=>txt(g, 'bjelkemodellen ser ikke det lokale', 250, 420, 18, C.last));
-      alfa(g, inn(t, 60.56), ()=>{ txt(g, 'Semesteroppgaven: A-rammen', 620, 96, 16, C.st, 'center', 500); merke(g, 'bjelkemodell', 620, 140, C.bl, 20); });
+      alfa(g, inn(t, 60.56), ()=>{ txt(g, 'Eksempel: en rammekonstruksjon', 620, 96, 16, C.st, 'center', 500); merke(g, 'bjelkemodell', 620, 140, C.bl, 20); });
       alfa(g, inn(t, 62.56), ()=>{ pil(g, 620, 164, 620, 200, C.sv, 3); txt(g, 'snittkrefter N, V, M', 620, 222, 20, C.sv); });
       alfa(g, inn(t, 65.2), ()=>{ pil(g, 620, 244, 620, 280, C.sv, 3); merke(g, 'skall', 570, 304, C.or, 20); merke(g, 'solid', 672, 304, C.or, 20); txt(g, 'detaljene', 620, 344, 18, C.sv); }); },
   ];
@@ -156,9 +154,9 @@
     (g, t)=>{ tag(g, 'Taper', C.last); ['spenning på tvers av tykkelsen', 'sveiser', 'kontakttrykk'].forEach((s, i)=>alfa(g, inn(t, [47.36, 50.4, 51.2][i]), ()=>{ kryss(g, 52, 100 + i*42, 18); txt(g, s, 76, 100 + i*42, 19, C.sv, 'left'); }));
       alfa(g, inn(t, 52.32), ()=>merke(g, 'holder bare når t er liten mot L og b', 200, 250, C.bl, 18));
       alfa(g, inn(t, 56.64), ()=>{ const P = kam(590, 230, 13, -0.6 + 0.07*Math.sin(t*0.7), 0.55); boks3(g, P, [-10, -3.5, -5], [10, 3.5, 5]); fl(g, P, [[-2.5, 3.5, -3.25], [2.5, 3.5, -3.25], [2.5, 3.5, 3.25], [-2.5, 3.5, 3.25]], '#5b6772', C.st, 2);
-        txt(g, 'Semesteroppgaven: lekteren', 590, 70, 16, C.st, 'center', 500); const p = P([0, -3.5, 5]); alfa(g, inn(t, 59.12), ()=>txt(g, 'L = 20 m', p[0] - 10, p[1] + 26, 19, C.sv)); });
-      alfa(g, inn(t, 57.68), ()=>merke(g, 't = 10 mm', 590, 108, C.or, 19));
-      alfa(g, inn(t, 59.6), ()=>txt(g, 't / L = 1 / 2000', 200, 320, 26, C.sv)); alfa(g, inn(t, 60.7), ()=>{ hake(g, 96, 372, 24); txt(g, 'typisk skalltilfelle', 120, 372, 20, C.gr, 'left'); }); },
+        txt(g, 'Eksempel: et skipsdekk', 590, 70, 16, C.st, 'center', 500); const p = P([0, -3.5, 5]); alfa(g, inn(t, 59.12), ()=>txt(g, 'store flater', p[0] - 10, p[1] + 26, 19, C.sv)); });
+      alfa(g, inn(t, 57.68), ()=>merke(g, 'tynne plater', 590, 108, C.or, 19));
+      alfa(g, inn(t, 59.6), ()=>txt(g, 't ≪ L', 200, 320, 26, C.sv)); alfa(g, inn(t, 60.7), ()=>{ hake(g, 96, 372, 24); txt(g, 'typisk skalltilfelle', 120, 372, 20, C.gr, 'left'); }); },
   ];
 
   // ---------- Lineære og kvadratiske elementer ----------
@@ -205,27 +203,27 @@
   VD.D = {tag, kam, fl, l3, p3, boks3, kanter3, nett3, kvart, helplate, elem, boyf, rutef, dia, iprofil, BL, RO, ORA};
 
   // ---------- Registrering ----------
-  VD.leggTil({id:'d-sym', forelder:'ideal', deler:[3], tittel:'Symmetri: en del av modellen, hele svaret', steg:'Dybde', d:60.99, plakat:42, scener:sym, seg:[
+  VD.leggTil({id:'d-sym', forelder:'ideal', deler:[3], tittel:'Symmetri: en del av modellen, hele svaret', steg:'Dybde', d:59.9, plakat:42, scener:sym, seg:[
     S1(0, 'Når kan du bruke symmetri?', 'Symmetri lar deg regne på en del av modellen og likevel få hele svaret. Men det gjelder bare når fire ting er symmetriske: geometrien, materialet, opplagrene og lasten.'),
     S1(13.36, 'Slik gjør du det', 'Slik gjør du det. Du kutter modellen i symmetriplanet. I snittet kan ingenting bevege seg på tvers av planet, så der låser du forskyvningen vinkelrett på planet. For skall og bjelker låser du også rotasjonene om aksene som ligger i planet.'),
     S1(29.92, 'Hva tjener du?', 'Hva tjener du? En halv modell har halvparten så mange frihetsgrader, og med to symmetriplan regner du på en kvart. Da har du råd til finere mesh der det trengs. Husk at lasten også deles.'),
     S1(43.2, 'Hva taper du?', 'Hva taper du? Alt som ikke er symmetrisk. En skjev last, eller en knekkform som vipper til siden, finnes ikke i en halv modell.'),
-    S1(52.72, 'Fra øvingen: plate med hull', 'I øvingen med plate med hull ga kvartmodellen 465 megapascal ved hullkanten, akkurat som hele platen.')],
-    oppg:'Når kan du bruke symmetri, hvilke randbetingelser setter du i symmetriplanet, og hva kan en symmetrimodell aldri vise?', stikk:['Krever symmetrisk geometri, materiale, opplagre og last', 'I symmetriplanet: forskyvning vinkelrett på planet = 0', 'Skall og bjelke: også rotasjon om aksene i planet = 0', 'Gevinst: færre frihetsgrader, råd til finere mesh. Lasten deles også', 'Tap: usymmetrisk last og usymmetriske knekkformer finnes ikke i modellen', 'Øving 3: kvartmodell 465,36 MPa mot hel modell 465,38 MPa']});
-  VD.leggTil({id:'d-bjelke', forelder:'element', deler:[1], tittel:'Bjelkeantakelsen: plane tverrsnitt', steg:'Dybde', d:67.3, plakat:22.5, scener:bjelkeD, seg:[
+    S1(52.9, 'Eksempel: plate med hull', 'Et eksempel er en plate med hull. En kvart modell gir samme spenning ved hullkanten som hele platen.')],
+    oppg:'Når kan du bruke symmetri, hvilke randbetingelser setter du i symmetriplanet, og hva kan en symmetrimodell aldri vise?', stikk:['Krever symmetrisk geometri, materiale, opplagre og last', 'I symmetriplanet: forskyvning vinkelrett på planet = 0', 'Skall og bjelke: også rotasjon om aksene i planet = 0', 'Gevinst: færre frihetsgrader, råd til finere mesh. Lasten deles også', 'Tap: usymmetrisk last og usymmetriske knekkformer finnes ikke i modellen', 'Eksempel: en kvart modell av en plate med hull gir samme spenning ved hullkanten som hele platen']});
+  VD.leggTil({id:'d-bjelke', forelder:'element', deler:[1], tittel:'Bjelkeantakelsen: plane tverrsnitt', steg:'Dybde', d:66.01, plakat:22.5, scener:bjelkeD, seg:[
     S1(0, 'En linje i stedet for en bjelke', 'Et bjelkeelement er bare en linje. For at en linje skal kunne oppføre seg som en hel bjelke, må vi anta noe om tverrsnittet.'),
     S1(9, 'Plane tverrsnitt forblir plane', 'Antakelsen er at plane tverrsnitt forblir plane. Tenk deg skiver på tvers av bjelken. Når bjelken bøyer seg, vipper hver skive, men den holder seg flat. Da varierer tøyningen lineært over høyden, og spenningen blir M delt på W.'),
     S1(27.36, 'Euler-Bernoulli og Timoshenko', 'I Euler-Bernoulli står skivene i tillegg vinkelrett på bjelkeaksen. Det betyr at skjærdeformasjonen er neglisjert. Timoshenko lar skivene vippe litt ekstra, og tar med skjærdeformasjonen.'),
     S1(40.56, 'Slank mot kort bjelke', 'For en lang og slank bjelke er forskjellen nesten null. Men for en kort og høy bjelke gir Euler-Bernoulli for liten nedbøyning, fordi skjæret står for en stor del.'),
-    S1(52, 'Hva taper du?', 'Hva taper du med bjelkeelementer? Alt som skjer lokalt: spenninger i knutepunkter, rundt hull og i sveiser. I A-rammen ga bjelkemodellen snittkreftene, og så måtte detaljene regnes med skall og solid.')],
-    oppg:'Hva antar et bjelkeelement om tverrsnittet, hva er forskjellen på Euler-Bernoulli og Timoshenko, og hva kan en bjelkemodell ikke vise?', stikk:['Plane tverrsnitt forblir plane: lineær tøyning over høyden, σ = M / W', 'Euler-Bernoulli: tverrsnittet står vinkelrett på aksen, skjærdeformasjon neglisjert', 'Timoshenko: tar med skjærdeformasjon', 'Slank bjelke: nesten ingen forskjell. Kort og høy: Euler-Bernoulli gir for liten nedbøyning', 'Tap: lokale spenninger i knutepunkter, hull og sveiser', 'A-rammen: bjelkemodell for snittkrefter, skall og solid for detaljene']});
-  VD.leggTil({id:'d-skall', forelder:'element', deler:[2], tittel:'Skallantakelsen: membran og bøyning', steg:'Dybde', d:62.19, plakat:26.5, scener:skall, seg:[
+    S1(52.2, 'Hva taper du?', 'Hva taper du med bjelkeelementer? Alt som skjer lokalt: spenninger i knutepunkter, rundt hull og i sveiser. Bjelkemodellen gir snittkreftene. Detaljene må regnes med skall eller solid.')],
+    oppg:'Hva antar et bjelkeelement om tverrsnittet, hva er forskjellen på Euler-Bernoulli og Timoshenko, og hva kan en bjelkemodell ikke vise?', stikk:['Plane tverrsnitt forblir plane: lineær tøyning over høyden, σ = M / W', 'Euler-Bernoulli: tverrsnittet står vinkelrett på aksen, skjærdeformasjon neglisjert', 'Timoshenko: tar med skjærdeformasjon', 'Slank bjelke: nesten ingen forskjell. Kort og høy: Euler-Bernoulli gir for liten nedbøyning', 'Tap: lokale spenninger i knutepunkter, hull og sveiser', 'Bjelkemodellen gir snittkreftene, detaljene regnes med skall eller solid']});
+  VD.leggTil({id:'d-skall', forelder:'element', deler:[2], tittel:'Skallantakelsen: membran og bøyning', steg:'Dybde', d:62.67, plakat:26.5, scener:skall, seg:[
     S1(0, 'En flate uten tykkelse', 'Et skallelement er en flate uten tykkelse. Tykkelsen er bare et tall du oppgir. Flaten ligger i midtplanet av platen.'),
     S1(9.2, 'Rett linje gjennom tykkelsen', 'Antakelsen ligner på bjelkens: en rett linje gjennom tykkelsen forblir rett. Da kan spenningen bare variere lineært gjennom platen. Den deles i to: membranspenning, som er lik gjennom hele tykkelsen, og bøyespenning, som skifter fortegn fra topp til bunn.'),
     S1(27.24, 'Top, Bottom og Middle', 'Derfor må du lese av både Top og Bottom. Midtflaten viser bare membrandelen, og der er bøyespenningen null.'),
     S1(35.52, 'Hva tjener du?', 'Hva tjener du? En tynn plate modellert med solid trenger flere elementer over tykkelsen, og modellen blir enorm. Med skall holder det med ett lag.'),
-    S1(46.12, 'Hva taper du?', 'Hva taper du? Spenninger på tvers av tykkelsen, og detaljer som sveiser og kontakttrykk. Antakelsen holder bare når tykkelsen er liten mot de andre målene. Lekteren, med ti millimeter plater og tjue meter lengde, er et typisk skalltilfelle.')],
-    oppg:'Hva antar et skallelement, hvorfor må du lese av både Top og Bottom, og når holder ikke antakelsen?', stikk:['Flate i midtplanet, tykkelsen er en egenskap', 'Rett linje gjennom tykkelsen forblir rett: spenningen varierer lineært', 'Membran (lik gjennom tykkelsen) + bøyning (skifter fortegn)', 'Les Top og Bottom. Middle viser bare membrandelen', 'Gevinst: ett lag elementer i stedet for flere solidlag over tykkelsen', 'Tap: spenning på tvers av tykkelsen, sveiser, kontakttrykk. Krever liten tykkelse mot de andre målene', 'Lekteren: 10 mm plater og 20 m lengde']});
+    S1(46.3, 'Hva taper du?', 'Hva taper du? Spenninger på tvers av tykkelsen, og detaljer som sveiser og kontakttrykk. Antakelsen holder bare når tykkelsen er liten mot de andre målene. Et skipsdekk, med tynne plater og store flater, er et typisk skalltilfelle.')],
+    oppg:'Hva antar et skallelement, hvorfor må du lese av både Top og Bottom, og når holder ikke antakelsen?', stikk:['Flate i midtplanet, tykkelsen er en egenskap', 'Rett linje gjennom tykkelsen forblir rett: spenningen varierer lineært', 'Membran (lik gjennom tykkelsen) + bøyning (skifter fortegn)', 'Les Top og Bottom. Middle viser bare membrandelen', 'Gevinst: ett lag elementer i stedet for flere solidlag over tykkelsen', 'Tap: spenning på tvers av tykkelsen, sveiser, kontakttrykk. Krever liten tykkelse mot de andre målene', 'Typisk skalltilfelle: et skipsdekk med tynne plater og store flater']});
   VD.leggTil({id:'d-orden', forelder:'mesh', deler:[0], tittel:'Lineære og kvadratiske elementer, og skjærlåsing', steg:'Dybde', d:59.24, plakat:47.5, scener:orden, seg:[
     S1(0, 'Elementet gjetter mellom nodene', 'Et element kjenner bare forskyvningene i nodene sine. Mellom nodene må det gjette, og gjetningen er et polynom.'),
     S1(8.32, 'Lineært element', 'Et lineært element har noder bare i hjørnene. Kantene er rette, og forskyvningen varierer lineært. Da blir tøyningen nesten konstant i hele elementet.'),
