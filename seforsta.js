@@ -163,7 +163,7 @@ window.SeForsta = (function(){
 
   // ---------- Siden ----------
   const CSS = `.sf-topp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.sf-topp button{border:1px solid var(--line,#d5dbe1);background:#fff;border-radius:10px;padding:8px 12px;text-align:left;cursor:pointer;font:inherit;max-width:240px}
-.sf-topp button strong{display:block}.sf-topp button span{font-size:12.5px;color:#5b6570}.sf-topp button.on{border-color:#1971c2;box-shadow:0 0 0 2px #d0ebff}
+.sf-topp button strong{display:block;font-size:14px}.sf-topp button span{display:none}.sf-topp button{padding:6px 11px !important}.sf-topp button.on{border-color:#1971c2;box-shadow:0 0 0 2px #d0ebff}
 .sf-flate{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:14px;align-items:start}@media(max-width:900px){.sf-flate{grid-template-columns:1fr}}
 @media(max-width:600px){.sf-topp button span{display:none}.sf-topp button{padding:6px 10px}.sf-3d{height:340px !important}}
 .sf-3d{position:relative;height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#d5dbe1);background:#eef2f6}.sf-3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -180,9 +180,9 @@ window.SeForsta = (function(){
       const sk = document.createElement('script'); sk.src = 'vendor/three.min.js'; sk.onload = () => { if(location.hash === '#seforsta') render(main); };
       sk.onerror = () => { main.innerHTML = '<div class="card"><p>3D-visningen ble ikke lastet (vendor/three.min.js mangler).</p></div>'; }; document.head.appendChild(sk); return; }
     if(!document.getElementById('sf-css')){ const st = document.createElement('style'); st.id = 'sf-css'; st.textContent = CSS; document.head.appendChild(st); }
-    main.innerHTML = `<h1 style="margin-bottom:4px">Se og forstå</h1><p class="muted" style="margin:0 0 14px">Modeller du kan spille av steg for steg. Dra i modellen for å snu den, og rull for å zoome. Fargene og tallene er regnet med håndformler, så dette viser hvordan en elementanalyse oppfører seg, ikke resultatene fra Ansys.</p>
+    main.innerHTML = `<h1 style="margin-bottom:4px">Se og forstå</h1><p class="muted" style="margin:0 0 14px">Modeller du kan spille av steg for steg. Dra i modellen for å snu den, og rull for å zoome. Noen modeller bruker håndformler, andre regnes med en liten elementløser her i nettleseren. Ingen av tallene er hentet fra Ansys.</p>
       <div class="sf-topp">${SCENER.map((s, i) => `<button data-s="${i}"><strong>${s.navn}</strong><span>${s.kort}</span></button>`).join('')}</div>
-      <div class="sf-flate"><div><div class="sf-3d" id="sf-3d"><div class="sf-hint">dra for å snu · rull for å zoome</div><div class="sf-skala" id="sf-skala"><div><span>lav</span><span>spenning</span><span>høy</span></div><i></i></div></div>
+      <p class="muted small" id="sf-kort" style="margin:-4px 0 10px"></p><div class="sf-flate"><div><div class="sf-3d" id="sf-3d"><div class="sf-hint">dra for å snu · rull for å zoome</div><div class="sf-skala" id="sf-skala"><div><span>lav</span><span>spenning</span><span>høy</span></div><i></i></div></div>
         <div class="sf-styr"><button class="pri" id="sf-spill">▶ Spill av</button><button id="sf-forr">‹ Forrige</button><button id="sf-neste">Neste ›</button><div class="sf-prikker" id="sf-prikker"></div></div>
         <div class="sf-styr"><label>Deformasjon <input type="range" id="sf-skalering" min="0" max="2" step="0.1" value="1"></label><label id="sf-modusl">Spenning vist <select id="sf-modus"><option value="elem">per element</option><option value="node">glattet i nodene</option></select></label></div><div class="sf-styr" id="sf-ekstra"></div></div>
         <div class="card sf-tekst" style="margin:0"><h3 id="sf-t"></h3><p id="sf-x"></p><div class="sf-si"><span class="small muted">Slik kan du si det på muntlig</span><div id="sf-si"></div></div><table class="sf-tall" id="sf-tall"></table></div></div>`;
@@ -191,7 +191,7 @@ window.SeForsta = (function(){
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); el.insertBefore(renderer.domElement, el.firstChild);
     const scene = new T.Scene(); scene.background = new T.Color(0xeef2f6); scene.add(new T.HemisphereLight(0xffffff, 0xc4ccd4, 2.1)); const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(4, 9, 7); scene.add(sol);
     const kamera = new T.PerspectiveCamera(40, 1, .1, 200), ctx = {scene, skala:1, modus:'elem'}, kam = {mal:new T.Vector3(), r:15, az:.5, el:.3};
-    let sc = null, inn = null, si = -1, steg = 0, v = {}, mal = {}, spiller = false, ventet = 0, forrige = 0, lever = true, tallTid = 0;
+    let sc = null, inn = null, si = -1, steg = 0, v = {}, mal = {}, spiller = false, ventet = 0, forrige = 0, lever = true, tallTid = 0, sistInfo = '';
     const settKam = () => { const ce = Math.cos(kam.el); kamera.position.set(kam.mal.x + kam.r * Math.sin(kam.az) * ce, kam.mal.y + kam.r * Math.sin(kam.el), kam.mal.z + kam.r * Math.cos(kam.az) * ce); kamera.lookAt(kam.mal); };
     const str = () => { const w = el.clientWidth, h = el.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); };
     function visSteg(){ const s = sc.steg[steg]; mal = Object.assign({}, s.v); q('#sf-t').textContent = s.t; q('#sf-x').textContent = s.x; q('#sf-si').textContent = s.si;
@@ -199,7 +199,7 @@ window.SeForsta = (function(){
       if(s.cfg && inn.settCfg) inn.settCfg(s.cfg); q('#sf-forr').disabled = steg === 0; q('#sf-neste').disabled = steg === sc.steg.length - 1; ventet = 0; }
     function velg(i){ if(inn){ inn.fjern(); } for(let k = scene.children.length - 1; k >= 0; k--){ const o = scene.children[k]; if(!o.isLight) scene.remove(o); }
       si = i; sc = SCENER[i]; steg = 0; v = Object.assign({}, sc.start); inn = sc.bygg(T, ctx); kam.mal.set(...sc.kam.mal); kam.r = sc.kam.r; kam.az = sc.kam.az; kam.el = sc.kam.el;
-      main.querySelectorAll('.sf-topp button').forEach((b, k) => b.classList.toggle('on', k === i)); const farger = sc.steg.some(s => s.v.farge); q('#sf-skala').style.display = farger ? '' : 'none'; q('#sf-modusl').style.display = farger && !sc.utenModus ? '' : 'none';
+      main.querySelectorAll('.sf-topp button').forEach((b, k) => b.classList.toggle('on', k === i)); q('#sf-kort').textContent = sc.kort + '.'; const farger = sc.steg.some(s => s.v.farge); q('#sf-skala').style.display = farger ? '' : 'none'; q('#sf-modusl').style.display = farger && !sc.utenModus ? '' : 'none';
       q('#sf-ekstra').innerHTML = inn.kontroller ? inn.kontroller() : ''; if(inn.bind) inn.bind(q('#sf-ekstra'), stoppSpill); visSteg(); }
     const stoppSpill = () => { spiller = false; q('#sf-spill').textContent = '▶ Spill av'; };
     q('#sf-spill').onclick = () => { if(spiller) return stoppSpill(); if(steg === sc.steg.length - 1){ steg = 0; v = Object.assign({}, sc.start); visSteg(); } spiller = true; ventet = 0; q('#sf-spill').textContent = '❚❚ Pause'; };
@@ -215,7 +215,7 @@ window.SeForsta = (function(){
     function bilde(t){ if(!lever) return; if(!document.body.contains(el)){ stopp(); return; } const dt = Math.min(.1, (t - forrige) / 1000 || 0); forrige = t;
       let ferdig = true; for(const k in mal){ const d = mal[k] - (v[k] ?? mal[k]); if(v[k] === undefined) v[k] = mal[k]; if(Math.abs(d) > .002){ ferdig = false; v[k] += Math.sign(d) * Math.min(Math.abs(d), dt * (k === 'niva' ? 40 : 1.1)); } else v[k] = mal[k]; }
       const vis = {}; for(const k in v) vis[k] = k === 'niva' || k === 'syl' ? v[k] : glatt(Math.max(0, Math.min(1, v[k])));
-      inn.tegn(vis); if(t - tallTid > 150){ tallTid = t; q('#sf-tall').innerHTML = inn.info(vis).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); }
+      inn.tegn(vis); if(t - tallTid > 150){ tallTid = t; const inf = inn.info(vis), html = typeof inf === 'string' ? inf : inf.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); if(html !== sistInfo){ sistInfo = html; q('#sf-tall').innerHTML = html; } }
       if(spiller && ferdig){ ventet += dt; if(ventet > 3.2){ if(steg < sc.steg.length - 1){ steg++; visSteg(); } else stoppSpill(); } }
       settKam(); renderer.render(scene, kamera); requestAnimationFrame(bilde); }
     function stopp(){ lever = false; if(ro) ro.disconnect(); if(inn) inn.fjern(); renderer.dispose(); }

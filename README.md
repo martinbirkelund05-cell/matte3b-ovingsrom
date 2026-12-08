@@ -190,3 +190,13 @@ To nye modeller i «Se og forstå» (`seforsta_mesh.js`):
 - **Meshlab:** en utkrager regnet med en liten, ekte elementløser i nettleseren (plan spenning, firkant og trekant, 1. og 2. orden). Du velger form, orden og antall elementer, og ser nedbøyningen mot bjelketeorien, antall ligninger og spenningen slik elementene beskriver den. Firkant og trekant i 2D svarer til heksaeder og tetraeder i 3D.
 
 Tallene i Meshlab er regnet, ikke lagt inn. Eksempel med fire elementer langs og ett over høyden: lineær firkant gir 59 % av nedbøyningen, lineær trekant 21 %, og begge 2. ordens elementene 97 %.
+
+## Se og forstå: stivhetsmatrise, håndkontroll og singularitet (08.12)
+
+Tre modeller til i «Se og forstå» (`seforsta_mer.js`), så siden nå har ni:
+
+- **Fjærer og stivhetsmatrisen:** [F] = [K] × [r] for to fjærer. Elementmatrisene, sammenstillingen til global K, grensebetingelsen som stryker rad og kolonne, løsningen og likevektskontrollen. Matrisen vises med tall, og stivheter og kraft kan endres.
+- **Bjelken du kontrollerer for hånd:** toppbjelken på A-ramma regnet med bjelkeelementer. Reaksjonskrefter, skjærkraft- og momentdiagram og nedbøyning for fritt opplagt, innspent og utkrager, med punktlast eller jevnt fordelt last. Med for få opplager vises stivlegemebevegelsen.
+- **Singularitet:** en vinkel med skarpt innvendig hjørne, regnet med lineære firkantelementer. Tabellen viser spenningen i hjørnet (133, 171, 229 og 311 MPa for elementer på 200, 100, 50 og 25 mm) mot spenningen 200 mm unna, som holder seg rundt 60 MPa.
+
+Knappene for modellene er gjort kompakte, og beskrivelsen av den valgte modellen står under knappene.
