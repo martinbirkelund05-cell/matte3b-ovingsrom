@@ -201,6 +201,9 @@
       alfa(g, inn(t, 55.52), ()=>{ merke(g, 'prisen', 670, 120, C.or, 20); pil(g, 600, 215, 600, 165, C.or, 4); txt(g, 'frihetsgrader', 618, 190, 19, C.sv, 'left'); }); alfa(g, inn(t, 57.6), ()=>{ pil(g, 600, 285, 600, 235, C.or, 4); txt(g, 'regnetid', 618, 260, 19, C.sv, 'left'); }); illustr(g); },
   ];
 
+  // Hjelperne deles med videoer_dybde2.js og senere filer.
+  VD.D = {tag, kam, fl, l3, p3, boks3, kanter3, nett3, kvart, helplate, elem, boyf, rutef, dia, iprofil, BL, RO, ORA};
+
   // ---------- Registrering ----------
   VD.leggTil({id:'d-sym', forelder:'ideal', deler:[3], tittel:'Symmetri: en del av modellen, hele svaret', steg:'Dybde', d:60.99, plakat:42, scener:sym, seg:[
     S1(0, 'Når kan du bruke symmetri?', 'Symmetri lar deg regne på en del av modellen og likevel få hele svaret. Men det gjelder bare når fire ting er symmetriske: geometrien, materialet, opplagrene og lasten.'),
