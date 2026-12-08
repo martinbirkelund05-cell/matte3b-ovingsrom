@@ -633,6 +633,7 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
 .h3-scene{position:relative;height:min(58vh,520px);min-height:300px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#dfe7ee}.h3-laster{position:absolute;inset:0;display:grid;place-items:center}
 .h3-wrap{display:grid;gap:12px}.h3-wrap .hr-panel{margin-top:0}
 @media(min-width:1000px){.h3-wrap{grid-template-columns:minmax(0,1fr) 390px;align-items:start}.h3-wrap .h3-scene{height:min(74vh,660px)}.h3-wrap #h3-panel{max-height:min(74vh,660px);overflow:auto}}
+.h3-tekst{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(27,31,36,.86);color:#fff;font-size:15px;font-weight:500;line-height:1.35;padding:7px 14px;border-radius:10px;max-width:92%;width:max-content;text-align:center;opacity:0;transition:opacity .25s}.h3-tekst.paa{opacity:1}
 .h3-rute{position:absolute;left:10px;bottom:10px;z-index:2;pointer-events:none;background:color-mix(in srgb,var(--surface) 93%,transparent);color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--rf);border-radius:10px;padding:8px 12px 8px 10px;font-size:13px;line-height:1.35;max-width:min(310px,72%);box-shadow:0 4px 14px rgba(0,0,0,.14)}.h3-rute:empty{display:none}
 .h3-rt{font-weight:600;font-size:14px}.h3-rt b{color:var(--rf);font-family:var(--mono);margin-right:6px}.h3-rt span{display:block;font-weight:600;color:var(--rf);font-size:13px}
 .h3-rute ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:1px}.h3-rute li{display:grid;grid-template-columns:16px 56px 1fr;gap:4px;align-items:baseline;padding:2px 5px;border-radius:6px}.h3-rute li i{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--muted)}.h3-rute li .st{color:var(--muted);font-size:12px}.h3-rute li.naa{background:color-mix(in srgb,var(--rf) 18%,transparent)}.h3-rute li.naa .tm{font-weight:600}.h3-rute li.ok i{color:var(--good);font-weight:700}
@@ -735,8 +736,9 @@ window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1
 <script src="bank_fem_pugg.js?v=0712c"></script>
 <script src="bank_fem_forklaring.js?v=0812a"></script>
 <script src="fem_figurer.js?v=0712a"></script>
-<script src="huskerom.js?v=0812b"></script>
-<script src="huskerom3d.js?v=0812b"></script>
+<script src="huskerom.js?v=0812c"></script>
+<script src="huskerom_anim.js?v=0812c"></script>
+<script src="huskerom3d.js?v=0812c"></script>
 <script src="seforsta.js?v=0812a"></script>
 <script src="bank_var.js?v=0112c"></script>
 <script src="vendor/math.js"></script>
@@ -1772,7 +1774,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '08.12 kl. 12.00';
+const APP_VER = '08.12 kl. 13.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -4329,9 +4331,9 @@ function lastSkript(src){ return new Promise((ok, feil)=>{ const el = document.c
 async function husk3dStart(rom0, modus){
   const flukt = modus==='flukt', test = !!modus;   // modus: '' (lær), 'test' (selvsjekk) eller 'flukt' (escape room)
   const main = $('#main'), H = window.HUSKEROM, n = H.plasser.length, til2d = ()=>{ HUSK = {rom:rom0, test, valgt:test?0:null, vist:{}, res:{}}; route(); };
-  main.innerHTML = `<div class="row between" style="margin-bottom:8px;gap:10px"><button class="btn small" id="h3-tilbake">← Tilbake</button><span class="small muted" id="h3-hud" style="flex:1"></span><button class="btn small ghost" id="h3-ut">Til oversikten</button></div><div class="h3-wrap"><div class="h3-scene" id="h3-scene"><div class="h3-rute" id="h3-rute"></div><div class="h3-laster small muted">Bygger huset …</div></div><div id="h3-panel"></div></div>`;
+  main.innerHTML = `<div class="row between" style="margin-bottom:8px;gap:10px"><button class="btn small" id="h3-tilbake">← Tilbake</button><span class="small muted" id="h3-hud" style="flex:1"></span><button class="btn small ghost" id="h3-ut">Til oversikten</button></div><div class="h3-wrap"><div class="h3-scene" id="h3-scene"><div class="h3-rute" id="h3-rute"></div><div class="h3-tekst" id="h3-tekst"></div><div class="h3-laster small muted">Bygger huset …</div></div><div id="h3-panel"></div></div>`;
   let hus;
-  try{ if(!window.THREE) await lastSkript('vendor/three.min.js'); if(!$('#h3-scene')) return; hus = window.Husk3D.lag($('#h3-scene'), H, {skjult:test}); }
+  try{ if(!window.THREE) await lastSkript('vendor/three.min.js'); if(!$('#h3-scene')) return; hus = window.Husk3D.lag($('#h3-scene'), H, {skjult:test, tekst:flukt ? null : x=>{ const el = $('#h3-tekst'); if(el){ el.textContent = x; el.classList.toggle('paa', !!x); } }}); }
   catch(e){ console.warn(e); toast('3D-visningen kunne ikke startes her. Viser rommene som kart.'); til2d(); return; }
   const lst = main.querySelector('.h3-laster'); if(lst) lst.remove();
   if(HUS3D) HUS3D.stopp(); HUS3D = hus;
@@ -4362,7 +4364,7 @@ async function husk3dStart(rom0, modus){
   function fluktSpm(r, k){ hus.visIkon(S.rom, k); const t = r.ting[k], stokk = a=>a.sort(()=>Math.random()-0.5), delt = H.delt || [];
     const egne = stokk(t.punkter.slice()).slice(0, 3), andre = stokk(r.ting.flatMap((x,ix)=>ix===k ? [] : x.punkter).filter(p=>!delt.some(d=>p.startsWith(d)))).slice(0, 6 - egne.length);
     const alle = stokk(egne.map(p=>({p, ok:true})).concat(andre.map(p=>({p, ok:false}))));
-    panel.innerHTML = `<div class="card hr-panel">${topp(r,k)}<p class="hr-spm"><span class="h3-ik">${t.ikon}</span> Hvilke punkter hører til denne posten?</p><p class="small muted" style="margin:-6px 0 12px">Husk temaet ut fra tingen. Velg alle som hører til, og bare dem.</p>
+    panel.innerHTML = `<div class="card hr-panel">${topp(r,k)}<p class="hr-spm">Hvilke punkter hører til denne posten?</p><p class="small muted" style="margin:-6px 0 12px">Se på animasjonen i rommet og husk temaet. Velg alle punktene som hører til, og bare dem.</p>
       <div class="h3-fp">${alle.map((a,ix)=>`<button class="btn" data-fp="${ix}" aria-pressed="false"><span class="pg-key">${ix+1}</span><span>${mdInline(a.p)}</span></button>`).join('')}</div><div id="h3-fsvar">${knapp('Lås opp')}</div></div>`;
     const kn = [...panel.querySelectorAll('[data-fp]')]; kn.forEach(b=>b.onclick = ()=>{ const paa = b.classList.toggle('paa'); b.setAttribute('aria-pressed', paa); });
     $('#h3-prim').onclick = ()=>{ if(!kn.some(b=>b.classList.contains('paa'))){ toast('Velg minst ett punkt'); return; }

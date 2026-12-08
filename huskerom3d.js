@@ -40,6 +40,13 @@ window.Husk3D = (function(){
       g.fillStyle = '#ffffff'; g.font = F(68); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(nr), x0 + 78, 100);
       g.fillStyle = '#1b1f24'; g.font = F(px); g.textAlign = 'left'; linjer.forEach((l, i)=>g.fillText(l, x0 + 148, 100 + (i - (linjer.length-1)/2) * px * 1.12));
       const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+    // Tavle med animert scene (huskerom_anim.js). Uten scene for posten brukes ikonet som før.
+    const ANIM = window.HUSK_ANIM || {};
+    const tavle = (an, c) => { const cv = document.createElement('canvas'); cv.width = 900; cv.height = 570; const g = cv.getContext('2d'), tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+      const tegnT = t => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 900, 570); g.fillStyle = '#ffffff'; g.strokeStyle = c; g.lineWidth = 10; g.beginPath(); g.roundRect(5, 5, 890, 560, 26); g.fill(); g.stroke();
+        g.save(); g.beginPath(); g.roundRect(10, 10, 880, 550, 22); g.clip(); g.setTransform(1.5, 0, 0, 1.5, 0, 0); let tekst = ''; try{ tekst = an.f(g, t) || ''; }catch(e){ console.warn(e); } g.restore(); tex.needsUpdate = true; return tekst; };
+      return {tex, tegnT, an}; };
+    let akt = null, sisteTekst = null;
     const dorer = [], ting = [];
     // Vegg på tvers med døråpning i midten
     const dorvegg = (z, c) => { const side = (B - DOR_B)/2; boks(side, HOY, 0.16, c, -(DOR_B/2 + side/2), HOY/2, z); boks(side, HOY, 0.16, c, DOR_B/2 + side/2, HOY/2, z); boks(DOR_B, HOY - DOR_H, 0.16, c, 0, DOR_H + (HOY - DOR_H)/2, z); };
@@ -66,11 +73,12 @@ window.Husk3D = (function(){
       boks(1.7, 0.08, 1.0, 0x9b6b43, 0, 0.82, z0 - 4.3); [[-0.75,-0.4],[0.75,-0.4],[-0.75,0.4],[0.75,0.4]].forEach(([dx,dz])=>boks(0.08, 0.8, 0.08, 0x7a5232, dx, 0.4, z0 - 4.3 + dz));   // bord
       boks(0.34, 0.05, 1.8, 0x9b6b43, B/2 - 0.27, 1.15, z0 - 5.2); boks(0.34, 0.05, 1.8, 0x9b6b43, B/2 - 0.27, 2.25, z0 - 5.2);   // hylle
       boks(1.5, 1.2, 0.05, 0xfafafa, -2.3, 1.65, z0 - D + 0.12); boks(1.6, 1.3, 0.03, mork, -2.3, 1.65, z0 - D + 0.1);            // tavle på veggen
-      ting.push(r.ting.map((t, k)=>{ const p = PLASS[k], s = new T.Sprite(new T.SpriteMaterial({map:tegn(o.skjult ? '?' : t.ikon, o.skjult ? 170 : 180, null, o.skjult ? r.farge : null), transparent:true}));
+      ting.push(r.ting.map((t, k)=>{ const p = PLASS[k], an = ANIM[r.id + '-' + k], tv = an ? tavle(an, r.farge) : null; if(tv && !o.skjult) tv.tegnT(an.p);
+        const s = new T.Sprite(new T.SpriteMaterial({map:o.skjult ? tegn('?', 170, null, r.farge) : tv ? tv.tex : tegn(t.ikon, 180), transparent:true}));
         s.position.set(p.ting[0], p.ting[1] + 0.25, z0 + p.ting[2]); s.scale.set(0.95, 0.95, 1); scene.add(s);
         const nr = new T.Sprite(new T.SpriteMaterial({map:lapp(k+1, o.skjult ? H.plasser[k].navn : t.tittel, r.farge), transparent:true}));
         nr.position.set(p.ting[0], p.ting[1] + 0.98, z0 + p.ting[2]); nr.scale.set(1.8, 0.3375, 1); scene.add(nr);
-        return {sprite:s, lapp:nr, ikon:t.ikon, tittel:t.tittel, y:s.position.y}; }));
+        return {sprite:s, lapp:nr, ikon:t.ikon, tittel:t.tittel, y:s.position.y, ly:nr.position.y, tv, skjult:!!o.skjult, a:0}; }));
     });
     // Kamera: glir mellom faste ståsteder, og kan dreies med mus eller finger
     const pos = new T.Vector3(0, OYE, 1.6), mot = new T.Vector3(0, 1.4, -4), fraP = pos.clone(), fraM = mot.clone(), tilP = pos.clone(), tilM = mot.clone();
@@ -82,6 +90,7 @@ window.Husk3D = (function(){
       const q = PLASS[plass]; return {p:[q.kam[0], q.kam[1], z0 + q.kam[2]], m:[q.ting[0], q.ting[1] + 0.2, z0 + q.ting[2]]}; };
     function gaaTil(rom, plass, ms){ const s = sted(rom, plass); fraP.copy(pos); fraM.copy(mot); tilP.set(...s.p); tilM.set(...s.m);
       const lengde = fraP.distanceTo(tilP); varighet = ms != null ? ms : Math.min(1700, 500 + lengde*170); t0 = performance.now(); yaw = 0; pitch = 0;
+      akt = typeof plass === 'number' ? {rom, k:plass, t0:t0 + varighet + 250} : null;
       if(ferdig) ferdig(); return new Promise(res=>{ ferdig = res; if(varighet===0){ pos.copy(tilP); mot.copy(tilM); ferdig = null; res(); } }); }
     const dom = renderer.domElement;
     dom.addEventListener('pointerdown', e=>{ peker = {x:e.clientX, y:e.clientY, yaw, pitch}; dom.setPointerCapture(e.pointerId); dom.style.cursor = 'grabbing'; });
@@ -95,14 +104,20 @@ window.Husk3D = (function(){
       if(ferdig){ const u = varighet ? Math.min(1, (naa - t0)/varighet) : 1, e = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2; pos.lerpVectors(fraP, tilP, e); mot.lerpVectors(fraM, tilM, e);
         if(u >= 1){ const f = ferdig; ferdig = null; f(); } }
       dorer.forEach(d=>{ d.aapen += (d.mal - d.aapen)*0.08; d.hengsel.rotation.y = -d.aapen*1.75; });
-      ting.forEach(rad=>rad.forEach((t, k)=>{ t.sprite.position.y = t.y + Math.sin(naa/900 + k)*0.035; }));
+      // Tavla ved posten du står ved, vokser og spiller av scenen sin. De andre viser et stillbilde.
+      let tekst = '';
+      ting.forEach((rad, ri)=>rad.forEach((t, k)=>{ const aktiv = !!(akt && akt.rom === ri && akt.k === k && !t.skjult && t.tv); t.a += ((aktiv ? 1 : 0) - t.a)*0.1;
+        const full = 1.06*Math.hypot(PLASS[k].kam[0] - PLASS[k].ting[0], PLASS[k].kam[2] - PLASS[k].ting[2]), bred = t.skjult || !t.tv ? 0.95 : 1.5 + (full - 1.5)*t.a, hoy = t.skjult || !t.tv ? 0.95 : bred*570/900; t.sprite.scale.set(bred, hoy, 1); t.sprite.position.y = t.y + (t.tv && !t.skjult ? 0.12*t.a : Math.sin(naa/900 + k)*0.035); t.lapp.position.y = t.tv && !t.skjult ? t.ly + (t.sprite.position.y + hoy/2 + 0.2 - t.ly)*t.a : t.ly;
+        t.sprite.material.depthTest = !aktiv; t.sprite.renderOrder = aktiv ? 5 : 0; t.lapp.material.depthTest = !aktiv; t.lapp.renderOrder = aktiv ? 6 : 0;
+        if(aktiv){ const s = Math.max(0, (naa - akt.t0)/1000); tekst = t.tv.tegnT(s % t.tv.an.d); } else if(t.spilte && t.tv && !t.skjult){ t.tv.tegnT(t.tv.an.p); } t.spilte = aktiv; }));
+      if(tekst !== sisteTekst){ sisteTekst = tekst; if(o.tekst) o.tekst(tekst); }
       kamera.position.copy(pos); retning.subVectors(mot, pos); const lengde = retning.length() || 1, grunnYaw = Math.atan2(retning.x, -retning.z), grunnPitch = Math.asin(retning.y/lengde), a = grunnYaw - yaw, b = Math.max(-1.2, Math.min(1.2, grunnPitch - pitch));
       mal.set(pos.x + Math.sin(a)*Math.cos(b)*lengde, pos.y + Math.sin(b)*lengde, pos.z - Math.cos(a)*Math.cos(b)*lengde); kamera.lookAt(mal);
       renderer.render(scene, kamera); requestAnimationFrame(bilde); }
     requestAnimationFrame(bilde);
-    function vis(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, t.tittel, r.farge); t.lapp.material.needsUpdate = true; }
-    function skjul(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.sprite.material.map = tegn('?', 170, null, r.farge); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, H.plasser[k].navn, r.farge); t.lapp.material.needsUpdate = true; }
-    function visIkon(rom, k){ const t = ting[rom][k]; t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; }
+    function vis(rom, k){ const t = ting[rom][k], r = H.rom[rom]; visIkon(rom, k); t.lapp.material.map = lapp(k+1, t.tittel, r.farge); t.lapp.material.needsUpdate = true; }
+    function skjul(rom, k){ const t = ting[rom][k], r = H.rom[rom]; t.skjult = true; t.sprite.material.map = tegn('?', 170, null, r.farge); t.sprite.material.needsUpdate = true; t.lapp.material.map = lapp(k+1, H.plasser[k].navn, r.farge); t.lapp.material.needsUpdate = true; }
+    function visIkon(rom, k){ const t = ting[rom][k]; t.skjult = false; if(t.tv){ t.tv.tegnT(t.tv.an.p); t.sprite.material.map = t.tv.tex; } else t.sprite.material.map = tegn(t.ikon, 180); t.sprite.material.needsUpdate = true; }
     function aapneDor(rom, aapen){ dorer[rom].mal = aapen===false ? 0 : 1; }
     function stopp(){ if(!levende) return; levende = false; if(ro) ro.disconnect(); if(ferdig){ ferdig(); ferdig = null; } renderer.dispose(); if(dom.parentNode) dom.parentNode.removeChild(dom); }
     return {gaaTil, vis, visIkon, skjul, aapneDor, stopp, renderer};
