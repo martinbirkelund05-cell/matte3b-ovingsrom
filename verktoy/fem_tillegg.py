@@ -113,7 +113,7 @@ ARK = [
  ('Hvorfor verifikasjon?', 'Hvorfor legges det ekstra vekt på verifikasjon?', 'Programmer og KI gir alltid et svar, også når modellen er feil. Ingeniøren må selv kunne vise at svaret er riktig.'),
  ('Øvingene', 'Hva gikk vi gjennom i øvingene?', 'Bjelke: kort utkrager i 3D-Beam mot nedbøyningsformelen. Skall: plate med hull og T-stub av platestriper, med konvergensstudie. Solid: T-stub med bolter, kontakter og strekktest i lab.'),
  ('Hva var vi ute etter i øvingene?', 'Hva var faglærer ute etter med øvingene?', 'Bjelke: hvilken bjelketeori programmet bruker. Skall: konvergens, symmetri og kontroll mot Roark, og at skjøten ikke er riktig beskrevet. Solid: kontakter og validering mot forsøk.'),
- ('Semesteroppgaven', 'Hva var semesteroppgaven?', 'Styrkeverifikasjon av A-ramma i to posisjoner, med dynamisk faktor 1,3 og materialfaktor 1,05, alle tre elementtypene, og maksimal sylinderkraft.'),
+ ('Semesteroppgaven', 'Hva gikk semesteroppgaven om A-ramma ut på?', 'Styrkeverifikasjon av A-ramma i to posisjoner, med dynamisk faktor 1,3 og materialfaktor 1,05, alle tre elementtypene, og maksimal sylinderkraft.'),
  ('A-ramma: kraftgang', 'Hvordan går kreftene i A-ramma?', 'Lasten henger midt på toppbjelken, som bøyes og fører den ut til beina. Beina tar trykk ned til fotboltene. Når ramma tiltes, får lasten arm om fotbolten, og sylindrene holder momentet.'),
  ('A-ramma: elementtyper', 'Hvilke elementtyper passer til hvilke deler av A-ramma?', 'Bjelke for hele ramma med sylinder. Skall for kasseprofilene. Solid for ører, løfteblokk og bolter.'),
  ('A-ramma: forenkling', 'Kan A-ramma forenkles?', 'Symmetri om midtplanet mellom beina når lasten henger sentrisk. Sylinderen som dummy med omtrent riktig stivhet. Systemet deles i delkomponenter.'),
@@ -296,13 +296,13 @@ valg(S, 'Kvalitetskontroll', 'Hvilke tre former for kvalitetskontroll brukes på
 
 # ---------------- Semesteroppgaven: A-ramme ----------------
 S = 'fARamme'
-tekst(S, 'Hva går semesteroppgaven ut på?', 'Gjengi oppgaven: hva skal verifiseres, med hvilke faktorer, og hva skal leveres?',
+tekst(S, 'Hva går semesteroppgaven ut på?', 'Semesteroppgaven om A-ramma: hva skal verifiseres, med hvilke faktorer, og hva skal leveres?',
       'Styrkeverifikasjon av en A-ramme i to posisjoner.\nDynamisk faktor 1,3 legges til SWL, og materialfaktoren er 1,05.\nVon Mises-spenning kontrolleres mot tillatt spenning i materialet (S355, $f_y = 355$ MPa).\nSylinderprodusenten trenger maksimal kraft som sylinderen skal dimensjoneres for.\nRapporten skal bruke alle de tre elementtypene.', 'sem', 'oppgaveteksten')
 regn(S, 'Dimensjonerende løftelast', 'A-ramma har SWL 25 tonn, og det skal legges til en dynamisk faktor på 1,3. Hvor stor blir lasten i løftepunktet? Bruk $g = 9{,}81$ m/s².',
      [('F', '318.8', 1.5, 'kN')], '$25\\,000\\cdot9{,}81\\cdot1{,}3 = 318\\,825$ N, altså ca. 319 kN. Uten dynamisk faktor er det 245 kN. Egenvekten kommer i tillegg.', 'sem', 'oppgaveteksten')
 regn(S, 'Tillatt spenning', 'Materialet er S355 og materialfaktoren 1,05. Hva er tillatt von Mises-spenning?',
      [('Tillatt', '338', 1, 'MPa')], '$355/1{,}05 = 338$ MPa.', 'sem', 'oppgaveteksten')
-valg(S, 'Hva kontrolleres mot tillatt spenning?', 'Hvilken spenning skal kontrolleres mot tillatt spenning i semesteroppgaven?',
+valg(S, 'Hva kontrolleres mot tillatt spenning?', 'Hvilken spenning skal kontrolleres mot tillatt spenning i semesteroppgaven om A-ramma?',
      ['Von Mises-spenningen', 'Største skjærspenning alene', 'Normalspenningen i x-retning', 'Midlere spenning i tverrsnittet'], 0,
      ['Riktig: von Mises slår sammen normal- og skjærspenninger til ett tall som sammenlignes med 355/1,05 MPa.',
       'Skjærspenningen inngår i von Mises, men kontrolleres ikke alene her.',
@@ -334,9 +334,9 @@ tekst(S, 'Hva skulle dokumenteres per analyse?', 'Hvilke stikkord ga oppgaven fo
 
 # ---------------- Øvingene ----------------
 S = 'fOblig'
-tekst(S, 'Bjelkeøvingen: kort bjelke i 3D-Beam', 'Hva gikk bjelkeøvingen ut på, og hva var faglærer ute etter?',
+tekst(S, 'Bjelkeøvingen: kort bjelke i 3D-Beam', 'Bjelkeøvingen handlet om en kort utkrager som er like høy som lang (1000 × 1000 mm, bredde 100 mm). Hva gikk øvingen ut på, og hva var faglærer ute etter?',
       'Modellere et «kort» bjelkeelement med solid rektangulært tverrsnitt som er like høyt som bjelken er lang (for eksempel h = 1000, b = 100 og lengde 1000 mm), som utkrager med en last som gir målbar nedbøyning.\nNedbøyningen i den frie noden kontrolleres mot nedbøyningsformelen.\nPoenget: hvilken bjelketeori bruker 3D-Beam? Formelen $PL^3/(3EI)$ er Euler-Bernoulli, og avviket viser om skjærdeformasjon er med.', 'bj2', 'lysbilde 6')
-tekst(S, 'Plate med hull: oppgavepunktene', 'Hva skulle gjøres i oblig skall del 1, plate med hull?',
+tekst(S, 'Plate med hull: oppgavepunktene', 'I første del av skalløvingen ble en plate på 1000 × 300 × 5 mm med et hull på 100 mm strukket med 200 kN. Hva skulle gjøres?',
       'Plate 1000 × 300 × 5 mm med hull Ø100 midt i, E = 210 000 MPa og Poissons ratio 0,3.\nMesh med første ordens elementer og konvergensstudie, med tabell over meshstørrelse, forlengelse, største normalspenning og von Mises-spenning.\nPlott av deformasjon, skjærspenning og normalspenning, og kommentar til hva som skjer når meshet blir finere.\nVerifisere analysen med probe på reaksjonskreftene.\nForenkle med symmetri og kjøre på nytt.\nSammenligne med formelen fra Roark.', 'oblig', 'del 1')
 regn(S, 'Plate med hull: nettotverrsnitt', 'Platen er 300 mm bred og 5 mm tykk, med hull Ø100. Hvor stort er nettotverrsnittet i snittet gjennom hullet?',
      [('Netto', '1000', 1, 'mm²')], '$(300 - 100)\\cdot5 = 1000$ mm². Nettospenningen er kraften delt på dette arealet.', 'oblig', 'del 1')
@@ -344,13 +344,13 @@ tekst(S, 'Plate med hull: hva forventer du ved hullkanten?', 'Hvor stor er spenn
       'Spenningen konsentreres ved hullkanten, på tvers av lastretningen. For et lite hull i en uendelig bred plate er faktoren 3. Her er hullet en tredjedel av platebredden. Egen utregning med vanlig formel for endelig bredde gir ca. 2,3 ganger nettospenningen, som er ca. 3,5 ganger bruttospenningen. Kontroller mot Roark-arket fra øvingen.', 'oblig', 'del 1')
 tekst(S, 'Plate med hull: symmetri', 'Hvordan forenkles platen med hull ved symmetri, og hva skal resultatet vise?',
       'Platen har to symmetriplan gjennom hullets sentrum, så en kvart plate er nok. På hver snittkant låses forskyvningen normalt på kanten. Resultatet skal være det samme som for hel modell, med den meshstørrelsen som konvergerte.', 'oblig', 'del 1')
-tekst(S, 'T-stub i skall: nødvendig platetykkelse', 'Oblig skall del 2: to platestriper med bredde 200 mm er sveist sammen til en T, med vertikal last i enden av den vertikale platen. Hvordan finner du for hånd nødvendig tykkelse når bøye- og normalspenningen ikke skal overstige 200 MPa?',
+tekst(S, 'T-stub i skall: nødvendig platetykkelse', 'T-stykket fra skalløvingen: to platestriper med bredde 200 mm er sveist sammen til en T, med vertikal last i enden av den vertikale platen. Hvordan finner du for hånd nødvendig tykkelse når bøye- og normalspenningen ikke skal overstige 200 MPa?',
       'Den horisontale stripen er en bjelke i bøyning med tverrsnitt $200\\times t$. $W = bt^2/6$, og kravet $M/W \\le 200$ MPa gir $t = \\sqrt{6M/(b\\cdot200)}$, med $M$ fra bjelkeformelen for oppleggene i figuren. Den vertikale stripen har normalspenning $F/(bt)$.', 'oblig', 'del 2')
-tekst(S, 'T-stub i skall: spenningen i skjøten', 'Oppgaven spør: gir analysen et riktig spenningsbilde i kontakten mellom de to platebitene? Hvorfor ikke?',
+tekst(S, 'T-stub i skall: spenningen i skjøten', 'T-stykket av to platestriper er modellert med skallelementer. Gir analysen et riktig spenningsbilde i kontakten mellom de to platene? Hvorfor ikke?',
       'Nei. Skallene møtes i en linje. Sveisen og platetykkelsen er ikke modellert, og lokal spenning i overgangen fanges ikke opp. Skjærspenninger langs flatenormalen er dessuten skallets svake side. Bøyespenningen et stykke unna skjøten er derimot pålitelig.', 'oblig', 'del 2')
-tekst(S, 'T-stub i skall: horisontale reaksjonskrefter', 'Oppgaven spør: er det reaksjonskrefter i horisontalplanet, og hvorfor?',
+tekst(S, 'T-stub i skall: horisontale reaksjonskrefter', 'T-stykket av to platestriper er innspent i begge ender og har bare vertikal last. Er det reaksjonskrefter i horisontalplanet, og hvorfor?',
       'Lasten er vertikal, så summen av de horisontale reaksjonene må være null. Hvert opplegg kan likevel få en horisontal reaksjon hvis det er fastholdt i den retningen. De kommer da parvis og motsatt rettet, fordi fastholdelsen hindrer platen i å trekke seg sammen når den bøyes. Kontroller med probe, og forklar dem ut fra grensebetingelsene du valgte.', 'oblig', 'del 2')
-tekst(S, 'T-stub i lab: hva var poenget?', 'I solidøvingen ble T-stubben sveist, boltet og strekktestet opp til 100 kN. Hva er dette et eksempel på?',
+tekst(S, 'T-stub i lab: hva var poenget?', 'I solidøvingen ble T-stubben, en flens med steg som boltes fast, sveist, boltet og strekktestet i laboratoriet opp til 100 kN. Hva er dette et eksempel på?',
       'Validering med fysiske forsøk: analysen sammenlignes med virkeligheten. Avvik peker tilbake på antakelsene i modellen, som kontakt mellom flens og underlag, bolter, sveis og materiale. Gruppene hadde ulik eksentrisitet e (30 og 40 mm).', 'lab', 'oppgaveteksten')
 
 # ---------------- Forståelse og sammenheng (verktoy/fem_sammenheng.py) ----------------

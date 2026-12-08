@@ -79,7 +79,7 @@ KORT = [
  'Egenvekten virker i hele volumet. Med tyngdeakselerasjon og tetthet fordeler programmet den riktig på alle elementene. A-ramma veier ca. 5 tonn, altså ca. 51 kN. Det er rundt 16 % av dimensjonerende løftelast på 319 kN, så den kan ikke sløyfes.',
  'Koblingen er til materialdata: uten riktig tetthet blir egenvekten feil eller null. I en skallmodell må også tykkelsen være riktig. Kontrollen er enkel: summen av vertikale reaksjoner skal være løftelast pluss egenvekt. Stemmer bare løftelasten, mangler egenvekten.', 'sem', 'Sammenheng'),
 ('Faktorer på last og materiale',
- 'Semesteroppgaven bruker 1,3 på lasten og 1,05 på materialet. Hvorfor to faktorer, og hvordan brukes de i kontrollen?',
+ 'Semesteroppgaven om A-ramma bruker 1,3 på lasten og 1,05 på materialet. Hvorfor to faktorer, og hvordan brukes de i kontrollen?',
  'De dekker ulike usikkerheter. Den dynamiske faktoren gjør lasten større, fordi lasten rykker når den løftes: 25 t × 9,81 × 1,3 = 319 kN. Materialfaktoren gjør kapasiteten mindre: 355/1,05 = 338 MPa. Kravet er at spenningen fra den økte lasten er under den reduserte flytegrensen.',
  'Samlet er marginen mot flyt ca. 1,3 × 1,05 = 1,37 for statisk last. Vanlig feil er å bruke faktoren to ganger, eller å sammenligne med 355 MPa. Fordi analysen er lineær, kunne du kjørt uten faktor og ganget spenningen med 1,3 etterpå, men ikke hvis modellen har kontakt som åpner seg.', 'sem', 'Sammenheng'),
 
@@ -105,7 +105,7 @@ KORT = [
  'Bonded limer flatene sammen, så underlaget tar strekk der flensen i virkeligheten løfter seg. Da går en del av lasten utenom boltene. Boltekraften og bøyningen i flensen blir for små, og modellen blir for stiv. Resultatet er ikke-konservativt.',
  'Det er dette faglærer mener med «kontakter: bindes eller ikke». Fordelen med bonded er at analysen forblir lineær og rask, og det er riktig valg for en sveis. Kontrollen er deformasjonsplottet i sann skala: åpner glipen seg ved steget, slik den gjør i strekkforsøket? Avviket mellom en slik modell og labtesten ville vist feilen.', 'solid', 'Sammenheng'),
 ('Platen med hull',
- 'I oblig skall fant dere spenningen ved hullkanten. Hvordan kunne dere vite at verdien var riktig?',
+ 'I skalløvingen ble en plate med hull strukket, og dere fant spenningen ved hullkanten. Hvordan kunne dere vite at verdien var riktig?',
  'Tre uavhengige ting pekte samme vei. Spenningen flatet ut i konvergensstudien, så den er ikke en singularitet. Den stemte med håndregning: nettospenning ganger spenningskonsentrasjonsfaktor fra Roark, ca. 2,3 for dette hullet. Og reaksjonskraften var lik påført last. Kvartmodellen med symmetri ga i tillegg samme svar.',
  'Dette er validering mot et sammenlignbart tilfelle, ett av de tre punktene på lysarket (fysiske forsøk, sammenlignbare tilfeller, manuell kontroll). Vær nøyaktig på om faktoren gjelder netto- eller bruttotverrsnittet: nettoarealet er (300 − 100) × 5 = 1000 mm². Meshet må også ha nok elementer rundt hullet til at det faktisk er rundt.', 'oblig', 'Sammenheng'),
 ('Skall i en skjøt',
