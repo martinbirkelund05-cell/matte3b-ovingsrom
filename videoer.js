@@ -143,20 +143,20 @@ window.Videoer = (function(){
       alfa(g, inn(t, 45), ()=>merke(g, 'Saint-Venants prinsipp', 400, 60, C.bl, 20)); },
   ];
 
-  // ---------- 5. K · r = R ----------
+  // ---------- 5. K · u = F ----------
   function fjaer(g, x1, x2, y, c){ const n = 9, pts = [[x1, y]]; for(let i = 0; i < n; i++) pts.push([x1 + (x2 - x1)*(i + 0.5)/n, y + (i%2 ? 13 : -13)]); pts.push([x2, y]); sti(g, pts, c || C.st, 3.5); }
   function matrise(g, x, y, n, c, s, fy){ for(let i = 0; i < n; i++) for(let j = 0; j < n; j++) rekt(g, x + j*s, y + i*s, s - 3, s - 3, fy ? fy(i, j) : c); }
   const los = [
-    (g, t)=>{ const y = 150, del = [['K', 250, 3, C.bl], ['·', 330, 3.5, C.sv], ['r', 400, 3.8, C.gr], ['=', 480, 4.3, C.sv], ['R', 570, 4.9, C.last]]; del.forEach(d=>alfa(g, inn(t, d[2], 0.35), ()=>txt(g, d[0], d[1], y, 110, d[3], 'center', 700)));
+    (g, t)=>{ const y = 150, del = [['K', 250, 3, C.bl], ['·', 330, 3.5, C.sv], ['u', 400, 3.8, C.gr], ['=', 480, 4.3, C.sv], ['F', 570, 4.9, C.last]]; del.forEach(d=>alfa(g, inn(t, d[2], 0.35), ()=>txt(g, d[0], d[1], y, 110, d[3], 'center', 700)));
       alfa(g, inn(t, 5.8), ()=>{ linje(g, 250, 215, 250, 262, C.bl, 2.5); merke(g, 'stivheten', 250, 280, C.bl, 20); });
       alfa(g, inn(t, 7.4), ()=>{ linje(g, 400, 215, 400, 322, C.gr, 2.5); merke(g, 'forskyvningene i nodene', 400, 340, C.gr, 20); });
       alfa(g, inn(t, 9.9), ()=>{ linje(g, 570, 215, 570, 262, C.last, 2.5); merke(g, 'lastene', 570, 280, C.last, 20); });
-      alfa(g, inn(t, 10.4), ()=>txt(g, 'skrives også  K · u = F', 400, 410, 17, C.st, 'center', 500)); },
+      },
     (g, t)=>{ const d = 14*Math.sin(t*2.2)*0.5 + 14; const u = ph(t, 18, 20.5); alfa(g, 1 - 0.0, ()=>{ fast(g, 90, 60, 150); fjaer(g, 90, 280 + d, 105); sirkel(g, 280 + d, 105, 10, C.sv); pil(g, 295 + d, 105, 360 + d, 105); txt(g, 'k', 185, 65, 26, C.bl); });
       alfa(g, inn(t, 13.8), ()=>{ fast(g, 90, 190, 250); rekt(g, 90, 208, 200, 24, C.lys, C.st, 2.5); txt(g, 'stav', 190, 262, 17, C.st); txt(g, 'k = EA / L', 190, 320, 34, C.sv); });
       alfa(g, inn(t, 18), ()=>{ const s = 24, cols = [C.bl, C.gr, C.or]; cols.forEach((c, k)=>{ const x0 = mix(450 + k*110, 520 + k*s, u), y0 = mix(70, 190 + k*s, u); g.save(); g.globalAlpha *= 0.75; matrise(g, x0, y0, 2, c, s); g.restore(); });
         alfa(g, 1 - u, ()=>txt(g, 'elementstivheter', 600, 150, 18, C.st)); alfa(g, inn(t, 20.6), ()=>{ rekt(g, 512, 182, 4*s + 12, 4*s + 12, null, C.sv, 3); txt(g, 'global K', 566, 320, 22, C.sv); txt(g, 'overlapp i felles noder', 566, 350, 17, C.st, 'center', 500); }); }); },
-    (g, t)=>{ const b = [['forskyvning', 'r', 23.6, C.gr, 'løses direkte'], ['tøyning', 'ε = du/dx', 28.8, C.or, 'derivert'], ['spenning', 'σ = E · ε', 31.7, C.last, 'regnes etterpå']];
+    (g, t)=>{ const b = [['forskyvning', 'u', 23.6, C.gr, 'løses direkte'], ['tøyning', 'ε = du/dx', 28.8, C.or, 'derivert'], ['spenning', 'σ = E · ε', 31.7, C.last, 'regnes etterpå']];
       b.forEach((d, i)=>alfa(g, inn(t, d[2]), ()=>{ const x = 50 + i*255; rekt(g, x, 60, 200, 110, C.hv, d[3], 4); txt(g, d[0], x + 100, 92, 21, d[3]); txt(g, d[1], x + 100, 132, 26, C.sv); txt(g, d[4], x + 100, 195, 16, C.st, 'center', 500); if(i) pil(g, x - 50, 115, x - 6, 115, C.sv, 3.5); }));
       alfa(g, inn(t, 34.4), ()=>{ const y = 360, xs = [110, 250, 390, 530, 670], f = x=>-90*Math.sin((x - 110)/560*Math.PI*0.9); sti(g, xs.map(x=>[x, y + f(x)*0.9]), C.gr, 4); xs.forEach(x=>sirkel(g, x, y + f(x)*0.9, 5, C.gr));
         for(let i = 0; i < 4; i++){ const h = (f(xs[i + 1]) - f(xs[i]))*0.55; linje(g, xs[i], 400 + h, xs[i + 1], 400 + h, C.last, 4); if(i) linje(g, xs[i], 400 + h, xs[i], 400 + (f(xs[i]) - f(xs[i - 1]))*0.55, C.last, 1.5, [4, 4]); }
@@ -171,9 +171,16 @@ window.Videoer = (function(){
 
   // ---------- 6. Resultatkontroll ----------
   function fargeplott(g, x, y, w, h){ const gr = g.createLinearGradient(x, y, x + w, y + h); ['#1f4fbf', '#19a7c9', '#2fb45a', '#e6d21f', '#e07b00', '#d1442f'].forEach((c, i)=>gr.addColorStop(i/5, c)); g.fillStyle = gr; g.fillRect(x, y, w, h); rekt(g, x, y, w, h, null, C.sv, 3); }
+  // Tre måter å vise spenning på (fagets ord): unaverage, average og mean. a1..a3 er synlighet for hver rad.
+  function visning3(g, x0, y0, w, h, gap, a1, a2, a3){ const el = [[0.1, 0.34], [0.2, 0.5], [0.36, 0.8], [0.5, 1]], f = v=>`hsl(${mix(215, 8, v)},70%,52%)`, n = el.length;
+    const rad = (i, navn, forkl, tegn)=>{ const y = y0 + i*(h + gap); txt(g, navn, x0 - 18, y + h/2, 19, C.sv, 'right'); tegn(y); rekt(g, x0, y, n*w, h, null, C.sv, 2); for(let k = 1; k < n; k++) linje(g, x0 + k*w, y, x0 + k*w, y + h, C.sv, 1.5); txt(g, forkl, x0 + n*w + 16, y + h/2, 15, C.st, 'left', 500); };
+    const grad = (y, xa, xb, va, vb)=>{ const gr = g.createLinearGradient(xa, 0, xb, 0); gr.addColorStop(0, f(va)); gr.addColorStop(1, f(vb)); g.fillStyle = gr; g.fillRect(xa, y, xb - xa, h); };
+    alfa(g, a1, ()=>rad(0, 'unaverage', 'elementets egne verdier: hopp', y=>el.forEach((e, k)=>grad(y, x0 + k*w, x0 + (k + 1)*w, e[0], e[1]))));
+    alfa(g, a2, ()=>rad(1, 'average', 'gjennomsnitt i noden: glatt', y=>{ const nv = [el[0][0]]; for(let k = 1; k < n; k++) nv.push((el[k - 1][1] + el[k][0])/2); nv.push(el[n - 1][1]); for(let k = 0; k < n; k++) grad(y, x0 + k*w, x0 + (k + 1)*w, nv[k], nv[k + 1]); }));
+    alfa(g, a3, ()=>rad(2, 'mean', 'ett gjennomsnitt per element', y=>el.forEach((e, k)=>{ g.fillStyle = f((e[0] + e[1])/2); g.fillRect(x0 + k*w, y, w, h); }))); }
   const kontroll = [
     (g, t)=>{ fargeplott(g, 80, 110, 300, 190); alfa(g, vis(t, 0.3, 3.3), ()=>txt(g, 'riktig?', 230, 345, 24, C.last)); alfa(g, inn(t, 1.6), ()=>txt(g, 'pent  ≠  riktig', 230, 70, 24, C.sv));
-      ['Reaksjonskrefter', 'Deformert form', 'Singularitet eller konsentrasjon', 'Midlet mot umidlet'].forEach((s, i)=>alfa(g, inn(t, 5 + i*0.4), ()=>{ rekt(g, 440, 120 + i*52, 26, 26, C.hv, C.st, 2.5); txt(g, s, 480, 134 + i*52, 19, C.sv, 'left'); })); },
+      ['Reaksjonskrefter', 'Deformert form', 'Singularitet eller konsentrasjon', 'Average, unaverage og mean'].forEach((s, i)=>alfa(g, inn(t, 5 + i*0.4), ()=>{ rekt(g, 440, 120 + i*52, 26, 26, C.hv, C.st, 2.5); txt(g, s, 480, 134 + i*52, 19, C.sv, 'left'); })); },
     (g, t)=>{ merke(g, '1  Reaksjonskrefter', 150, 40, C.bl, 20); bjelke(g, 180, 620, 190, 8, 14); boks(g, 180, 198); rulle(g, 620, 198); pil(g, 400, 80, 400, 176, C.last, 5); txt(g, 'F', 425, 100, 26, C.last);
       alfa(g, inn(t, 8.7), ()=>{ pil(g, 180, 300, 180, 240, C.bl, 5); pil(g, 620, 300, 620, 246, C.bl, 5); txt(g, 'R₁', 150, 285, 24, C.bl); txt(g, 'R₂', 655, 285, 24, C.bl); });
       alfa(g, inn(t, 10.2), ()=>{ txt(g, 'R₁ + R₂ = F', 380, 290, 32, C.sv); hake(g, 520, 288, 30); });
@@ -185,15 +192,16 @@ window.Videoer = (function(){
       graf(g, 70, 330, 260, 200, 'finere mesh', 'σ'); kurve(g, 70, 330, 240, 170, s=>1 - Math.exp(-5*s), u1, C.gr, 4, 5); alfa(g, inn(t, 29), ()=>{ sirkel(g, 260, 265, 18, C.hv, C.st, 3); txt(g, 'hull: flater ut', 200, 388, 19, C.gr); }); alfa(g, inn(t, 31.5), ()=>hake(g, 110, 386, 24));
       graf(g, 450, 330, 260, 200, 'finere mesh', 'σ'); kurve(g, 450, 330, 240, 185, s=>0.1 + 0.9*s*s, u2, C.last, 4, 5); alfa(g, inn(t, 32.3), ()=>{ sti(g, [[500, 150], [500, 190], [540, 190]], C.st, 3.5); txt(g, 'skarpt hjørne: uten grense', 590, 388, 19, C.last); }); alfa(g, inn(t, 35), ()=>kryss(g, 452, 388, 20));
       alfa(g, inn(t, 35.6), ()=>txt(g, 'les spenningen et stykke unna', 590, 422, 18, C.sv)); illustr(g); },
-    (g, t)=>{ merke(g, '4  Midlet mot umidlet', 155, 40, C.bl, 20); const ver = [0.25, 0.42, 0.7, 1], farge = v=>`hsl(${mix(215, 8, v)},70%,52%)`;
-      txt(g, 'umidlet', 140, 130, 19, C.sv, 'right'); ver.forEach((v, i)=>rekt(g, 160 + i*110, 95, 110, 70, farge(v), C.sv, 2));
-      txt(g, 'midlet', 140, 250, 19, C.sv, 'right'); const gr = g.createLinearGradient(160, 0, 600, 0); ver.forEach((v, i)=>gr.addColorStop(i/3, farge(v))); g.fillStyle = gr; g.fillRect(160, 215, 440, 70); rekt(g, 160, 215, 440, 70, null, C.sv, 2); [1, 2, 3].forEach(i=>linje(g, 160 + i*110, 215, 160 + i*110, 285, C.sv, 1.5));
-      alfa(g, inn(t, 41.9), ()=>{ sirkel(g, 490, 130, 44, null, C.last, 3.5, [7, 5]); txt(g, 'stort hopp', 690, 115, 19, C.last); pil(g, 640, 125, 540, 130, C.last, 3); });
-      alfa(g, inn(t, 43.2), ()=>merke(g, 'for grovt mesh', 690, 250, C.last));
-      alfa(g, inn(t, 45.1), ()=>{ txt(g, 'Størst feilkilde:', 300, 370, 22, C.sv, 'right'); rekt(g, 320, 352, 330*ph(t, 47.5, 48.6), 34, C.or); txt(g, 'idealiseringen din', 335, 370, 19, C.hv, 'left'); alfa(g, inn(t, 49), ()=>{ rekt(g, 320, 398, 50, 22, C.gra); txt(g, 'programmet', 380, 410, 17, C.st, 'left', 500); }); }); illustr(g); },
+    (g, t)=>{ merke(g, '4  Average, unaverage og mean', 190, 40, C.bl, 20); const x0 = 180, w = 90, h = 50, gap = 26, y0 = 80;
+      visning3(g, x0, y0, w, h, gap, inn(t, 40.7), inn(t, 39.8), inn(t, 41.6));
+      alfa(g, vis(t, 43.3, 46), ()=>merke(g, 'omtrent like: fint nok mesh', 400, 330, C.gr, 19));
+      alfa(g, inn(t, 46.2), ()=>{ sirkel(g, x0 + 3*w, y0 + h/2, 38, null, C.last, 3.5, [7, 5]); merke(g, 'stor forskjell: for grovt mesh', 400, 330, C.last, 19); });
+      alfa(g, inn(t, 49.9), ()=>{ txt(g, 'Størst feilkilde:', 300, 390, 22, C.sv, 'right'); rekt(g, 320, 372, 330*ph(t, 51.4, 52.6), 34, C.or); alfa(g, inn(t, 51.6), ()=>txt(g, 'idealiseringen din', 335, 390, 19, C.hv, 'left')); alfa(g, inn(t, 53.2), ()=>{ rekt(g, 320, 414, 50, 20, C.gra); txt(g, 'programmet', 380, 425, 17, C.st, 'left', 500); }); }); illustr(g); },
   ];
 
   const S1 = (t, tittel, tekst)=>({t, tittel, tekst});
+  // Rolig tempo er standard. Valget huskes mellom videoene.
+  function lagretFart(){ try { const f = parseFloat(localStorage.getItem('vid_fart')); if([0.75, 0.9, 1, 1.25].includes(f)) return f; } catch(e){} return 0.9; }
   const V = [
     {id:'ideal', tittel:'Fra virkelighet til modell', steg:'Idealisering', d:50.1, scener:ideal, seg:[
       S1(0, 'Hva skal analysen svare på?', 'Før du åpner programmet, må du vite hva analysen skal svare på. Er det spenningen i en sveis, eller nedbøyningen på midten? Svaret styrer alt du gjør videre.'),
@@ -207,7 +215,7 @@ window.Videoer = (function(){
       S1(6.24, 'Bjelkeelement', 'Er delen lang og slank, bruker du bjelkeelementer. Modellen er en linje, og tverrsnittet er bare en egenskap. Hver node har seks frihetsgrader: tre forskyvninger og tre rotasjoner. Du får snittkrefter, men ikke lokale spenninger i knutepunktene.'),
       S1(24.48, 'Skallelement', 'Er delen en tynn plate, bruker du skallelementer. Modellen er en flate i midtplanet, og tykkelsen er en egenskap. Også her har hver node seks frihetsgrader. Husk å lese spenningen på både oversiden og undersiden.'),
       S1(40.16, 'Solidelement', 'Er delen massiv, bruker du solidelementer. De fyller hele volumet, og hver node har bare tre frihetsgrader, ingen rotasjoner. Solid viser alt, men er dyrt. Halverer du elementstørrelsen, får du omtrent åtte ganger så mange elementer.')],
-      oppg:'Hvilken elementtype velger du for en A-ramme, en lekter og en flens, og hva er forskjellen i frihetsgrader?', stikk:['Bjelke: linje, tverrsnitt som egenskap, 6 frihetsgrader, gir N, V og M', 'Skall: flate i midtplanet, tykkelse som egenskap, 6 frihetsgrader, les Top og Bottom', 'Solid: volum, 3 frihetsgrader (ingen rotasjoner), dyrt', 'Halv elementstørrelse gir omtrent 8 ganger så mange solidelementer']},
+      oppg:'Hvilken elementtype velger du for en kranarm, et skrog og en flens, og hva er forskjellen i frihetsgrader?', stikk:['Bjelke: linje, tverrsnitt som egenskap, 6 frihetsgrader, gir N, V og M', 'Skall: flate i midtplanet, tykkelse som egenskap, 6 frihetsgrader, les Top og Bottom', 'Solid: volum, 3 frihetsgrader (ingen rotasjoner), dyrt', 'Halv elementstørrelse gir omtrent 8 ganger så mange solidelementer']},
     {id:'mesh', tittel:'Mesh og konvergens', steg:'Mesh', d:43.92, scener:mesh, seg:[
       S1(0, 'Hva meshet gjør', 'Meshet deler modellen i elementer. Programmet regner bare ut forskyvningene i nodene, så størrelsen på elementene bestemmer hvor godt svaret blir.'),
       S1(9.92, 'Fint der det trengs', 'Bruk fint mesh der spenningen endrer seg raskt, som rundt hull og radier. Ellers kan meshet være grovt. Det sparer regnetid uten å koste nøyaktighet.'),
@@ -220,19 +228,19 @@ window.Videoer = (function(){
       S1(22.48, 'For mange opplagre', 'Har du for mange, blir modellen stivere enn virkeligheten. En kant som er fast innspent, kan heller ikke trekke seg sammen på tvers, og du får kunstige spenningstopper i hjørnene.'),
       S1(33.76, 'Laster', 'Lasten skal stå der den virker. En punktlast i én node gir uendelig spenning, så fordel den på en flate. Et stykke unna betyr fordelingen lite. Det er Saint-Venants prinsipp.')],
       oppg:'Hva skjer med for få og med for mange randbetingelser, og hvorfor setter du ikke en punktlast i én node?', stikk:['For få: stivlegemebevegelse, singulær K, ingen løsning (6 bevegelser i 3D)', 'For mange: for stiv modell', 'Fast innspent kant hindrer tverrkontraksjon og gir kunstige topper i hjørnene', 'Punktlast i én node gir singularitet, fordel lasten', 'Saint-Venant: et stykke unna betyr fordelingen lite']},
-    {id:'los', tittel:'Likningen K · r = R', steg:'Løsning', d:56.16, scener:los, seg:[
-      S1(0, 'Likningen', 'Hele elementmetoden er én likning: K ganger r er lik R. K er stivheten, r er forskyvningene i nodene, og R er lastene.'),
+    {id:'los', tittel:'Likningen K · u = F', steg:'Løsning', d:56.16, scener:los, seg:[
+      S1(0, 'Likningen', 'Hele elementmetoden er én likning: K ganger u er lik F. K er stivheten, u er forskyvningene i nodene, og F er lastene.'),
       S1(11.52, 'Stivhetsmatrisen', 'Tenk på hvert element som en fjær. En stav har stivheten E ganger A delt på L. Programmet setter alle elementstivhetene sammen i nodene til én stor matrise.'),
       S1(23.52, 'Forskyvning, tøyning, spenning', 'Så løser programmet likningen, og det eneste det finner direkte, er forskyvningene. Tøyningen er den deriverte av forskyvningen, og spenningen er E ganger tøyningen. Derfor er spenninger alltid mindre nøyaktige enn forskyvninger.'),
       S1(38.64, 'Lineært og ikke-lineært', 'I en lineær analyse er K konstant. Dobler du lasten, dobles forskyvningen. Men med kontakt som åpner seg, flyt eller store forskyvninger endrer stivheten seg underveis. Da må lasten settes på i steg, og programmet itererer seg fram til likevekt.')],
-      oppg:'Forklar hva programmet faktisk regner ut, i hvilken rekkefølge, og hva som gjør en analyse ikke-lineær.', stikk:['K · r = R: stivhet, forskyvninger i nodene, laster', 'Elementstivheter (stav: k = EA/L) settes sammen til global K', 'Rekkefølge: forskyvning, så tøyning (derivert), så spenning (E · ε)', 'Derfor er spenning mindre nøyaktig enn forskyvning', 'Ikke-lineært: kontakt som åpner seg, flyt, store forskyvninger. Last i steg og iterasjon']},
-    {id:'kontroll', tittel:'Fire kontroller før du stoler på svaret', steg:'Resultatkontroll', d:50.4, scener:kontroll, seg:[
+      oppg:'Forklar hva programmet faktisk regner ut, i hvilken rekkefølge, og hva som gjør en analyse ikke-lineær.', stikk:['K · u = F: stivhet, forskyvninger i nodene, laster', 'Elementstivheter (stav: k = EA/L) settes sammen til global K', 'Rekkefølge: forskyvning, så tøyning (derivert), så spenning (E · ε)', 'Derfor er spenning mindre nøyaktig enn forskyvning', 'Ikke-lineært: kontakt som åpner seg, flyt, store forskyvninger. Last i steg og iterasjon']},
+    {id:'kontroll', tittel:'Fire kontroller før du stoler på svaret', steg:'Resultatkontroll', d:54.4, scener:kontroll, seg:[
       S1(0, 'Pent er ikke riktig', 'Et fint fargeplott er ikke et bevis. Før du stoler på resultatet, går du gjennom fire kontroller.'),
       S1(7.28, 'Reaksjonskrefter', 'Én. Summen av reaksjonskreftene skal være lik lasten du satte på. Det avslører feil i enheter, størrelse og retning.'),
       S1(16.4, 'Deformert form', 'To. Se på den deformerte formen. Bøyer den seg slik du ventet? Sammenlign nedbøyningen med håndoverslaget.'),
       S1(24.56, 'Singularitet eller konsentrasjon', 'Tre. Skill mellom singularitet og spenningskonsentrasjon. Ved et hull flater spenningen ut når du forfiner. I et skarpt hjørne vokser den uten grense. Les da spenningen et stykke unna.'),
-      S1(38.16, 'Midlet mot umidlet', 'Fire. Sammenlign midlet og umidlet spenning. Er forskjellen stor, er meshet for grovt. Og husk at den største feilkilden er idealiseringen din, ikke programmet.')],
-      oppg:'Sensor viser deg et spenningsplott. Hvilke fire kontroller gjør du før du stoler på det?', stikk:['Sum reaksjonskrefter = påført last (enheter, størrelse, retning)', 'Deformert form ser rimelig ut, nedbøyning mot håndoverslag', 'Hull: konvergerer. Skarpt hjørne: singularitet, les et stykke unna', 'Stor forskjell mellom averaged og unaveraged betyr for grovt mesh', 'Størst feilkilde er idealiseringen']},
+      S1(38.16, 'Average, unaverage og mean', 'Fire. Sammenlign average, unaverage og mean. Viser de tre omtrent det samme, er meshet fint nok. Er forskjellen stor, er meshet for grovt. Og husk at den største feilkilden er idealiseringen din, ikke programmet.')],
+      oppg:'Sensor viser deg et spenningsplott. Hvilke fire kontroller gjør du før du stoler på det?', stikk:['Sum reaksjonskrefter = påført last (enheter, størrelse, retning)', 'Deformert form ser rimelig ut, nedbøyning mot håndoverslag', 'Hull: konvergerer. Skarpt hjørne: singularitet, les et stykke unna', 'Average, unaverage og mean: viser de omtrent det samme, er meshet fint nok. Stor forskjell betyr for grovt mesh', 'Størst feilkilde er idealiseringen']},
   ];
   V.forEach(v=>{ v.lyd = 'lyd/' + v.id + '.mp3'; });
 
@@ -299,7 +307,7 @@ window.Videoer = (function(){
       ${hoved().map((v, i)=>{ const u = under(v); return `<section class="vid-tema"><h2>${i + 1}. ${esc(v.steg)}</h2><div class="vid-rad">
         <button class="vid-kort" data-id="${v.id}"><canvas></canvas><div class="inn"><div class="steg">Oversikt</div><strong>${esc(v.tittel)}</strong><span class="small muted">${mmss(v.d)} · ${v.seg.length} deler${merk(v)}</span></div></button>
         <div class="vid-dyp">${u.length ? '<div class="small muted">Dybdevideoer</div>' : '<div class="small muted">Dybdevideoer kommer.</div>'}${u.map(x=>`<button data-id="${x.id}"><canvas></canvas><span><strong>${esc(x.tittel)}</strong><span class="small muted">${mmss(x.d)}${merk(x)}</span></span></button>`).join('')}</div></div></section>`; }).join('')}
-      <p class="small muted" style="margin-top:18px">Kurver og fargeplott er prinsippskisser der det står i hjørnet. Tall fra øvingene og semesteroppgaven er merket med hvor de kommer fra. Temaene følger de samme seks stegene som <a href="#huskerom">huskerommet</a>.</p>`;
+      <p class="small muted" style="margin-top:18px">Kurver og fargeplott er prinsippskisser der det står i hjørnet. Videoene forklarer pensum med generelle eksempler og få tall. Temaene følger de samme seks stegene som <a href="#huskerom">huskerommet</a>.</p>`;
     main.querySelectorAll('button[data-id]').forEach(b=>{ const v = V.find(x=>x.id === b.dataset.id); tegn(v, lerret(b.querySelector('canvas')), plakat(v)); b.onclick = ()=>renderSpiller(main, v); }); }
 
   function renderSpiller(main, v){ stopp(); const far = v.forelder ? V.find(x=>x.id === v.forelder) : null, sosken = far ? under(far) : hoved(), neste = sosken[sosken.indexOf(v) + 1] || null, harDyp = !far;
@@ -308,7 +316,7 @@ window.Videoer = (function(){
       <div class="vid-del" id="vid-del"></div>
       <div class="vid-linje" id="vid-linje"><i></i>${v.seg.slice(1).map(s=>`<b style="left:${s.t/v.d*100}%"></b>`).join('')}</div>
       <div class="vid-knapper"><button class="pri" id="vid-spill">▶ Spill</button><button id="vid-forrige" title="Forrige del (pil venstre)">⏮ Del</button><button id="vid-igjen" title="Hør denne delen igjen">↺ Igjen</button><button id="vid-neste" title="Neste del (pil høyre)">Del ⏭</button>
-        <button id="vid-fart" title="Hastighet">1×</button><button id="vid-pause" title="Stopp etter hver del, slik at du kan tenke før du går videre">Stopp etter hver del</button><button id="vid-tekst" title="Vis teksten som leses">Tekst</button><span class="tid" id="vid-tid"></span></div>
+        <button id="vid-fart" title="Hastighet. Rolig tempo (0,9×) er standard">0,9×</button><button id="vid-pause" title="Stopp etter hver del, slik at du kan tenke før du går videre">Stopp etter hver del</button><button id="vid-tekst" title="Vis teksten som leses">Tekst</button><span class="tid" id="vid-tid"></span></div>
       <div class="vid-deler" id="vid-deler">${v.seg.map((s, i)=>`<button data-i="${i}">${i + 1}. ${esc(s.tittel)}</button>`).join('')}</div>
       <div class="vid-tekst" id="vid-t" hidden></div><p class="small muted" id="vid-modus" style="margin-top:8px"></p>
       <div class="card vid-etter" id="vid-etter" hidden>
@@ -317,7 +325,7 @@ window.Videoer = (function(){
         <div class="vid-knapper"><button class="pri" id="vid-stikk">Vis stikkord</button><button id="vid-om">Se videoen igjen</button>${far ? `<button id="vid-tilfar">Tilbake til oversikten</button>` : ''}${neste ? `<button id="vid-nv">Neste: ${esc(neste.tittel)} →</button>` : ''}<a href="#pugg" style="margin-left:6px">Pugg temaet</a></div>
         <ul id="vid-stikkliste" hidden>${v.stikk.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`;
     const $ = id=>main.querySelector('#' + id), g = lerret($('vid-c')), a = new Audio();
-    S = {v, a, g, t:0, spiller:false, modus:'lyd', fart:1, stoppDel:false, tekst:false, sist:0, raf:0, segSnakket:-1, ferdig:false, venter:false};
+    S = {v, a, g, t:0, spiller:false, modus:'lyd', fart:lagretFart(), stoppDel:false, tekst:false, sist:0, raf:0, segSnakket:-1, ferdig:false, venter:false};
     const s = S, tts = ()=>('speechSynthesis' in window);
     a.preload = 'auto'; a.addEventListener('error', ()=>{ if(S !== s || s.modus !== 'lyd') return; const gikk = s.spiller; s.modus = tts() ? 'tts' : 'stille'; if(s.modus === 'stille') s.tekst = true; s.segSnakket = -1; s.sist = performance.now(); oppdater(); if(gikk) snakk(); }); a.src = v.lyd;
     function snakk(){ if(s.modus !== 'tts') return; const i = segNr(v, s.t); if(s.segSnakket === i) return; s.segSnakket = i; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(v.seg[i].tekst), st = speechSynthesis.getVoices().find(x=>/^(nb|no)/i.test(x.lang)); u.lang = 'nb-NO'; if(st) u.voice = st; u.rate = s.fart; s.snakker = true; u.onend = u.onerror = ()=>{ s.snakker = false; }; speechSynthesis.speak(u); } catch(e){ s.snakker = false; } }
@@ -341,7 +349,7 @@ window.Videoer = (function(){
     const veksle = ()=>s.spiller ? pause() : spill(), hopp = d=>{ const i = segNr(v, s.t), k = d === 0 ? i : d < 0 ? (s.t - v.seg[i].t > 1.5 ? i : Math.max(0, i - 1)) : Math.min(v.seg.length - 1, i + 1); sett(v.seg[k].t); };
     s.veksle = veksle; s.hopp = hopp;
     $('vid-spill').onclick = veksle; $('vid-stor').onclick = veksle; $('vid-c').onclick = veksle; $('vid-forrige').onclick = ()=>hopp(-1); $('vid-igjen').onclick = ()=>{ hopp(0); if(!s.spiller) spill(); }; $('vid-neste').onclick = ()=>hopp(1);
-    $('vid-fart').onclick = ()=>{ const f = [1, 1.25, 1.5, 0.75]; s.fart = f[(f.indexOf(s.fart) + 1)%f.length]; a.playbackRate = s.fart; oppdater(); };
+    $('vid-fart').onclick = ()=>{ const f = [0.9, 1, 1.25, 0.75]; s.fart = f[(f.indexOf(s.fart) + 1)%f.length]; try { localStorage.setItem('vid_fart', String(s.fart)); } catch(e){} a.playbackRate = s.fart; oppdater(); };
     $('vid-pause').onclick = ()=>{ s.stoppDel = !s.stoppDel; oppdater(); }; $('vid-tekst').onclick = ()=>{ s.tekst = !s.tekst; oppdater(); };
     $('vid-linje').onclick = e=>{ const r = e.currentTarget.getBoundingClientRect(); sett((e.clientX - r.left)/r.width*v.d); };
     main.querySelectorAll('#vid-deler button').forEach(b=>b.onclick = ()=>{ sett(v.seg[+b.dataset.i].t); if(!s.spiller) spill(); });
@@ -359,7 +367,7 @@ window.Videoer = (function(){
     if(e.key === ' '){ e.preventDefault(); S.veksle(); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); S.hopp(-1); } else if(e.key === 'ArrowRight'){ e.preventDefault(); S.hopp(1); } });
 
   // Verktøykasse og registrering for dybdevideoer (videoer_dybde*.js). forelder = id til oversiktsvideoen, del = hvilken del av den videoen utdyper.
-  const T = {W, H, C, kl, ph, mix, inn, vis, linje, sti, pil, txt, alfa, rekt, sirkel, bue, fast, bakke, boks, rulle, nett, hake, kryss, merke, graf, kurve, bjelke, ramme, dof, kube, illustr, S1};
+  const T = {W, H, C, kl, ph, mix, inn, vis, linje, sti, pil, txt, alfa, rekt, sirkel, bue, fast, bakke, boks, rulle, nett, hake, kryss, merke, graf, kurve, bjelke, ramme, dof, kube, illustr, visning3, S1};
   function leggTil(v){ v.lyd = 'lyd/' + v.id + '.mp3'; V.push(v); const far = V.find(x=>x.id === v.forelder); (v.deler || []).forEach(i=>{ if(far && far.seg[i]) far.seg[i].dyp = v.id; }); }
   return { render(main){ stil(); renderListe(main); }, stopp, liste:V, T, leggTil,
     // Til testing: tegn ett bilde av en video ved tiden t på et lerret.
