@@ -716,6 +716,7 @@ window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1
 <script src="fem_figurer.js?v=0712a"></script>
 <script src="huskerom.js?v=0712b"></script>
 <script src="huskerom3d.js?v=0712b"></script>
+<script src="seforsta.js?v=0812a"></script>
 <script src="bank_var.js?v=0112c"></script>
 <script src="vendor/math.js"></script>
 <script>
@@ -1058,6 +1059,7 @@ function route(){
   else if(h==='muntlig') renderMuntlig(main);
   else if(h==='pugg') renderFemPugg(main);
   else if(h==='huskerom') renderHuskerom(main);
+  else if(h==='seforsta'){ if(window.SeForsta) window.SeForsta.render(main); else main.innerHTML = '<div class="card"><p>Se og forstå er ikke lastet.</p></div>'; }
   else if(h.startsWith('q-') && QBY[h.slice(2)] && puggbar(QBY[h.slice(2)])){ PUGG = {modus:'bland', tema:'alle', ko:[h.slice(2)], i:0, svar:[], om:{}, start:Date.now(), tittel:null}; location.replace('#pugg'); return; }
   else if(h.startsWith('oving-') && (SETS[h.slice(6)]||{}).fag==='fem'){ const k = h.slice(6), ids = Q.filter(q=>String(q.oving)===k && puggbar(q)).map(q=>q.id); if(ids.length){ PUGG = {modus:'bland', tema:'alle', ko:ids, i:0, svar:[], om:{}, start:Date.now(), tittel:SETS[k].navn.replace(/^Pugg: /,'')}; location.replace('#pugg'); return; } renderOving(main, k); }
   else if(h==='okt-mek' || h==='fag-mek'){ location.replace('#hjem'); return; }
@@ -1086,7 +1088,7 @@ function route(){
 function typeset(el){ if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(()=>{}); }
 function ctxFag(h){
   if(/^(fag|okt)-(mek|fem)$/.test(h)) return h.slice(4);
-  if(h==='muntlig' || h==='pugg' || h==='huskerom') return 'fem';
+  if(h==='muntlig' || h==='pugg' || h==='huskerom' || h==='seforsta') return 'fem';
   if(h.startsWith('oving-')){ const k = h.slice(6); return (window.__SETS||{})[k] ? window.__SETS[k].fag : 'matte'; }
   if(h.startsWith('q-')){ const q = QBY[h.slice(2)]; return q ? (q.fag||'matte') : null; }
   if(h.startsWith('forsok-')){ const ss = STATE.sessions[h.slice(7)]; if(!ss) return null; return (window.__SETS||{})[ss.oving] ? window.__SETS[ss.oving].fag : 'matte'; }
@@ -1100,7 +1102,7 @@ function renderSide(h){
   const iQ = h.startsWith('q-') || h.startsWith('oving-') || h.startsWith('forsok-');
   s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender')
     + `<div class="grp">Fag</div>`
-    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#huskerom','Huskerom',h==='huskerom'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
+    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#huskerom','Huskerom',h==='huskerom'], ['#seforsta','Se og forstå',h==='seforsta'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
     + a('#okt','Matte 3B',ctx==='matte') + under('matte', [['#okt','Økt',h==='okt' || h==='diagnose'], ['#oversikt','Oversikt',h==='oversikt' || h==='fag-matte'], ['#ovinger','Øvinger',h==='ovinger' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#ovinger')], ['#eksamen','Eksamenssett',h==='eksamen' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#eksamen')], ['#komp','Kompendium',h==='komp' || h.startsWith('komp-')], ['#python','Python-pugging',h.startsWith('python')]])
     + `<div class="grp">Annet</div>` + a('#notater','Notater og feil',h==='notater') + a('#om','Synk og innstillinger',h==='om') + `<div class="small muted" style="padding:16px 10px 0">Versjon ${APP_VER}</div>`;
 }
@@ -1113,7 +1115,7 @@ function oppFor(h){
   if(h.startsWith('komp-')) return '#komp';
   if(h.startsWith('python-')) return '#python';
   if(h==='fag-mek' || h==='fag-fem') return oktHash(h.slice(4));
-  if(h==='muntlig' || h==='huskerom') return '#pugg';
+  if(h==='muntlig' || h==='huskerom' || h==='seforsta') return '#pugg';
   if(h==='kalender') return '#gjoremal';
   if(['oversikt','fag-matte','ovinger','eksamen','komp','python','diagnose','gjoremal-matte'].includes(h)) return '#okt';
   return '#hjem';
@@ -1727,7 +1729,7 @@ function titleFor(h){
   if(h.startsWith('python-')){ const sn = (window.__py&&window.__py.PY_BY[h.slice(7)]); return sn ? 'Pugg: '+sn.t : 'Python-pugging'; }
   h = h.replace(/^#/,'');
   if(h==='hjem'||h==='') return 'Hjem'; if(h==='kalender') return 'Kalender'; if(h==='gjoremal-matte') return 'Ukeplan (matte)';
-  if(h==='pugg') return 'Pugg Elementmetoden'; if(h==='huskerom') return 'Huskerom'; if(h==='fag-fem') return 'Elementmetoden';
+  if(h==='pugg') return 'Pugg Elementmetoden'; if(h==='huskerom') return 'Huskerom'; if(h==='seforsta') return 'Se og forstå'; if(h==='fag-fem') return 'Elementmetoden';
   if(h==='oversikt') return 'Matte 3B'; if(h==='okt') return 'Økt'; if(h==='gjoremal') return 'Gjøremål'; if(h==='ovinger') return 'Øvinger'; if(h==='eksamen') return 'Eksamenssett'; if(h==='om') return 'Om'; if(h==='notater') return 'Notater'; if(h==='komp') return 'Kompendium';
   if(h.startsWith('komp-')) { const sec=(window.BANK.sections||[]).find(x=>x.key===h.slice(5)); return 'Komp. §'+h.slice(5)+(sec?' '+sec.title.split(' ').slice(0,3).join(' '):''); }
   if(h.startsWith('oving-')) { const k = h.slice(6); return ovName(/^\d+$/.test(k) ? +k : k); }
@@ -3917,7 +3919,7 @@ function renderMer(main){
   const G = t => `<div class="grp" style="margin:14px 2px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">${t}</div>`;
   main.innerHTML = `<h1>Mer</h1><div class="mer">
     ${L('#kalender','Kalender','planen dag for dag')}
-    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#huskerom','Huskerom','pensum plassert i seks rom')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
+    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#huskerom','Huskerom','pensum plassert i seks rom')}${L('#seforsta','Se og forstå','3D-modeller med mesh, deformasjon og spenning')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
     ${G('Matte 3B')}${L('#okt','Økt','')}${L('#oversikt','Oversikt','pensum og eksamensmønstre')}${L('#ovinger','Øvinger','')}${L('#eksamen','Eksamenssett','')}${L('#komp','Kompendium','')}${L('#python','Python-pugging','')}
     ${G('Annet')}${L('#notater','Notater og feil','')}${L('#om','Synk og innstillinger','historikkfil og synk')}</div><p class="small muted" style="margin-top:14px">Versjon ${APP_VER}</p>`;
 }

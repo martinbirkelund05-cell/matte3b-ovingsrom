@@ -167,3 +167,14 @@ Spørsmålstekstene i Elementmetoden viser ikke lenger til lysbildenummer, figur
 - Tilleggskortene er omformulert i `verktoy/fem_tillegg.py`. Kilden står fortsatt under fasiten.
 - Kortene i `bank_fem.js` fra før er ikke endret i fila. Ny ordlyd legges på når siden lastes, fra `bank_fem_forklaring.js` (listen `TEKST` i `verktoy/fem_forklaring_bygg.js`), og bare hvis den gamle teksten fortsatt står der.
 - Fire tilleggskort uten figur i `fem_figurer.js` har egne skisser i `fem/img/egen_*.svg` (landgang, kilsveis, kasseprofil og A-ramma forfra) og feltet `figFor`, som viser figuren sammen med spørsmålet.
+
+## Elementmetoden: Se og forstå (08.12)
+
+Ny side `#seforsta` under Elementmetoden med fire 3D-modeller som kan spilles av steg for steg (`seforsta.js`, three.js fra `vendor/`):
+
+- **Fra konstruksjon til resultat:** en utkrager fra geometri, via mesh, noder og deformasjon, til spenningsplott med grovt og fint mesh.
+- **Plate med hull:** hvorfor meshet må være fint ved hullet, og hvordan toppspenningen konvergerer.
+- **Bjelke, skall og solid:** samme plate modellert på tre måter, med antall noder og ligninger.
+- **A-ramma:** kraftgangen, håndkontrollen av toppbjelken og momentarmen i tiltet posisjon.
+
+Hvert steg har en forklaring, en setning du kan si på muntlig og en liten talltabell. Modellen kan snus og zoomes, deformasjonen kan skaleres, og spenningen kan vises per element eller glattet i nodene. Fargene og tallene er regnet med håndformler (bjelkeformelen og Kirsch-løsningen for hull i plate). De viser hvordan en elementanalyse oppfører seg, og er ikke resultater fra Ansys. Siden lagrer ingenting.
