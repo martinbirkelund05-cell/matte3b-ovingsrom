@@ -249,3 +249,7 @@ Fire nye 3D-modeller (`seforsta_flere.js`), så siden nå har 18, og ett nytt st
 - **Averaged, unaveraged og elementsnitt** (Resultatkontroll, Løsning): samme resultat vist på tre måter, regnet med elementløseren. I kontrollpunktet gir 8 × 2 elementer 54,1 / 51,2 / 22,3 MPa, og 32 × 8 gir 56,5 / 55,5 / 47,7 MPa, mot 56,3 for hånd.
 - **Lastpåføring: fordelt mot én node** (Laster og randbetingelser): regnet med elementløseren. Spenningen i lastnoden er 11, 22 og 44 MPa for tre mesh når lasten står i én node, mens spenningen midt på bjelken er den samme uansett.
 - **Plate med hull**, nytt steg: stolper rundt hullkanten viser 1 − 2·cos 2θ, med 3σ på tvers av lasten og −σ i lastretningen.
+
+## Elementmetoden: spørsmål viser ikke lenger til «øving 3» og lignende (08.12)
+
+17 spørsmål viste til en øving med nummer eller navn, for eksempel «Hvorfor ga 50 mm elementer altfor lav spenning ved hullet i øving 3?». Nå står selve oppgaven i spørsmålet: «En plate med et hull på 100 mm ble meshet med skallelementer på 50 mm. Hvorfor ga det altfor lav spenning ved hullet?». Elleve tilleggskort er omformulert i generatoren, og seks kort fra før får ny ordlyd ved innlasting gjennom listen `TEKST` i `verktoy/fem_forklaring_bygg.js`. Svarene er ikke endret.

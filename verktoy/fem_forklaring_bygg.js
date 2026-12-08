@@ -6,6 +6,13 @@ require(path.resolve('bank_fem.js')); require(path.resolve('bank_fem_pugg.js'));
 const F = require('./fem_forklaringer_felles.js'), Q = new Map(window.BANK_FEM.questions.map(q => [q.id, q]));
 // Ny ordlyd på spørsmål som viste til lysbildenummer, figurnummer eller forelesning. Legges på ved innlasting, og bare hvis den gamle teksten står der.
 const TEKST = {
+  // Spørsmål som viste til en øving med nummer eller navn: selve oppgaven er skrevet inn i spørsmålet
+  'pSkall-12': 'En plate med hull strekkes, og modellen kjøres med stadig finere mesh av skallelementer. Hva viste konvergensstudien?',
+  'pSkall-13': 'En plate med et hull på 100 mm ble meshet med skallelementer på 50 mm. Hvorfor ga det altfor lav spenning ved hullet?',
+  'pSkall-14': 'Hva bruker du Roarks formel til når du analyserer en plate med hull i strekk?',
+  'fMesh-10': 'En kvadratisk plate brukes som utkrager (1000 × 1000 × 20 mm, F = 2000 kN) og regnes med skallelementer, med mesh fra 1000 × 1000 mm ned til 10 × 10 mm. Hva forventer du skjer med forskyvningen dz og spenningene, og hvordan verifiserer du analysen?',
+  'fMesh-14': 'Nevn minst tre modellkontroller fra sjekklisten for elementanalyser.',
+  'pProsj-1': 'Forklar kort hva semesteroppgaven om A-ramma gikk ut på.',
   'fRep-2': 'Figuren viser symbolene for opplagertyper. Hvilket opplager kan overføre krefter i to retninger **og** et moment?',
   'fRep-4': 'En svingkran modelleres som en utkrager A–B med punktlast P i B. Hvilke opplagerkrefter får innspenningen i A, og hvor stort er momentet der? La armen ha lengde L.',
   'fFast-12': 'Hvilket dimensjoneringskriterium er det mest brukte for stål?',
