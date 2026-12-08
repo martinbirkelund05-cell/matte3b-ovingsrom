@@ -213,3 +213,16 @@ Singularitetsmodellen kan nå regnes med hjørnet avrundet til radius 100 mm. To
 - De fem animasjonene fra det tilsvarende rommet i Huskerommet (`huskerom_anim.js`), med punktene og huskeknaggen fra `huskerom.js`. De går i sløyfe og kan pauses og startes på nytt.
 
 Fra oversikten kan du også åpne alle ni 3D-modellene samlet. Temaene og hvilke modeller som hører til, står i listen `TEMAER` i `seforsta.js`. Filene til Huskerommet er ikke endret, de bare leses.
+
+## Se og forstå: skarpt hjørne og radius side om side (08.12)
+
+Singularitetsmodellen er bygd om. De to vinklene står nå ved siden av hverandre, og panelet har en graf over høyeste spenning i hjørnet mot elementstørrelse. Det er lagt til et femte meshnivå (12,5 mm) og valg av radius (50, 100 eller 150 mm). Løseren bruker båndlagret Cholesky, så det fineste nivået løses på under 0,1 s.
+
+| Elementstørrelse | 200 mm | 100 mm | 50 mm | 25 mm | 12,5 mm |
+|---|---|---|---|---|---|
+| Skarpt hjørne | 133 | 171 | 229 | 311 | 424 |
+| Radius 50 mm | for grovt | for grovt | 208 | 247 | 263 |
+| Radius 100 mm | for grovt | 157 | 189 | 209 | 215 |
+| Radius 150 mm | for grovt | for grovt | 180 | 193 | 197 |
+
+Tallene er høyeste von Mises-spenning i MPa. «For grovt» betyr at elementene er for store til å legge noder i begge ender av buen.
