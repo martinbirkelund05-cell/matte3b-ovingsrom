@@ -3,6 +3,8 @@
 // På hver plass står én ting (bildet) som bærer ett tema. `knagg` sier hvorfor bildet betyr temaet, `maal` hva du skal kunne etter rommet.
 // `temaer` kobler rommet til kortene i Pugg.
 window.HUSKEROM = {
+  // Punkter som også passer på en annen post i samme rom. De brukes aldri som feil alternativ i escape room.
+  delt: ['Modellen skal ligne', 'Hver forenkling er', 'Da har du noe', '6 frihetsgrader per node', 'Begge gir flere', 'Andre orden er bedre', 'Kur: andre ordens', 'Forfin til resultatet', 'Kontroller konvergens', 'Fint mesh der', 'Kontakt tar bare trykk', 'Bonded der platene', 'Et stykke unna betyr', 'Hold modellen fast nok', 'Programmet løser for', 'Stivheten avhenger av', 'Stor forskjell mellom averaged', 'Les spenningen et stykke unna', 'Sammenlign nedbøyningen', 'Se på den deformerte'],
   plasser: [
     {navn:'Døra', x:13, y:76},
     {navn:'Vinduet', x:30, y:20},
