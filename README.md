@@ -179,3 +179,12 @@ Ny side `#seforsta` under Elementmetoden med fire 3D-modeller som kan spilles av
 - **A-ramma:** kraftgangen, håndkontrollen av toppbjelken og momentarmen i tiltet posisjon.
 
 Hvert steg har en forklaring, en setning du kan si på muntlig og en liten talltabell. Modellen kan snus og zoomes, deformasjonen kan skaleres, og spenningen kan vises per element eller glattet i nodene. Fargene og tallene er regnet med håndformler (bjelkeformelen og Kirsch-løsningen for hull i plate). De viser hvordan en elementanalyse oppfører seg, og er ikke resultater fra Ansys. Siden lagrer ingenting.
+
+## Se og forstå: mesh, elementtype og orden (08.12)
+
+To nye modeller i «Se og forstå» (`seforsta_mesh.js`):
+
+- **Elementene på nært hold:** heksaeder og tetraeder av 1. og 2. orden med hjørnenoder og midtnoder, hva som skjer med kantene når elementene bøyes, og hvor Gausspunktene ligger.
+- **Meshlab:** en utkrager regnet med en liten, ekte elementløser i nettleseren (plan spenning, firkant og trekant, 1. og 2. orden). Du velger form, orden og antall elementer, og ser nedbøyningen mot bjelketeorien, antall ligninger og spenningen slik elementene beskriver den. Firkant og trekant i 2D svarer til heksaeder og tetraeder i 3D.
+
+Tallene i Meshlab er regnet, ikke lagt inn. Eksempel med fire elementer langs og ett over høyden: lineær firkant gir 59 % av nedbøyningen, lineær trekant 21 %, og begge 2. ordens elementene 97 %.
