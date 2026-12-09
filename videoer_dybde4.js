@@ -72,18 +72,61 @@
       alfa(g, inn(t, 105.4), ()=>merke(g, 'hoppene krymper, plottene nærmer seg hverandre', 560, 392, C.gr, 17));
       alfa(g, inn(t, 109.1), ()=>{ hake(g, 205, 395, 26); txt(g, 'nå kan du stole på tallet', 205, 425, 17, C.gr); }); illustr(g); },
   ];
-  const TG = [0, 7.34, 27.37, 41.15, 56.6, 74.74, 94.75];
-  VD.leggTil({id:'d-gauss', forelder:'kontroll', deler:[4], tittel:'Fra Gausspunkt til fargeplott: average, unaverage og mean', steg:'Dybde', d:111, plakat:70.5, scener:gauss, seg:seg(TG,
-    ['Hvor kommer spenningen fra?', 'Forskyvning, tøyning, spenning', 'Gausspunkter', 'Ut til nodene', 'Unaverage, average og mean', 'Hvorfor bry seg?', 'Eksempel: plate med hull'], [
+  // Tre deler lagt til 09.12: ekstrapolering til nodene, den felles noden, og et talleksempel. De gamle delene etter er forskjøvet i tid.
+  const skift = (f, d)=>(g, t)=>f(g, t - d);
+  const grad = (g, x, y, w, h, v1, v2)=>{ const lg = g.createLinearGradient(x, y, x + w, y + h); for(let i = 0; i <= 6; i++) lg.addColorStop(i/6, farge(mix(v1, v2, i/6))); g.save(); g.fillStyle = lg; g.fillRect(x, y, w, h); g.restore(); };
+  const TA = 56.6, TB = 84.74, TC = 127.49, EV = [0.2, 0.4, 0.7, 0.9], ET = ['100', '110', '130', '140'], EP = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  const nyeGauss = [
+    (g, T)=>{ tag(g, 'Slik gjør du det', C.st); const t = T - TA, x1 = 180, x2 = 600, y0 = 330, gx = [x1 + 0.211*(x2 - x1), x1 + 0.789*(x2 - x1)], gv = [85, 165], k = (gv[1] - gv[0])/(gx[1] - gx[0]), f = x=>gv[0] + k*(x - gx[0]);
+      txt(g, 'ett element sett fra siden', 390, 62, 20, C.sv); pil(g, 60, y0, 60, 110, C.sv, 2.5); txt(g, 'spenning', 68, 100, 15, C.st, 'left', 500);
+      linje(g, x1, y0, x2, y0, C.st, 7); [x1, x2].forEach(x=>{ node(g, x, y0, 8); txt(g, 'node', x, y0 + 26, 15, C.st, 'center', 500); });
+      alfa(g, inn(t, 5.6), ()=>gx.forEach((x, i)=>{ kryss(g, x, y0, 14, C.last); txt(g, 'Gausspunkt', x, y0 + 26, 15, C.last, 'center', 500); alfa(g, inn(t, 6.4 + i*0.5), ()=>{ linje(g, x, y0 - 8, x, y0 - gv[i], C.last, 3, [5, 4]); sirkel(g, x, y0 - gv[i], 8, C.last); }); }));
+      alfa(g, inn(t, 8.4), ()=>{ const u = ph(t, 8.4, 10.6); linje(g, gx[0], y0 - gv[0], mix(gx[0], gx[1], u), y0 - mix(gv[0], gv[1], u), C.or, 4); });
+      alfa(g, inn(t, 11.3), ()=>{ const u = ph(t, 11.3, 13.2); linje(g, gx[0], y0 - gv[0], mix(gx[0], x1, u), y0 - f(mix(gx[0], x1, u)), C.or, 3, [8, 6]); linje(g, gx[1], y0 - gv[1], mix(gx[1], x2, u), y0 - f(mix(gx[1], x2, u)), C.or, 3, [8, 6]);
+        alfa(g, inn(t, 13.1), ()=>[x1, x2].forEach(x=>{ sirkel(g, x, y0 - f(x), 9, C.bl, C.sv, 2); })); alfa(g, inn(t, 13.3), ()=>txt(g, 'verdi i noden', x1 - 16, y0 - f(x1), 15, C.bl, 'right')); });
+      alfa(g, inn(t, 14.1), ()=>merke(g, 'ekstrapolering', 390, 105, C.or, 20));
+      alfa(g, inn(t, 16.9), ()=>{ linje(g, gx[1], y0 - gv[1], x2 + 40, y0 - gv[1], C.gra, 1.5, [4, 4]); sirkel(g, x2, y0 - f(x2), 17, null, C.last, 3, [6, 4]); txt(g, 'høyere enn i noe', 700, y0 - f(x2) - 12, 16, C.last); txt(g, 'Gausspunkt', 700, y0 - f(x2) + 10, 16, C.last); });
+      alfa(g, inn(t, 22), ()=>{ const x = 655, y = 235, s = 90, pos = gelem(g, x, y, s, 2, 1); pos.forEach(u=>pos.forEach(v=>pil(g, x + u*s, y + v*s, x + (u < 0.5 ? 0.06 : 0.94)*s, y + (v < 0.5 ? 0.06 : 0.94)*s, C.or, 2))); txt(g, 'firkantelement:', x + s/2, y + s + 26, 15, C.sv); txt(g, 'en flate, samme tanke', x + s/2, y + s + 46, 15, C.st, 'center', 500); }); illustr(g); },
+    (g, T)=>{ tag(g, 'Slik gjør du det', C.st); const t = T - TB, x = 250, y = 50, s = 150, cx = x + s, cy = y + s, pos = [0.211, 0.789];
+      EP.forEach((p, k)=>{ const ex = x + p[0]*s, ey = y + p[1]*s, a = inn(t, 6.6 + k*1.2); rekt(g, ex, ey, s, s, C.lys, C.st, 2.5); alfa(g, a*0.3, ()=>rekt(g, ex + 2, ey + 2, s - 4, s - 4, farge(EV[k])));
+        pos.forEach(u=>pos.forEach(v=>kryss(g, ex + u*s, ey + v*s, 10, C.last))); txt(g, 'element ' + (k + 1), ex + s/2, ey + (p[1] ? s - 18 : 18), 15, C.st, 'center', 500); });
+      for(let i = 0; i <= 2; i++) for(let j = 0; j <= 2; j++) node(g, x + i*s, y + j*s, 6);
+      alfa(g, vis(t, 3.4, 7), ()=>{ sirkel(g, cx, cy, 44, null, C.last, 3, [7, 5]); txt(g, 'felles node', cx + 215, cy, 18, C.last); });
+      EP.forEach((p, k)=>alfa(g, inn(t, 6.6 + k*1.2), ()=>{ const r = p[0] ? 1 : -1, q = p[1] ? 1 : -1, px = cx + r*22, py = cy + q*22; pil(g, cx + r*0.211*s, cy + q*0.211*s*1 + 0, px + r*13, py + q*13, farge(EV[k]), 4); pil(g, cx + r*0.789*s, cy + q*0.789*s, cx + r*0.3*s, cy + q*0.3*s, farge(EV[k]), 2.5); sirkel(g, px, py, 13, farge(EV[k]), C.sv, 2); }));
+      alfa(g, vis(t, 12.6, 17.2), ()=>merke(g, 'én node, fire forskjellige tall', 400, 395, C.last, 20));
+      alfa(g, inn(t, 17.4), ()=>{ sirkel(g, 120, 190, 13, farge(0.55), C.sv, 2); txt(g, 'virkeligheten:', 120, 228, 17, C.gr); txt(g, 'én spenning her', 120, 250, 17, C.gr); });
+      alfa(g, inn(t, 20.8), ()=>merke(g, 'forskjellen mellom tallene = feilen fra meshet', 400, 395, C.sv, 19)); illustr(g); },
+    (g, T)=>{ tag(g, 'Eksempel', C.or); const t = T - TC, s = 100, y = 122, xs = [50, 300, 550];
+      txt(g, 'Samme node, vist på tre måter', 430, 40, 19, C.sv);
+      const ramme = x=>{ EP.forEach(p=>rekt(g, x + p[0]*s, y + p[1]*s, s, s, null, C.sv, 2)); };
+      // unaverage
+      alfa(g, inn(t, 1.9), ()=>{ const x = xs[0]; EP.forEach((p, k)=>{ alfa(g, inn(t, 9.4), ()=>grad(g, x + p[0]*s, y + p[1]*s, s, s, EV[k] - 0.14, EV[k] + 0.1)); }); ramme(x);
+        EP.forEach((p, k)=>alfa(g, inn(t, [5.1, 5.9, 6.85, 8][k]), ()=>{ const px = x + s + (p[0] ? 26 : -26), py = y + s + (p[1] ? 17 : -17); g.save(); g.fillStyle = C.hv; g.beginPath(); g.roundRect(px - 21, py - 12, 42, 24, 6); g.fill(); g.restore(); txt(g, ET[k], px, py, 16, farge(EV[k]), 'center', 700); })); node(g, x + s, y + s, 6);
+        alfa(g, inn(t, 9.4), ()=>{ merke(g, 'unaverage', x + s, y - 28, C.last, 18); txt(g, 'alle fire tallene vises', x + s, y + 2*s + 26, 16, C.sv); txt(g, 'fargen hopper i grensene', x + s, y + 2*s + 48, 16, C.last); }); });
+      // average
+      alfa(g, inn(t, 14.7), ()=>{ const x = xs[1]; grad(g, x, y, 2*s, 2*s, 0.12, 0.98); ramme(x); node(g, x + s, y + s, 6); merke(g, 'average', x + s, y - 28, C.bl, 18);
+        alfa(g, inn(t, 16.8), ()=>{ sirkel(g, x + s, y + s, 24, C.hv, C.sv, 2.5); txt(g, '120', x + s, y + s + 1, 17, C.sv, 'center', 700); txt(g, 'gjennomsnittet i noden', x + s, y + 2*s + 26, 16, C.sv); });
+        alfa(g, inn(t, 19.8), ()=>txt(g, 'plottet blir glatt', x + s, y + 2*s + 48, 16, C.bl)); });
+      // mean
+      alfa(g, inn(t, 21.5), ()=>{ const x = xs[2]; EP.forEach((p, k)=>{ rekt(g, x + p[0]*s, y + p[1]*s, s, s, farge(EV[k] - 0.03)); alfa(g, inn(t, 26.5), ()=>[0.211, 0.789].forEach(u=>[0.211, 0.789].forEach(v=>kryss(g, x + (p[0] + u)*s, y + (p[1] + v)*s, 8, C.hv)))); }); ramme(x); merke(g, 'mean', x + s, y - 28, C.gr, 18);
+        alfa(g, inn(t, 24.4), ()=>txt(g, 'én farge per element', x + s, y + 2*s + 26, 16, C.sv)); alfa(g, inn(t, 26.5), ()=>txt(g, 'snittet av Gausspunktene', x + s, y + 2*s + 48, 16, C.gr)); }); illustr(g); },
+  ];
+  const gauss2 = [gauss[0], gauss[1], gauss[2], gauss[3], nyeGauss[0], nyeGauss[1], skift(gauss[4], 52.75), nyeGauss[2], skift(gauss[5], 82.09), skift(gauss[6], 82.09)];
+  const TG = [0, 7.34, 27.37, 41.15, TA, TB, 109.35, TC, 156.83, 176.84];
+  VD.leggTil({id:'d-gauss', forelder:'kontroll', deler:[4], tittel:'Fra Gausspunkt til fargeplott: average, unaverage og mean', steg:'Dybde', d:192.97, plakat:TC + 27, scener:gauss2, seg:seg(TG,
+    ['Hvor kommer spenningen fra?', 'Forskyvning, tøyning, spenning', 'Gausspunkter', 'Ut til nodene', 'Slik flyttes verdiene: ekstrapolering', 'Fire elementer, én node', 'Unaverage, average og mean', 'Eksempel med tall', 'Hvorfor bry seg?', 'Eksempel: plate med hull'], [
     'Programmet løser likningen og finner forskyvningene i nodene. Men du vil ha spenninger. Hvor kommer de fra?',
     'Tenk på en gummistrikk med merker på. Forskyvningen sier hvor langt hvert merke har flyttet seg. Tøyningen sier hvor mye strikken er strukket mellom merkene. Og spenningen er tøyningen ganger stivheten i materialet. Spenningen kommer altså fra forskjellen mellom nodene, ikke fra nodene selv.',
     'Derfor regner programmet spenningen inne i elementet, i noen faste punkter som kalles Gausspunkter. Et lineært firkantelement har fire, og et kvadratisk har ni. Der er spenningen mest nøyaktig.',
     'Men fargeplottet tegnes fra nodene. Så verdiene flyttes ut fra Gausspunktene til hjørnene. Og her er poenget: en node deles av flere elementer, og hvert element kommer med sitt eget tall til den samme noden.',
+    'Hvordan kommer verdiene fra Gausspunktene ut til nodene? Se på ett element fra siden, med to Gausspunkter. Programmet trekker en rett linje gjennom de to verdiene, og forlenger den ut til nodene i hver ende. Det kalles ekstrapolering. Stiger spenningen mot den ene noden, blir verdien der høyere enn i noe Gausspunkt. I et firkantelement er det en flate i stedet for en linje, men tanken er den samme.',
+    'Naboelementene gjør det samme, hver for seg. Se på en node der fire elementer møtes. Hvert element forlenger sine egne verdier ut til noden, uten å vite om naboene. Derfor ender noden med fire forskjellige tall, ett fra hvert element. I virkeligheten finnes det bare én spenning i det punktet. Forskjellen mellom tallene er feilen som meshet gir.',
     'Da kan programmet vise det på tre måter. Unaverage viser tallene som de er, så du ser hopp mellom elementene. Average tar gjennomsnittet i hver node, og plottet blir glatt. Mean gir hvert element én farge: gjennomsnittet av Gausspunktene sine.',
+    'Ta et eksempel med tall. De fire elementene kommer til den felles noden med hundre, hundre og ti, hundre og tretti og hundre og førti. Unaverage viser alle fire, så fargen hopper når du krysser en elementgrense. Average tar gjennomsnittet, hundre og tjue, og gir noden ett tall. Da blir plottet glatt. Mean ser ikke på nodene i det hele tatt. Hvert element får én farge: gjennomsnittet av Gausspunktene sine.',
     'Hvorfor bry seg? Fordi virkeligheten ikke har hopp. Spenningen i stål er jevn. Hoppene er feilen i modellen, gjort synlig. Er de tre plottene nesten like, er meshet fint nok der. Og husk at average skjuler hoppene, så et glatt plott er ikke et bevis.',
     'Et eksempel. En plate med hull og grovt mesh. Ved hullkanten hopper unaverage tydelig fra element til element. Halverer du elementene, krymper hoppene, og de tre plottene nærmer seg hverandre. Da kan du stole på tallet.']),
     oppg:'Forklar veien fra forskyvninger til fargeplott: hva er et Gausspunkt, og hva er forskjellen på average, unaverage og mean?',
-    stikk:['Programmet løser for forskyvningene i nodene. Tøyning og spenning regnes ut etterpå, fra forskjellen mellom nodene', 'Spenningen regnes i Gausspunktene inne i elementet: 4 i et lineært firkantelement, 9 i et kvadratisk. Der er den mest nøyaktig', 'Verdiene flyttes ut (ekstrapoleres) til nodene. En node som deles av flere elementer, får ett tall fra hvert element', 'Unaverage: tallene som de er, med hopp mellom elementene. Average: gjennomsnitt i noden, glatt plott. Mean: én verdi per element, gjennomsnittet av Gausspunktene', 'Virkeligheten har ingen hopp, så hoppene viser feilen i modellen', 'Tre plott nesten like: meshet er fint nok der. Spriker de: forfin', 'Average skjuler hoppene, så et glatt plott er ikke et bevis']});
+    stikk:['Programmet løser for forskyvningene i nodene. Tøyning og spenning regnes ut etterpå, fra forskjellen mellom nodene', 'Spenningen regnes i Gausspunktene inne i elementet: 4 i et lineært firkantelement, 9 i et kvadratisk. Der er den mest nøyaktig', 'Ekstrapolering: programmet legger en linje (i et firkantelement en flate) gjennom Gausspunktverdiene og forlenger den ut til nodene. Nodeverdien kan bli høyere enn i noe Gausspunkt', 'Hvert element gjør dette for seg. En node som deles av fire elementer, får fire tall. Forskjellen mellom dem er feilen fra meshet', 'Eksempel: 100, 110, 130 og 140 i samme node. Unaverage viser alle fire (hopp i fargene). Average viser 120 (glatt). Mean: én farge per element', 'Unaverage: tallene som de er, med hopp mellom elementene. Average: gjennomsnitt i noden, glatt plott. Mean: én verdi per element, gjennomsnittet av Gausspunktene', 'Virkeligheten har ingen hopp, så hoppene viser feilen i modellen', 'Tre plott nesten like: meshet er fint nok der. Spriker de: forfin', 'Average skjuler hoppene, så et glatt plott er ikke et bevis']});
 
   // ---------- Grunnbegrepene ----------
   const grunn = [
