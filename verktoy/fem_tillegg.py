@@ -99,7 +99,7 @@ ARK = [
  ('Grovt mesh', 'Hva skjer med et for grovt mesh?', 'Modellen blir for stiv, spenningstopper glattes ut, og averaged og unaveraged viser ulike tall. Sjekk konvergens på forskyvning først.'),
  ('Gausspunkt', 'Hva er et Gausspunkt?', 'Et integrasjonspunkt inne i elementet, der spenningen beregnes. 4 for lineære og 9 for andre ordens elementer. Verdiene ekstrapoleres til nodene.'),
  ('Diskretisering', 'Hva er diskretisering?', 'Å dele modellen i elementer koblet i noder. Oppløsningen tilpasses det du vil analysere, med gradvis forfining der spenningsgradientene er store.'),
- ('Stivhetsmatrisen', 'Forklar ligningen stivhetsmatrise ganger nodevektor er lik kraftvektor.', '[F] = [K] × [r]. K kommer fra geometri, tverrsnitt og material. F er de kjente kreftene. r er forskyvningene i nodene, som løses. Tøyning og spenning regnes etterpå.'),
+ ('Stivhetsmatrisen', 'Forklar ligningen stivhetsmatrise ganger nodevektor er lik kraftvektor.', 'F = K · u. K er stivhetsmatrisen, som kommer fra geometri, tverrsnitt og material. F er de kjente kreftene. u er forskyvningene i nodene, som løses. Tøyning og spenning regnes etterpå. Faglærers lysark skriver det samme som [F] = [K] × [r], der r (respons) er det samme som u.'),
  ('Singularitet', 'Hva er en singularitet, og hva gjør du med den?', 'Spenningen divergerer ved forfining i stedet for å konvergere, typisk i skarpe hjørner og ved punktlaster. Den er begrenset til én node eller ett element, og kan lineariseres.'),
  ('Postprosessering', 'Hva ser du etter i postprosesseringen?', 'Deformasjonsformen først. Så om spenningen og deformasjonen er innenfor akseptkriteriene. Sammenlign averaged og unaveraged for å vurdere meshet.'),
  ('Averaged og unaveraged', 'Hva er forskjellen på averaged og unaveraged?', 'Averaged midler naboelementenes verdier i noden og gir glatte plott. Unaveraged viser én verdi per element og gir hakkete plott. Stor forskjell betyr grovt mesh.'),
@@ -157,7 +157,7 @@ kort(S, 'Hva er formålet?', 'Hvorfor er «Hva er formålet?» et eget spørsmå
 # ---------------- Bjelkeelementer del 2 og oppsummering ----------------
 S = 'fBjelke2'
 kort(S, 'Matematisk formulering', 'Skriv opp den matematiske formuleringen av elementmetoden, og si hva hvert ledd er.',
-     '[F] = [K] × [r]: kraftmatrise = stivhetsmatrise × responsmatrise. Responsen (forskyvningene i nodene) er det ukjente.', 'bj2', 'lysbilde 3')
+     'F = K · u: kraftvektor = stivhetsmatrise × forskyvningsvektor. Forskyvningene i nodene er det ukjente. Faglærers lysark skriver det samme som [F] = [K] × [r], der r (respons) er det samme som u.', 'bj2', 'lysbilde 3')
 tekst(S, 'Hva skjer «behind the scenes»?', 'Hva er det programmet egentlig gjør, og hvilke inngangsverdier trenger det?',
       'Det løser et ligningssett. Inngangsverdiene er eksterne krefter (og momenter), randbetingelser, tverrsnittsegenskaper og materialegenskaper.', 'bj2', 'lysbilde 2')
 valg(S, 'Euler-Bernoulli og Timoshenko', 'Hva skiller Timoshenko-bjelken fra Euler-Bernoulli-bjelken?',
