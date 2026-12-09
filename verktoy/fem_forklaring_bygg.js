@@ -5,7 +5,13 @@ global.window = {};
 require(path.resolve('bank_fem.js')); require(path.resolve('bank_fem_pugg.js'));
 const F = require('./fem_forklaringer_felles.js'), Q = new Map(window.BANK_FEM.questions.map(q => [q.id, q]));
 // Ny ordlyd på spørsmål som viste til lysbildenummer, figurnummer eller forelesning. Legges på ved innlasting, og bare hvis den gamle teksten står der.
+// Kort fra før der også svaret skrives om (F = K · u i stedet for R = K · r). Samme vakt som for TEKST: bare hvis den gamle spørsmålsteksten står der.
+const SVAR = {
+  'fBjelke-9': 'For hvert element gir elementstivhetsmatrisen $k$ sammenhengen mellom kreftene $f$ og forskyvningene $u$ i elementets egne noder. Bidragene fra alle elementene summeres (assembleres) til den globale stivhetsmatrisen $K$. De ytre lastene $F$ er i likevekt med kreftene i elementene, og $F = K\\cdot u$ løses for de ukjente forskyvningene $u$ i nodene. Snittkrefter og spenninger regnes deretter ut fra forskyvningene. 3D Beam-manualen skriver det samme som $S = k\\cdot v$ og $R = K\\cdot r$.',
+  'fRand-1': 'Uten nok fastholdelser kan modellen bevege seg som et stivt legeme. Da er stivhetsmatrisen singulær, og ligningssystemet $F = K\\cdot u$ har ingen entydig løsning. Analysen kan ikke kjøres (eller gir meningsløse forskyvninger).',
+};
 const TEKST = {
+  'fBjelke-9': 'Forklar forskjellen på elementligningen $f = k\\cdot u$ og systemligningen $F = K\\cdot u$.',
   'fRep-2': 'Figuren viser symbolene for opplagertyper. Hvilket opplager kan overføre krefter i to retninger **og** et moment?',
   'fRep-4': 'En svingkran modelleres som en utkrager A–B med punktlast P i B. Hvilke opplagerkrefter får innspenningen i A, og hvor stort er momentet der? La armen ha lengde L.',
   'fFast-12': 'Hvilket dimensjoneringskriterium er det mest brukte for stål?',
@@ -21,7 +27,7 @@ const rens = t => { let n = t.replace(/\s*\((?:lysbilde|Lysbilde) \d+\)/g, '').r
   if (/^Fritt opplagt bjelke med/.test(n)) n = n.replace(/^Fritt opplagt bjelke med jevnt fordelt last (\$q\$) over hele spennet (\$L\$)\./, 'En fritt opplagt bjelke har jevnt fordelt last $1 over hele spennet $2.');
   return n; };
 const mine = new Set(['fArk', 'fPros', 'fBjelke2', 'fSkall', 'fPost', 'fSolid', 'fDok', 'fARamme', 'fOblig', 'fForst']);
-const tekster = [...Q.values()].filter(q => !mine.has(q.oving)).map(q => [q.id, q.text, TEKST[q.id] || rens(q.text)]).filter(r => r[1] !== r[2]);
+const tekster = [...Q.values()].filter(q => !mine.has(q.oving)).map(q => [q.id, q.text, TEKST[q.id] || rens(q.text), SVAR[q.id] || null]).filter(r => r[1] !== r[2] || r[3]);
 const rader = [], mangler = [];
 for (const [id, tekst] of Object.entries(F)) { const q = Q.get(id); if (!q) { mangler.push(id); continue; } rader.push([id, String(q.text || '').slice(0, 50), tekst]); }
 const uten = [...Q.values()].filter(q => !F[q.id] && !q.explain && !(q.fields[0].kind === 'mc')).map(q => q.id);
@@ -35,7 +41,7 @@ const M = new Map(B.questions.map(q=>[q.id, q]));
 F.forEach(([id, vakt, t])=>{ const q = M.get(id); if(!q || !String(q.text||'').startsWith(vakt)) return; const f = q.fields[0];
   if(f.kind==='mc' && f.why && f.why[f.ans]!=null) f.why[f.ans] = String(f.why[f.ans]).replace(/\\s*$/, '') + ' ' + t;   // vises både ved riktig og feil svar
   else q.explain = (q.explain ? q.explain + ' ' : '') + t; });
-${JSON.stringify(tekster)}.forEach(([id, gammel, ny])=>{ const q = M.get(id); if(q && q.text===gammel) q.text = ny; });   // ordlyd uten henvisning til lysbildenummer
+${JSON.stringify(tekster)}.forEach(([id, gammel, ny, svar])=>{ const q = M.get(id); if(q && q.text===gammel){ q.text = ny; if(svar){ const f = q.fields[0]; if(f.ref) f.ref = svar; else f.ans = svar; } } });   // ordlyd uten henvisning til lysbildenummer
 })();
 `;
 fs.writeFileSync('bank_fem_forklaring.js', ut);

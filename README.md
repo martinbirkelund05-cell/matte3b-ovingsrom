@@ -249,3 +249,7 @@ Fire nye 3D-modeller (`seforsta_flere.js`), så siden nå har 18, og ett nytt st
 - **Averaged, unaveraged og elementsnitt** (Resultatkontroll, Løsning): samme resultat vist på tre måter, regnet med elementløseren. I kontrollpunktet gir 8 × 2 elementer 54,1 / 51,2 / 22,3 MPa, og 32 × 8 gir 56,5 / 55,5 / 47,7 MPa, mot 56,3 for hånd.
 - **Lastpåføring: fordelt mot én node** (Laster og randbetingelser): regnet med elementløseren. Spenningen i lastnoden er 11, 22 og 44 MPa for tre mesh når lasten står i én node, mens spenningen midt på bjelken er den samme uansett.
 - **Plate med hull**, nytt steg: stolper rundt hullkanten viser 1 − 2·cos 2θ, med 3σ på tvers av lasten og −σ i lastretningen.
+
+## Elementmetoden: F = K · u i stedet for R = K · r (09.12)
+
+Spørsmål, svar og 3D-sidene skriver nå systemligningen som F = K · u, som er skrivemåten vi er vant med. Det gjelder to kort fra før (`fBjelke-9` og `fRand-1`, ny ordlyd og nytt svar legges på ved innlasting), tre tilleggskort, planlinjen for bjelkeelementer og tekstene i «Se og forstå». Der det er naturlig, står det én setning om at faglærers lysark skriver [F] = [K] × [r], og at r er det samme som u. Huskerommet (`huskerom.js`) bruker fortsatt K · r = R og er ikke endret her.

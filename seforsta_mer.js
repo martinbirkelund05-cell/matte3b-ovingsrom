@@ -1,5 +1,5 @@
 // Se og forstå: tre modeller til. Lastes etter seforsta.js.
-//  1) Fjærer og stivhetsmatrisen: [F] = [K] × [r] bygd opp og løst for to fjærer.
+//  1) Fjærer og stivhetsmatrisen: F = K · u bygd opp og løst for to fjærer.
 //  2) Bjelken du kontrollerer for hånd: opplager, reaksjonskrefter, skjærkraft- og momentdiagram og nedbøyning, regnet med bjelkeelementer.
 //  3) Singularitet: en vinkel med skarpt innvendig hjørne, regnet med en liten elementløser. Spenningen i hjørnet stiger for hver forfining.
 (function(){
@@ -15,7 +15,7 @@
   const velgHtml = (k, navn, valg) => `<label>${navn} <select data-k="${k}">${valg.map(v => `<option value="${v[0]}">${v[1]}</option>`).join('')}</select></label>`;
 
   // ====================== 1) Fjærer og stivhetsmatrisen ======================
-  const fjaer = { id:'fjaerer', navn:'Fjærer og stivhetsmatrisen', kort:'[F] = [K] × [r] bygd opp og løst, ledd for ledd',
+  const fjaer = { id:'fjaerer', navn:'Fjærer og stivhetsmatrisen', kort:'F = K · u bygd opp og løst, ledd for ledd',
     kam:{mal:[-.6, .1, 0], r:20, az:.12, el:.2}, start:{to:0, last:0, def:0, reak:0, niva:0},
     steg:[
       {t:'1. Én fjær', x:'Det enkleste elementet som finnes: en fjær med stivhet k mellom to noder. Venstre node er låst i veggen, og kraften F drar i den andre. Sammenhengen er F = k × u. Stivheten forteller hvor mye kraft som trengs for én millimeter forskyvning.', si:'«Stivhet er kraft per forskyvning. For en stav er k = EA/L.»', v:{to:0, last:1, def:0, reak:0, niva:0}},
