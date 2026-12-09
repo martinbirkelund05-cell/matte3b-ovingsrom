@@ -308,16 +308,21 @@ window.Videoer = (function(){
   function lerret(el){ const r = Math.min(2, window.devicePixelRatio || 1); el.width = W*r; el.height = H*r; const g = el.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return g; }
 
   const hoved = ()=>V.filter(v=>!v.forelder), under = v=>V.filter(x=>x.forelder === v.id);
+  // Fast rekkefølge gjennom alle videoene: oversikten for et tema, så dybdevideoene i temaet, så neste tema.
+  const rekke = ()=>hoved().flatMap(v=>[v].concat(under(v)));
   function renderListe(main){ stopp(); const sett = lagret(), merk = v=>sett[v.id] ? ' · sett ✓' : '';
-    main.innerHTML = `<h1>Forklaringsvideoer</h1><p class="muted">Hvert tema har én oversiktsvideo og dybdevideoer som går inn i ett punkt om gangen. Start med oversikten. Etter videoen krysser du av det som ikke satt, og får anbefalt riktig dybdevideo. Forklar høyt med egne ord før du ser stikkordene.</p>
+    main.innerHTML = `<h1>Forklaringsvideoer</h1><p class="muted">Hvert tema har én oversiktsvideo og dybdevideoer som går inn i ett punkt om gangen. Start med oversikten, og trykk «Neste video» etter hver video. Da kommer dybdevideoene i temaet i tur og orden, og så neste tema. Forklar høyt med egne ord før du ser stikkordene.</p>
+      ${(()=>{ const R = rekke(), nv = R.find(x=>!sett[x.id]) || R[0], sett_n = R.filter(x=>sett[x.id]).length; return `<div class="vid-knapper" style="margin-top:12px"><button class="pri" data-id="${nv.id}" data-start="1">▶ ${sett_n ? 'Fortsett' : 'Start'}: ${esc(nv.tittel)}</button><span class="small muted">${sett_n} av ${R.length} videoer sett</span></div>`; })()}
       ${hoved().map((v, i)=>{ const u = under(v); return `<section class="vid-tema"><h2>${i + 1}. ${esc(v.steg)}</h2><div class="vid-rad">
-        <button class="vid-kort" data-id="${v.id}"><canvas></canvas><div class="inn"><div class="steg">Oversikt</div><strong>${esc(v.tittel)}</strong><span class="small muted">${mmss(v.d)} · ${v.seg.length} deler${merk(v)}</span></div></button>
-        <div class="vid-dyp">${u.length ? '<div class="small muted">Dybdevideoer</div>' : '<div class="small muted">Dybdevideoer kommer.</div>'}${u.map(x=>`<button data-id="${x.id}"><canvas></canvas><span><strong>${esc(x.tittel)}</strong><span class="small muted">${mmss(x.d)}${merk(x)}</span></span></button>`).join('')}</div></div></section>`; }).join('')}
+        <button class="vid-kort" data-id="${v.id}"><canvas></canvas><div class="inn"><div class="steg">1 · Oversikt</div><strong>${esc(v.tittel)}</strong><span class="small muted">${mmss(v.d)} · ${v.seg.length} deler${merk(v)}</span></div></button>
+        <div class="vid-dyp">${u.length ? '<div class="small muted">Dybdevideoer, i denne rekkefølgen</div>' : '<div class="small muted">Dybdevideoer kommer.</div>'}${u.map((x, k)=>`<button data-id="${x.id}"><canvas></canvas><span><strong>${k + 2} · ${esc(x.tittel)}</strong><span class="small muted">${mmss(x.d)}${merk(x)}</span></span></button>`).join('')}</div></div></section>`; }).join('')}
       <p class="small muted" style="margin-top:18px">Kurver og fargeplott er prinsippskisser der det står i hjørnet. Videoene forklarer pensum med generelle eksempler og få tall. Temaene følger de samme seks stegene som <a href="#huskerom">huskerommet</a>.</p>`;
-    main.querySelectorAll('button[data-id]').forEach(b=>{ const v = V.find(x=>x.id === b.dataset.id); tegn(v, lerret(b.querySelector('canvas')), plakat(v)); b.onclick = ()=>renderSpiller(main, v); }); }
+    main.querySelectorAll('button[data-id]').forEach(b=>{ const v = V.find(x=>x.id === b.dataset.id), c = b.querySelector('canvas'); if(c) tegn(v, lerret(c), plakat(v)); b.onclick = ()=>renderSpiller(main, v, !!b.dataset.start); }); }
 
-  function renderSpiller(main, v){ stopp(); const far = v.forelder ? V.find(x=>x.id === v.forelder) : null, sosken = far ? under(far) : hoved(), neste = sosken[sosken.indexOf(v) + 1] || null, harDyp = !far;
+  function renderSpiller(main, v, auto){ stopp(); const far = v.forelder ? V.find(x=>x.id === v.forelder) : null, R = rekke(), ix = R.indexOf(v), neste = R[ix + 1] || null, forr = R[ix - 1] || null, harDyp = !far,
+      tema = far || v, gruppe = [tema].concat(under(tema)), gi = gruppe.indexOf(v), settF = lagret(), nesteTxt = neste ? (neste.forelder ? '' : 'Neste tema: ') + neste.tittel : '';
     main.innerHTML = `<div class="vid-sp"><p style="margin:0 0 6px"><a href="#videoer" id="vid-tilbake">← Alle videoer</a>${far ? ` · <a href="#videoer" id="vid-far">Oversikt: ${esc(far.tittel)}</a>` : ''}</p><h1 style="margin-top:0">${esc(v.tittel)}</h1>
+      <div class="vid-deler" id="vid-sti" style="margin:0 0 10px"><span class="small muted" style="align-self:center">Tema ${hoved().indexOf(tema) + 1}: ${esc(tema.steg)}</span>${gruppe.map((x, i)=>`<button data-g="${x.id}" class="${x === v ? 'paa' : ''}" title="${esc(x.tittel)}">${i ? i + 1 : '1 Oversikt'}${settF[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="vid-scene"><canvas id="vid-c"></canvas><button class="vid-stor" id="vid-stor" aria-label="Spill av"><span>▶</span></button></div>
       <div class="vid-del" id="vid-del"></div>
       <div class="vid-linje" id="vid-linje"><i></i>${v.seg.slice(1).map(s=>`<b style="left:${s.t/v.d*100}%"></b>`).join('')}</div>
@@ -325,10 +330,12 @@ window.Videoer = (function(){
         <button id="vid-fart" title="Hastighet. Rolig tempo (0,9×) er standard">0,9×</button><button id="vid-pause" title="Stopp etter hver del, slik at du kan tenke før du går videre">Stopp etter hver del</button><button id="vid-tekst" title="Vis teksten som leses">Tekst</button><span class="tid" id="vid-tid"></span></div>
       <div class="vid-deler" id="vid-deler">${v.seg.map((s, i)=>`<button data-i="${i}">${i + 1}. ${esc(s.tittel)}</button>`).join('')}</div>
       <div class="vid-tekst" id="vid-t" hidden></div><p class="small muted" id="vid-modus" style="margin-top:8px"></p>
+      <div class="vid-knapper" style="margin-top:6px">${forr ? `<button id="vid-fv" title="${esc(forr.tittel)}">← Forrige video</button>` : ''}<span class="small muted">Video ${gi + 1} av ${gruppe.length} i temaet</span>${neste ? `<button id="vid-nv2" style="margin-left:auto">${esc(nesteTxt)} →</button>` : ''}</div>
       <div class="card vid-etter" id="vid-etter" hidden>
+        <div class="vid-knapper" style="margin-bottom:14px">${neste ? `<button class="pri" id="vid-nv">Neste video: ${esc(nesteTxt)} →</button>` : '<strong>Du har sett den siste videoen.</strong>'}<button id="vid-om">Se videoen igjen</button></div>
         ${harDyp ? `<h3 style="margin-top:0">Hva satt ikke?</h3><p class="small muted">Kryss av delene du ikke kunne forklart selv. Da får du se hva du bør se på.</p><div class="vid-valg">${v.seg.map((s, i)=>`<label><input type="checkbox" data-i="${i}"> <span>${i + 1}. ${esc(s.tittel)}</span></label>`).join('')}</div><div id="vid-raad"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">` : ''}
         <h3 style="margin-top:0">Din tur: forklar høyt</h3><p>${esc(v.oppg)}</p><p class="small muted">Svar uten å se på noe. Sjekk deg selv mot stikkordene etterpå.</p>
-        <div class="vid-knapper"><button class="pri" id="vid-stikk">Vis stikkord</button><button id="vid-om">Se videoen igjen</button>${far ? `<button id="vid-tilfar">Tilbake til oversikten</button>` : ''}${neste ? `<button id="vid-nv">Neste: ${esc(neste.tittel)} →</button>` : ''}<a href="#pugg" style="margin-left:6px">Pugg temaet</a></div>
+        <div class="vid-knapper"><button id="vid-stikk">Vis stikkord</button>${far ? `<button id="vid-tilfar">Tilbake til oversikten</button>` : ''}<a href="#pugg" style="margin-left:6px">Pugg temaet</a></div>
         <ul id="vid-stikkliste" hidden>${v.stikk.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`;
     const $ = id=>main.querySelector('#' + id), g = lerret($('vid-c')), a = new Audio();
     S = {v, a, g, t:0, spiller:false, modus:'lyd', fart:lagretFart(), stoppDel:false, tekst:false, sist:0, raf:0, segSnakket:-1, ferdig:false, venter:false};
@@ -359,14 +366,15 @@ window.Videoer = (function(){
     $('vid-pause').onclick = ()=>{ s.stoppDel = !s.stoppDel; oppdater(); }; $('vid-tekst').onclick = ()=>{ s.tekst = !s.tekst; oppdater(); };
     $('vid-linje').onclick = e=>{ const r = e.currentTarget.getBoundingClientRect(); sett((e.clientX - r.left)/r.width*v.d); };
     main.querySelectorAll('#vid-deler button').forEach(b=>b.onclick = ()=>{ sett(v.seg[+b.dataset.i].t); if(!s.spiller) spill(); });
-    $('vid-stikk').onclick = ()=>{ $('vid-stikkliste').hidden = false; $('vid-stikk').hidden = true; }; $('vid-om').onclick = ()=>{ sett(0); spill(); }; if(neste) $('vid-nv').onclick = ()=>renderSpiller(main, neste);
+    $('vid-stikk').onclick = ()=>{ $('vid-stikkliste').hidden = false; $('vid-stikk').hidden = true; }; $('vid-om').onclick = ()=>{ sett(0); spill(); }; if(neste){ $('vid-nv').onclick = $('vid-nv2').onclick = ()=>renderSpiller(main, neste, true); } if(forr) $('vid-fv').onclick = ()=>renderSpiller(main, forr, true);
+    main.querySelectorAll('#vid-sti button').forEach(b=>b.onclick = ()=>{ const x = V.find(q=>q.id === b.dataset.g); if(x !== v) renderSpiller(main, x, true); });
     $('vid-tilbake').onclick = e=>{ e.preventDefault(); renderListe(main); };
     if(far){ $('vid-far').onclick = e=>{ e.preventDefault(); renderSpiller(main, far); }; $('vid-tilfar').onclick = ()=>renderSpiller(main, far); }
     if(harDyp){ const raad = ()=>{ const valgt = [...main.querySelectorAll('.vid-valg input:checked')].map(x=>+x.dataset.i); $('vid-raad').innerHTML = valgt.map(i=>{ const sg = v.seg[i], dv = sg.dyp && V.find(x=>x.id === sg.dyp);
           return `<div class="vid-raad"><strong>${esc(sg.tittel)}</strong><div class="vid-knapper">${dv ? `<button class="pri" data-dyp="${dv.id}">Se dybdevideoen: ${esc(dv.tittel)} (${mmss(dv.d)})</button>` : ''}<button data-del="${i}">Hør del ${i + 1} igjen</button>${dv ? '' : '<span class="small muted">Dybdevideo for denne delen kommer.</span>'}</div></div>`; }).join('');
         $('vid-raad').querySelectorAll('[data-dyp]').forEach(b=>b.onclick = ()=>renderSpiller(main, V.find(x=>x.id === b.dataset.dyp))); $('vid-raad').querySelectorAll('[data-del]').forEach(b=>b.onclick = ()=>{ sett(v.seg[+b.dataset.del].t); spill(); window.scrollTo(0, 0); }); };
       main.querySelectorAll('.vid-valg input').forEach(x=>x.onchange = raad); }
-    oppdater(); s.raf = requestAnimationFrame(tikk); window.scrollTo(0, 0); }
+    oppdater(); s.raf = requestAnimationFrame(tikk); window.scrollTo(0, 0); if(auto) spill(); }
 
   window.addEventListener('hashchange', ()=>{ if(location.hash !== '#videoer') stopp(); });
   document.addEventListener('keydown', e=>{ if(!S || location.hash !== '#videoer' || e.ctrlKey || e.metaKey || e.altKey || (e.target && /^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName))) return;
