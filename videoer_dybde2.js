@@ -82,8 +82,16 @@
   // ---------- Kontakt, bolter og hevarm ----------
   function toblokker(g, cx, cy, glid, aapn, c){ rekt(g, cx - 55, cy, 110, 44, C.lys, C.st, 2.5); rekt(g, cx - 55 + glid, cy - 44 - aapn, 110, 44, c || '#d5dde5', C.st, 2.5); }
   // T-stub med flens som kan løfte seg. loft = løft på midten (px), a = halv flensbredde.
-  function tstub(g, cx, cy, loft, a, bolt){ rekt(g, cx - a - 20, cy, 2*a + 40, 26, '#cfd8e1', C.st, 2.5); const top = [], bun = []; for(let i = 0; i <= 30; i++){ const s = -1 + 2*i/30, y = cy - loft*(1 - Math.pow(Math.abs(s), 1.6)); top.push([cx + a*s, y - 18]); bun.unshift([cx + a*s, y]); } sti(g, top.concat(bun), C.st, 2.5, null, C.lys);
-    rekt(g, cx - 9, cy - loft - 18 - 95, 18, 95, C.lys, C.st, 2.5); [-1, 1].forEach(s=>{ const x = cx + s*a*0.55, y = cy - loft*(1 - Math.pow(0.55, 1.6)); linje(g, x, y - 24, x, cy + 30, bolt || C.sv, 5); rekt(g, x - 10, y - 30, 20, 9, bolt || C.sv); rekt(g, x - 10, cy + 26, 20, 9, bolt || C.sv); }); }
+  // Én bolt: mutter fast nederst, hodet følger flensen (H = punkt på flensens overside, fi = flensens helning). Skaftet tegnes som en kurve, så bøyingen synes.
+  function boltkurve(g, xb, yb, H, fi, c, w, hw, k){ k = k || 0.45; const L = Math.hypot(H[0] - xb, H[1] - yb), nx = -Math.sin(fi), ny = Math.cos(fi);
+    g.save(); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'butt'; g.beginPath(); g.moveTo(xb, yb); g.bezierCurveTo(xb, yb - L*k, H[0] + nx*L*k, H[1] + ny*L*k, H[0], H[1]); g.stroke();
+    g.translate(H[0], H[1]); g.rotate(fi); g.fillStyle = c; g.fillRect(-hw, -hw*0.8, 2*hw, hw*0.8); g.restore(); rekt(g, xb - hw, yb, 2*hw, hw*0.8, c); }
+  // T-stub med flens som kan løfte seg. loft = løft på midten (px), a = halv flensbredde. Kantene blir liggende, og boltene strekkes og bøyes.
+  function tstub(g, cx, cy, loft, a, bolt){ rekt(g, cx - a - 20, cy, 2*a + 40, 26, '#cfd8e1', C.st, 2.5); const th = 18, w = s=>loft*(1 - Math.pow(Math.abs(s), 1.6)), dw = s=>-loft*1.6*Math.pow(Math.abs(s), 0.6)*Math.sign(s)/a;
+    const top = [], bun = []; for(let i = 0; i <= 40; i++){ const s = -1 + 2*i/40, d = dw(s), n = Math.hypot(1, d), x = cx + a*s, y = cy - w(s); bun.push([x, y]); top.unshift([x - d*th/n, y - th/n]); }
+    if(loft > 2) sti(g, bun.concat([[cx + a, cy], [cx - a, cy]]), 'rgba(209,68,47,0.0)', 0.1, null, 'rgba(209,68,47,0.13)');
+    sti(g, bun.concat(top, [bun[0]]), C.st, 2.5, null, C.lys); rekt(g, cx - 9, cy - loft - th - 95, 18, 96, C.lys, C.st, 2.5);
+    [-1, 1].forEach(k=>{ const s = k*0.55, d = dw(s), n = Math.hypot(1, d), x = cx + a*s, y = cy - w(s), fi = Math.atan(-d*1.5); boltkurve(g, x, cy + 28, [x - d*th/n, y - th/n], fi, bolt || C.sv, 5, 10, 0.33); }); }
   const kontakt = [
     (g, t)=>{ tag(g, 'Antar'); rekt(g, 250, 230, 300, 90, C.lys, C.st, 3); rekt(g, 290, 140, 220, 90, '#d5dde5', C.st, 3);
       alfa(g, inn(t, 2.3), ()=>{ linje(g, 290, 230, 510, 230, C.last, 6); txt(g, '?', 400, 190, 60, C.last); });
@@ -104,7 +112,7 @@
       alfa(g, inn(t, 40.16), ()=>[-1, 1].forEach(s=>{ const x = 300 + s*190*0.55; pil(g, x, 256, x, 320, C.bl, 4); txt(g, 'B', x + s*24, 345, 22, C.bl); }));
       alfa(g, inn(t, 42.6), ()=>{ txt(g, 'B = F/2 + Q', 620, 200, 30, C.sv); txt(g, 'større enn', 620, 250, 18, C.st, 'center', 500); txt(g, 'F / antall bolter', 620, 285, 22, C.last); }); illustr(g); },
     (g, t)=>{ tag(g, 'Eksempel', C.or); txt(g, 'Boltkraften i en boltet flens', 400, 62, 16, C.st, 'center', 500); illustr(g);
-      rekt(g, 70, 150, 250, 170, C.lys, C.st, 2.5); for(let i = 0; i < 22; i++){ const u = i/22*4, k = Math.floor(u), f = u - k, p = [[90 + 210*f, 170], [300, 170 + 130*f], [300 - 210*f, 300], [90, 300 - 130*f]][k]; sirkel(g, p[0], p[1], 6, C.hv, C.sv, 2); } txt(g, 'strekk i hardest belastede bolt', 195, 350, 15, C.st, 'center', 500);
+      rekt(g, 70, 150, 250, 170, C.lys, C.st, 2.5); for(let i = 0; i < 7; i++) [172, 298].forEach(y=>sirkel(g, 95 + i*200/6, y, 6, C.hv, C.sv, 2)); for(let k = 1; k <= 3; k++) [95, 295].forEach(x=>sirkel(g, x, 172 + k*31.5, 6, C.hv, C.sv, 2)); txt(g, 'strekk i hardest belastede bolt', 195, 350, 15, C.st, 'center', 500);
       linje(g, 420, 350, 740, 350, C.sv, 2.5);
       alfa(g, inn(t, 48.56), ()=>{ rekt(g, 460, 350 - 22*5, 80, 22*5, C.gra); txt(g, 'håndoverslag', 500, 372, 16, C.st); alfa(g, inn(t, 49.44), ()=>txt(g, 'last / antall bolter', 500, 350 - 22*5 - 18, 17, C.sv)); });
       alfa(g, inn(t, 52.48), ()=>{ const h = 35*5*ph(t, 53.4, 54.8); rekt(g, 620, 350 - h, 80, h, C.last); txt(g, 'kontakt som kan åpne seg', 660, 372, 16, C.st); alfa(g, inn(t, 54.7), ()=>txt(g, '+ hevarmkraft', 660, 350 - 35*5 - 18, 19, C.last)); }); },
@@ -208,8 +216,35 @@
     oppg:'Hvordan gjør du en konvergensstudie, og hvordan avgjør du at løsningen har konvergert?', stikk:['Halver elementstørrelsen, regn på nytt og se hvor mye resultatet endrer seg', 'Deformasjon konvergerer raskt', 'Spenning trenger finere mesh: den stiger for hver forfining, men mindre og mindre, til kurven flater ut', 'Konvergert når hoppet ikke endrer konklusjonen', 'h-forfining: mindre elementer. p-forfining: høyere polynomgrad', 'Kontroller konvergens der du leser av resultatet']});
   VD.leggTil({id:'d-sing', forelder:'mesh', deler:[3], tittel:'Singularitet eller spenningskonsentrasjon?', steg:'Dybde', d:59.4, plakat:35.6, scener:omtid(sing, [0, 10.4, 22.4, 36.64, 47.04], 58.88, [0, 10.56, 23.92, 36.64, 47.2], 59.4), seg:seg('d-sing', [0, 10.56, 23.92, 36.64, 47.2], ['To røde flekker', 'Spenningskonsentrasjon', 'Singularitet', 'Testen', 'Hva gjør du med den?']),
     oppg:'Du ser en rød flekk i et hjørne. Hvordan avgjør du om tallet kan brukes, og hva gjør du hvis det ikke kan det?', stikk:['Spenningskonsentrasjon: har en radius (hull, avrunding). Spenningen flater ut når meshet forfines, og tallet er ekte', 'Singularitet: ingen radius (skarpt hjørne, platekryss, punktlast, fast kant). Øker uten grense', 'Test: blir hoppene mindre, er det konsentrasjon. Like store: singularitet', 'Les spenningen et par platetykkelser unna, eller modeller radien eller sveisen', 'Tallet i selve hjørnet rapporteres aldri']});
-  VD.leggTil({id:'d-kontakt', forelder:'rand', deler:[], tittel:'Kontakt, bolter og hevarm', steg:'Dybde', d:55.8, plakat:38.8, scener:omtid(kontakt, [0, 6.96, 20.08, 31.84, 46.88], 56.88, [0, 7.04, 20, 31.68, 45.72], 55.8), seg:seg('d-kontakt', [0, 7.04, 20, 31.68, 45.72], ['Hva er kontakt?', 'De fire kontakttypene', 'Bonded i en boltet flens', 'Hevarmvirkning', 'Overslag mot modell']),
-    oppg:'Hvilke kontakttyper finnes, hvilke er ikke-lineære, og hva er hevarmvirkning?', stikk:['Bonded: limt. No Separation: kan gli, ikke åpne seg. Begge lineære', 'Frictionless og Rough kan åpne seg: ikke-lineær analyse', 'Bonded der flensen egentlig åpner seg: for stiv forbindelse, for små boltkrefter', 'Hevarm (prying): flensen vipper om kanten, og kanttrykket kommer i tillegg i bolten', 'Boltkraften blir større enn last delt på antall bolter, så et enkelt overslag gir for lav boltkraft']});
+  // Ny del (09.12): én bolt i nærbilde. Først nøtteknekkeren (hvorfor bolten får mer kraft), så bolten som strekkes og bøyes. Lokal tid fra KB.
+  const KB = 45.45, KD = 21.0, skiftK = (f, d)=>(g, t)=>f(g, t - d);
+  const boltNy = (g, T)=>{ const t = T - KB, a = ph(t, 13.5, 14.1); tag(g, 'Eksempel', C.or);
+    alfa(g, 1 - a, ()=>{ const xl = 170, xb = 380, xh = 560;
+      alfa(g, inn(t, 2.4), ()=>{ txt(g, 'flensen virker som en nøtteknekker', 400, 40, 20, C.sv);
+        linje(g, xl, 125, xh + 40, 99, C.st, 9); linje(g, xl, 125, xh + 40, 151, C.st, 9); sirkel(g, xl, 125, 9, C.sv); sirkel(g, xb, 125, 14, '#a9713d', '#6e4521', 2.5);
+        pil(g, xh + 11, 64, xh + 11, 94, C.last, 4); pil(g, xh + 11, 188, xh + 11, 158, C.last, 4); });
+      // halve flensen som vektstang
+      rekt(g, 130, 360, 500, 22, '#cfd8e1', C.st, 2.5); const yf = x=>360 - (x - xl)*0.1; sti(g, [[xl, 360], [xh + 20, yf(xh + 20)], [xh + 20, yf(xh + 20) - 18], [xl - 2, 342], [xl, 360]], C.st, 2.5, null, C.lys);
+      rekt(g, xh + 2, yf(xh) - 18 - 30, 18, 30, C.lys, C.st, 2.5); boltkurve(g, xb, 384, [xb + 2, yf(xb) - 18], -0.1, C.bl, 6, 11);
+      alfa(g, inn(t, 5.12), ()=>{ sirkel(g, xl, 360, 7, C.last); txt(g, 'kanten = leddet', xl, 222, 17, C.sv); linje(g, xl, 142, xl, 208, C.gra, 1.5, [5, 5]); linje(g, xl, 236, xl, 336, C.gra, 1.5, [5, 5]); });
+      alfa(g, inn(t, 6.72), ()=>{ pil(g, xh + 11, yf(xh) - 52, xh + 11, 240, C.last, 5); txt(g, 'lasten = hånda', xh + 11, 222, 17, C.last); });
+      alfa(g, inn(t, 8.24), ()=>{ txt(g, 'bolten = nøtta', xb, 222, 17, C.bl); linje(g, xb, 144, xb, 208, C.gra, 1.5, [5, 5]); linje(g, xb, 236, xb, 300, C.gra, 1.5, [5, 5]); });
+      alfa(g, inn(t, 10.24), ()=>{ const h = 78*ph(t, 10.3, 11.6); pil(g, xb + 34, yf(xb) - 30, xb + 34, yf(xb) - 30 + Math.max(14, h), C.bl, 6); merke(g, 'bolten får mer kraft enn lasten alene gir', 400, 422, C.bl, 19); }); });
+    alfa(g, a, ()=>{ const u0 = ph(t, 14.3, 16.8), u = u0*u0*(3 - 2*u0), x1 = 200, x2 = 600, th = 46, yL = 290 - 6*u, yR = 290 - 110*u, v = Math.atan((yL - yR)/(x2 - x1)), nx = -Math.sin(v), ny = -Math.cos(v);
+      txt(g, 'én bolt i nærbilde', 400, 64, 20, C.sv); rekt(g, x1, 290, x2 - x1, 70, '#cfd8e1', C.st, 2.5); txt(g, 'underlag', 250, 330, 15, C.st, 'center', 500);
+      if(u > 0.03) sti(g, [[x1, yL], [x2, yR], [x2, 290], [x1, 290]], 'rgba(0,0,0,0)', 0.1, null, 'rgba(209,68,47,0.13)');
+      sti(g, [[x1, yL], [x2, yR], [x2 + nx*th, yR + ny*th], [x1 + nx*th, yL + ny*th], [x1, yL]], C.st, 2.5, null, C.lys); txt(g, 'flens', 250 + nx*th/2, mix(yL, yR, 0.125) + ny*th/2, 15, C.st, 'center', 500);
+      alfa(g, inn(t, 15.2), ()=>{ linje(g, 400, 362, 400, 244, C.gra, 2, [6, 5]); rekt(g, 378, 228, 44, 16, null, C.gra, 1.5); });
+      const ym = mix(yL, yR, 0.5); boltkurve(g, 400, 362, [400 + nx*th, ym + ny*th], -v, '#3d4852', 13, 22);
+      alfa(g, inn(t, 14.3), ()=>{ pil(g, 640, yR - 10, 640, yR - 70, C.last, 5); txt(g, 'lasten drar her', 700, yR - 84, 16, C.last); txt(g, 'kanten', 150, 280, 16, C.st, 'center', 500); });
+      alfa(g, inn(t, 16), ()=>txt(g, 'boltehodet følger flensen', 400, 98, 18, C.st, 'center', 500));
+      alfa(g, inn(t, 18.88), ()=>{ merke(g, 'strukket', 300, 408, C.bl, 20); });
+      alfa(g, inn(t, 19.84), ()=>{ merke(g, 'og bøyd', 500, 408, C.last, 20); });
+      txt(g, 'bevegelsen er forstørret', 690, 430, 13, C.gra, 'center', 500); }); };
+  M['d-kontakt'].splice(4, 0, 'Se nærmere på én bolt. Flensen virker som en nøtteknekker. Kanten er leddet, lasten er hånda, og bolten er nøtta imellom. Derfor får bolten mer kraft enn lasten alene gir. Samtidig vipper flensen, og boltehodet følger med. Bolten blir da både strukket og bøyd.');
+  { const om = omtid(kontakt, [0, 6.96, 20.08, 31.84, 46.88], 56.88, [0, 7.04, 20, 31.68, 45.72], 55.8);
+  VD.leggTil({id:'d-kontakt', forelder:'rand', deler:[], tittel:'Kontakt, bolter og hevarm', steg:'Dybde', d:76.77, plakat:38.8, scener:[om[0], om[1], om[2], om[3], boltNy, skiftK(om[4], KD)], seg:seg('d-kontakt', [0, 7.04, 20, 31.68, KB, 45.72 + KD], ['Hva er kontakt?', 'De fire kontakttypene', 'Bonded i en boltet flens', 'Hevarmvirkning', 'Én bolt: nøtteknekkeren', 'Overslag mot modell']),
+    oppg:'Hvilke kontakttyper finnes, hvilke er ikke-lineære, og hva er hevarmvirkning? Hvorfor blir bolten både strukket og bøyd?', stikk:['Bonded: limt. No Separation: kan gli, ikke åpne seg. Begge lineære', 'Frictionless og Rough kan åpne seg: ikke-lineær analyse', 'Bonded der flensen egentlig åpner seg: for stiv forbindelse, for små boltkrefter', 'Hevarm (prying): flensen vipper om kanten, og kanttrykket kommer i tillegg i bolten', 'Som en nøtteknekker: kanten er leddet, lasten er hånda, bolten sitter imellom og får mer kraft enn lasten alene', 'Flensen vipper og boltehodet følger med: bolten får strekk og bøying samtidig', 'Boltkraften blir større enn last delt på antall bolter, så et enkelt overslag gir for lav boltkraft']}); }
   VD.leggTil({id:'d-stivhet', forelder:'los', deler:[1], tittel:'Stivhetsmatrisen: to fjærer i serie', steg:'Dybde', d:51.96, plakat:25.0, scener:omtid(stivhet, [0, 8.72, 18.96, 27.2, 37.68], 55.92, [0, 9.92, 17.2, 25.6, 37.04], 51.96), seg:seg('d-stivhet', [0, 9.92, 17.2, 25.6, 37.04], ['To fjærer i serie', 'Elementmatrisene', 'Sett sammen til K', 'Randbetingelsen', 'Løs og regn tilbake']),
     oppg:'Forklar hvordan to fjærer i serie settes sammen til en stivhetsmatrise og løses.', stikk:['Hver fjær: k · [[1, −1], [−1, 1]] mellom sine to noder', 'Sammensetting: den delte noden får k₁ + k₂', 'Randbetingelse u₁ = 0: rad og kolonne 1 strykes. Uten den er K singulær', 'Løs for forskyvningene, så forlengelse og kraft i hver fjær, til slutt reaksjonen i veggen', 'Programmet gjør det samme med millioner av frihetsgrader']});
   // 09.12: fjær, klessnor, binders og stige erstatter eksempelet med den tynne platen. Bare de nye delene er lest inn.
