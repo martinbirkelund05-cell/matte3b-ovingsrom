@@ -199,6 +199,37 @@
       alfa(g, inn(t, 55.52), ()=>{ merke(g, 'prisen', 670, 120, C.or, 20); pil(g, 600, 215, 600, 165, C.or, 4); txt(g, 'frihetsgrader', 618, 190, 19, C.sv, 'left'); }); alfa(g, inn(t, 57.6), ()=>{ pil(g, 600, 285, 600, 235, C.or, 4); txt(g, 'regnetid', 618, 260, 19, C.sv, 'left'); }); illustr(g); },
   ];
 
+  // Nye deler i d-orden (09.12): buen tegnet med rette streker mot bøyelige linjaler, og når man bruker hva. Lokal tid fra OA og OB.
+  const OA = 32.68, OD = 19.86, OB = 79.36, skiftO = (f, d)=>(g, t)=>f(g, t - d);
+  const bueP = (cx, cy, R, u)=>{ const a = PI*(0.12 + 0.76*u); return [cx - R*Math.cos(a), cy - R*Math.sin(a)]; };
+  const buePts = (cx, cy, R, u0, u1, n)=>{ const pts = []; for(let i = 0; i <= n; i++) pts.push(bueP(cx, cy, R, mix(u0, u1, i/n))); return pts; };
+  const ordenNy = [
+    (g, T)=>{ const t = T - OA, R = 165, cy = 330, c1 = 210, c2 = 590; tag(g, 'Eksempel', C.or);
+      txt(g, 'tegn en bue', 400, 60, 21, C.sv);
+      const venstre = n=>{ sti(g, buePts(c1, cy, R, 0, 1, 40), C.gra, 9); if(n === 2) for(let k = 0; k < 2; k++){ const pts = buePts(c1, cy, R, k/2, (k + 1)/2, 20); sti(g, pts.concat([pts[0]]), 'rgba(0,0,0,0)', 0.1, null, 'rgba(209,68,47,0.35)'); }
+        const kn = buePts(c1, cy, R, 0, 1, n); sti(g, kn, C.sv, 3.5); kn.forEach(p=>sirkel(g, p[0], p[1], n > 4 ? 5 : 7, C.sv)); };
+      alfa(g, 1 - inn(t, 3.3), ()=>sti(g, buePts(c1, cy, R, 0, 1, 40), C.gra, 9));
+      const b = ph(t, 6.2, 7);
+      alfa(g, inn(t, 3.44)*(1 - b), ()=>{ venstre(2); txt(g, 'få rette streker: kantete', c1, 370, 19, C.last); });
+      alfa(g, b, ()=>{ venstre(8); txt(g, 'mange korte streker: treffer', c1, 370, 19, C.gr); });
+      alfa(g, inn(t, 0.3), ()=>txt(g, 'med rette streker', c1, 110, 18, C.st, 'center', 500));
+      alfa(g, inn(t, 9.2), ()=>merke(g, 'lineære elementer', c1, 412, C.st, 19));
+      alfa(g, inn(t, 11.76), ()=>{ linje(g, 400, 95, 400, 425, C.gra, 1.5, [6, 6]); txt(g, 'med bøyelige linjaler', c2, 110, 18, C.st, 'center', 500); sti(g, buePts(c2, cy, R, 0, 1, 40), C.gra, 9);
+        const u = ph(t, 13.4, 15); if(u > 0.02) sti(g, buePts(c2, cy, R, 0, u, 40), C.bl, 3.5); [0, 0.5, 1].forEach(q=>{ if(u >= q){ const p = bueP(c2, cy, R, q); sirkel(g, p[0], p[1], 7, C.sv); } }); [0.25, 0.75].forEach(q=>{ if(u >= q){ const p = bueP(c2, cy, R, q); sirkel(g, p[0], p[1], 6, C.bl); } }); });
+      alfa(g, inn(t, 15.2), ()=>txt(g, 'to biter som kan krumme: treffer', c2, 370, 19, C.gr));
+      alfa(g, inn(t, 17), ()=>merke(g, 'kvadratiske elementer', c2, 412, C.bl, 19)); illustr(g); },
+    (g, T)=>{ const t = T - OB; tag(g, 'Valget', C.gr); txt(g, 'Når bruker du hva?', 400, 56, 24, C.sv, 'center', 700);
+      const ikon = (x, y, kv)=>{ const s = 44; if(kv){ const pts = []; for(let i = 0; i <= 10; i++) pts.push([x + s*i/10, y - 7*Math.sin(PI*i/10)]); for(let i = 0; i <= 10; i++) pts.push([x + s - s*i/10, y + s + 7*Math.sin(PI*i/10)]); pts.push(pts[0]); sti(g, pts, C.st, 2.5, null, C.lys); [[s/2, -7], [s, s/2], [s/2, s + 7], [0, s/2]].forEach(q=>sirkel(g, x + q[0], y + q[1], 4.5, C.bl)); } else rekt(g, x, y, s, s, C.lys, C.st, 2.5); [[0, 0], [s, 0], [s, s], [0, s]].forEach(q=>sirkel(g, x + q[0], y + q[1], 5, C.sv)); };
+      const rad = (x, y, s, tid, c)=>alfa(g, inn(t, tid), ()=>{ hake(g, x, y, 18); txt(g, s, x + 22, y, 18.5, c || C.sv, 'left', 500); });
+      alfa(g, inn(t, 2.24), ()=>{ ikon(60, 92, true); merke(g, 'kvadratiske', 190, 104, C.bl, 20); txt(g, 'førstevalget', 190, 134, 16, C.st, 'center', 500); });
+      rad(60, 186, 'når du skal lese av spenninger', 4.7); rad(60, 226, 'når noe bøyes', 6.56); rad(60, 266, 'krum geometri, som rundt et hull', 7.9);
+      alfa(g, inn(t, 11.52), ()=>{ linje(g, 400, 90, 400, 350, C.gra, 1.5, [6, 6]); ikon(440, 92, false); merke(g, 'lineære', 560, 104, C.st, 20); txt(g, 'holder når', 560, 134, 16, C.st, 'center', 500); });
+      rad(440, 186, 'du bare trenger forskyvninger', 13.4); rad(440, 226, 'rask grovsjekk', 15.1); rad(440, 266, 'store modeller, lang regnetid', 16.9);
+      alfa(g, inn(t, 20), ()=>txt(g, 'da: finere mesh', 462, 306, 17, C.or, 'left', 600));
+      alfa(g, inn(t, 21.9), ()=>txt(g, 'og flere elementer over tykkelsen', 462, 332, 17, C.or, 'left', 600));
+      alfa(g, inn(t, 25.6), ()=>merke(g, 'Regel: bruk kvadratiske, med mindre du har en god grunn', 400, 402, C.sv, 20)); },
+  ];
+
   // Hjelperne deles med videoer_dybde2.js og senere filer.
   VD.D = {tag, kam, fl, l3, p3, boks3, kanter3, nett3, kvart, helplate, elem, boyf, rutef, dia, iprofil, BL, RO, ORA};
 
@@ -224,11 +255,13 @@
     S1(35.52, 'Hva tjener du?', 'Hva tjener du? En tynn plate modellert med solid trenger flere elementer over tykkelsen, og modellen blir enorm. Med skall holder det med ett lag.'),
     S1(46.3, 'Hva taper du?', 'Hva taper du? Spenninger på tvers av tykkelsen, og detaljer som sveiser og kontakttrykk. Antakelsen holder bare når tykkelsen er liten mot de andre målene. Et skipsdekk, med tynne plater og store flater, er et typisk skalltilfelle.')],
     oppg:'Hva antar et skallelement, hvorfor må du lese av både Top og Bottom, og når holder ikke antakelsen?', stikk:['Flate i midtplanet, tykkelsen er en egenskap', 'Rett linje gjennom tykkelsen forblir rett: spenningen varierer lineært', 'Membran (lik gjennom tykkelsen) + bøyning (skifter fortegn)', 'Les Top og Bottom. Middle viser bare membrandelen', 'Gevinst: ett lag elementer i stedet for flere solidlag over tykkelsen', 'Tap: spenning på tvers av tykkelsen, sveiser, kontakttrykk. Krever liten tykkelse mot de andre målene', 'Typisk skalltilfelle: et skipsdekk med tynne plater og store flater']});
-  VD.leggTil({id:'d-orden', forelder:'mesh', deler:[0], tittel:'Lineære og kvadratiske elementer, og skjærlåsing', steg:'Dybde', d:59.24, plakat:47.5, scener:orden, seg:[
+  VD.leggTil({id:'d-orden', forelder:'mesh', deler:[0], tittel:'Lineære og kvadratiske elementer, og skjærlåsing', steg:'Dybde', d:110.63, plakat:47.5 + 19.86, scener:[orden[0], orden[1], orden[2], ordenNy[0], skiftO(orden[3], OD), skiftO(orden[4], OD), ordenNy[1]], seg:[
     S1(0, 'Elementet gjetter mellom nodene', 'Et element kjenner bare forskyvningene i nodene sine. Mellom nodene må det gjette, og gjetningen er et polynom.'),
     S1(8.32, 'Lineært element', 'Et lineært element har noder bare i hjørnene. Kantene er rette, og forskyvningen varierer lineært. Da blir tøyningen nesten konstant i hele elementet.'),
     S1(19.76, 'Kvadratisk element', 'Et kvadratisk element har en ekstra node midt på hver kant. Kantene kan krumme, og tøyningen kan variere lineært. Det passer mye bedre der spenningen endrer seg raskt, og i bøyning.'),
-    S1(33.12, 'Skjærlåsing', 'Se hva som skjer i ren bøyning. Det lineære elementet klarer ikke å krumme kantene. I stedet blir det skjevt, og får en skjærtøyning som ikke finnes i virkeligheten. Den tar opp energi, og elementet blir altfor stivt. Det kalles skjærlåsing.'),
-    S1(50.4, 'Kuren og prisen', 'Kuren er kvadratiske elementer, eller flere elementer over tykkelsen. Prisen er flere frihetsgrader og lengre regnetid.')],
-    oppg:'Hva er forskjellen på et lineært og et kvadratisk element, og hva er skjærlåsing?', stikk:['Elementet kjenner bare nodeforskyvningene og interpolerer med et polynom mellom dem', 'Lineært: hjørnenoder, rette kanter, tilnærmet konstant tøyning', 'Kvadratisk: node midt på hver kant, krumme kanter, lineær tøyning', 'Skjærlåsing: lineært element i bøyning får falsk skjærtøyning og blir for stivt', 'Kur: kvadratiske elementer eller flere elementer over tykkelsen', 'Pris: flere frihetsgrader og lengre regnetid']});
+    S1(OA, 'Bilde: buen og linjalene', 'Tenk at du skal tegne en bue med rette streker. Med få streker blir buen kantete. Du trenger mange korte streker for å treffe. Slik er lineære elementer. Kvadratiske elementer er som bøyelige linjaler. Hver bit kan krumme, så du treffer buen med mye færre biter.'),
+    S1(33.12 + OD, 'Skjærlåsing', 'Se hva som skjer i ren bøyning. Det lineære elementet klarer ikke å krumme kantene. I stedet blir det skjevt, og får en skjærtøyning som ikke finnes i virkeligheten. Den tar opp energi, og elementet blir altfor stivt. Det kalles skjærlåsing.'),
+    S1(50.4 + OD, 'Kuren og prisen', 'Kuren er kvadratiske elementer, eller flere elementer over tykkelsen. Prisen er flere frihetsgrader og lengre regnetid.'),
+    S1(OB, 'Når bruker du hva?', 'Så når bruker du hva? Kvadratiske elementer er førstevalget når du skal lese av spenninger, når noe bøyes, og når geometrien er krum, som rundt et hull. Lineære elementer holder når du bare trenger forskyvninger eller en rask grovsjekk, og i store modeller der regnetiden blir for lang. Da må meshet være finere, og tynne deler må ha flere elementer over tykkelsen. En grei regel: bruk kvadratiske, med mindre du har en god grunn til noe annet.')],
+    oppg:'Hva er forskjellen på et lineært og et kvadratisk element, hva er skjærlåsing, og når velger du hver av dem?', stikk:['Elementet kjenner bare nodeforskyvningene og interpolerer med et polynom mellom dem', 'Lineært: hjørnenoder, rette kanter, tilnærmet konstant tøyning', 'Kvadratisk: node midt på hver kant, krumme kanter, lineær tøyning', 'Skjærlåsing: lineært element i bøyning får falsk skjærtøyning og blir for stivt', 'Kur: kvadratiske elementer eller flere elementer over tykkelsen', 'Pris: flere frihetsgrader og lengre regnetid', 'Bilde: en bue tegnet med rette streker trenger mange korte (lineære). Biter som kan krumme treffer med få (kvadratiske)', 'Kvadratiske er førstevalget: spenninger, bøyning og krum geometri (hull, avrundinger)', 'Lineære holder for forskyvninger, grovsjekk og svært store modeller, men krever finere mesh og flere elementer over tykkelsen']});
 })();
