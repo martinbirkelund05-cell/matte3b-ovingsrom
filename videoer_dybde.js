@@ -199,6 +199,31 @@
       alfa(g, inn(t, 55.52), ()=>{ merke(g, 'prisen', 670, 120, C.or, 20); pil(g, 600, 215, 600, 165, C.or, 4); txt(g, 'frihetsgrader', 618, 190, 19, C.sv, 'left'); }); alfa(g, inn(t, 57.6), ()=>{ pil(g, 600, 285, 600, 235, C.or, 4); txt(g, 'regnetid', 618, 260, 19, C.sv, 'left'); }); illustr(g); },
   ];
 
+  // Ny del i d-bjelke (09.12): to måter å bøye seg på (linjal og kortstokk), tommelregel og hva Ansys bruker. Lokal tid fra BA.
+  const BA = 51.78, BD = 35.54, skiftB = (f, d)=>(g, t)=>f(g, t - d);
+  const bjelkeNy = (g, T)=>{ const t = T - BA, a1 = ph(t, 16.1, 16.6), a2 = ph(t, 23.3, 23.8); tag(g, 'Antar');
+    alfa(g, 1 - a1, ()=>{ txt(g, 'en bjelke bøyer seg på to måter', 400, 62, 21, C.sv);
+      alfa(g, inn(t, 4.48), ()=>{ const u = ph(t, 4.6, 6), pts = [], n = 30; for(let i = 0; i <= n; i++){ const q = i/n; pts.push([70 + 280*q, 190 + 46*u*Math.sin(PI*q)]); } sti(g, pts, '#e0a100', 16); sti(g, pts, C.sv, 1.5);
+        for(let i = 1; i < 14; i++){ const q = i/14, x = 70 + 280*q, y = 190 + 46*u*Math.sin(PI*q), sl = 46*u*PI*Math.cos(PI*q)/280, nn = Math.hypot(1, sl); linje(g, x + sl*8/nn, y - 8/nn, x + sl*(i%2 ? 2 : -1)/nn, y - (i%2 ? 2 : -1)/nn, C.sv, 1.5); }
+        merke(g, '1  krumming (bøyning)', 210, 110, C.bl, 18); txt(g, 'som en linjal', 210, 290, 18, C.st, 'center', 500); });
+      alfa(g, inn(t, 6.88), ()=>{ const u = ph(t, 7.2, 8.8), n = 11; for(let i = 0; i < n; i++){ const y = 248 - i*10, dx = 5.5*u*i; rekt(g, 520 + dx, y, 130, 9, i%2 ? '#f4f6f8' : '#ffffff', C.st, 1.5); } pil(g, 470 + 0*u, 144, 512 + 55*u, 144, C.last, 4);
+        merke(g, '2  skyves skjevt (skjær)', 600, 110, C.or, 18); txt(g, 'som en kortstokk', 600, 290, 18, C.st, 'center', 500); });
+      alfa(g, inn(t, 11.12), ()=>{ sti(g, [[60, 320], [60, 332], [360, 332], [360, 320]], C.bl, 2.5); merke(g, 'Euler-Bernoulli: bare krummingen', 210, 358, C.bl, 18); });
+      alfa(g, inn(t, 14.16), ()=>{ sti(g, [[60, 388], [60, 400], [740, 400], [740, 388]], C.or, 2.5); merke(g, 'Timoshenko: begge', 400, 424, C.or, 18); }); });
+    const stolpe = (x, y, w, andel, tid)=>{ rekt(g, x, y, w*(1 - andel), 30, C.bl); const u = ph(t, tid, tid + 1.2); rekt(g, x + w*(1 - andel), y, w*andel*u, 30, C.or); };
+    alfa(g, a1*(1 - a2), ()=>{ txt(g, 'hvor mye av nedbøyningen kommer fra hva?', 400, 62, 20, C.sv);
+      alfa(g, inn(t, 16.48), ()=>{ txt(g, 'lang og slank', 150, 130, 19, C.sv); bjelke(g, 60, 340, 165, 8, 8); boks(g, 60, 170); rulle(g, 340, 170); stolpe(420, 150, 320, 0.03, 17); txt(g, 'nesten bare krumming', 580, 200, 17, C.bl); });
+      alfa(g, inn(t, 19.84), ()=>{ txt(g, 'kort og høy', 150, 262, 19, C.sv); rekt(g, 130, 284, 140, 70, C.lys, C.st, 2.5); boks(g, 140, 354); rulle(g, 260, 354); stolpe(420, 300, 320, 0.42, 21.4); txt(g, 'skjevheten betyr mye', 580, 350, 17, C.or); });
+      rekt(g, 420, 410, 14, 14, C.bl); txt(g, 'krumming', 442, 418, 15, C.st, 'left', 500); rekt(g, 540, 410, 14, 14, C.or); txt(g, 'skjær', 562, 418, 15, C.st, 'left', 500); });
+    alfa(g, a2, ()=>{ txt(g, 'tommelregel', 400, 62, 21, C.sv); const x1 = 150, x2 = 650, y = 150, h = 44;
+      rekt(g, x1, y, x2 - x1, h, C.lys, C.st, 2.5); boks(g, x1 + 10, y + h); rulle(g, x2 - 10, y + h);
+      alfa(g, inn(t, 24.9), ()=>{ linje(g, x1, y - 22, x2, y - 22, C.bl, 2); linje(g, x1, y - 30, x1, y - 14, C.bl, 2); linje(g, x2, y - 30, x2, y - 14, C.bl, 2); txt(g, 'lengde L', 400, y - 38, 18, C.bl); });
+      alfa(g, inn(t, 26.5), ()=>{ linje(g, x2 + 26, y, x2 + 26, y + h, C.or, 2); linje(g, x2 + 18, y, x2 + 34, y, C.or, 2); linje(g, x2 + 18, y + h, x2 + 34, y + h, C.or, 2); txt(g, 'høyde h', x2 + 44, y + h/2, 18, C.or, 'left'); });
+      alfa(g, inn(t, 27.28), ()=>merke(g, 'L større enn 10 · h:  Euler-Bernoulli holder', 400, 268, C.bl, 20));
+      alfa(g, inn(t, 29.04), ()=>txt(g, 'Ansys bruker Timoshenko', 400, 330, 21, C.or));
+      alfa(g, inn(t, 31.2), ()=>merke(g, 'kort bjelke: litt større nedbøyning enn håndformelen', 400, 392, C.sv, 19)); });
+    illustr(g); };
+
   // Nye deler i d-orden (09.12): buen tegnet med rette streker mot bøyelige linjaler, og når man bruker hva. Lokal tid fra OA og OB.
   const OA = 32.68, OD = 19.86, OB = 79.36, skiftO = (f, d)=>(g, t)=>f(g, t - d);
   const bueP = (cx, cy, R, u)=>{ const a = PI*(0.12 + 0.76*u); return [cx - R*Math.cos(a), cy - R*Math.sin(a)]; };
@@ -241,13 +266,14 @@
     S1(43.2, 'Hva taper du?', 'Hva taper du? Alt som ikke er symmetrisk. En skjev last, eller en knekkform som vipper til siden, finnes ikke i en halv modell.'),
     S1(52.9, 'Eksempel: plate med hull', 'Et eksempel er en plate med hull. En kvart modell gir samme spenning ved hullkanten som hele platen.')],
     oppg:'Når kan du bruke symmetri, hvilke randbetingelser setter du i symmetriplanet, og hva kan en symmetrimodell aldri vise?', stikk:['Krever symmetrisk geometri, materiale, opplagre og last', 'I symmetriplanet: forskyvning vinkelrett på planet = 0', 'Skall og bjelke: også rotasjon om aksene i planet = 0', 'Gevinst: færre frihetsgrader, råd til finere mesh. Lasten deles også', 'Tap: usymmetrisk last og usymmetriske knekkformer finnes ikke i modellen', 'Eksempel: en kvart modell av en plate med hull gir samme spenning ved hullkanten som hele platen']});
-  VD.leggTil({id:'d-bjelke', forelder:'element', deler:[1], tittel:'Bjelkeantakelsen: plane tverrsnitt', steg:'Dybde', d:66.01, plakat:22.5, scener:bjelkeD, seg:[
+  VD.leggTil({id:'d-bjelke', forelder:'element', deler:[1], tittel:'Bjelkeantakelsen: plane tverrsnitt', steg:'Dybde', d:101.54, plakat:22.5, scener:[bjelkeD[0], bjelkeD[1], bjelkeD[2], bjelkeD[3], bjelkeNy, skiftB(bjelkeD[4], BD)], seg:[
     S1(0, 'En linje i stedet for en bjelke', 'Et bjelkeelement er bare en linje. For at en linje skal kunne oppføre seg som en hel bjelke, må vi anta noe om tverrsnittet.'),
     S1(9, 'Plane tverrsnitt forblir plane', 'Antakelsen er at plane tverrsnitt forblir plane. Tenk deg skiver på tvers av bjelken. Når bjelken bøyer seg, vipper hver skive, men den holder seg flat. Da varierer tøyningen lineært over høyden, og spenningen blir M delt på W.'),
     S1(27.36, 'Euler-Bernoulli og Timoshenko', 'I Euler-Bernoulli står skivene i tillegg vinkelrett på bjelkeaksen. Det betyr at skjærdeformasjonen er neglisjert. Timoshenko lar skivene vippe litt ekstra, og tar med skjærdeformasjonen.'),
     S1(40.56, 'Slank mot kort bjelke', 'For en lang og slank bjelke er forskjellen nesten null. Men for en kort og høy bjelke gir Euler-Bernoulli for liten nedbøyning, fordi skjæret står for en stor del.'),
-    S1(52.2, 'Hva taper du?', 'Hva taper du med bjelkeelementer? Alt som skjer lokalt: spenninger i knutepunkter, rundt hull og i sveiser. Bjelkemodellen gir snittkreftene. Detaljene må regnes med skall eller solid.')],
-    oppg:'Hva antar et bjelkeelement om tverrsnittet, hva er forskjellen på Euler-Bernoulli og Timoshenko, og hva kan en bjelkemodell ikke vise?', stikk:['Plane tverrsnitt forblir plane: lineær tøyning over høyden, σ = M / W', 'Euler-Bernoulli: tverrsnittet står vinkelrett på aksen, skjærdeformasjon neglisjert', 'Timoshenko: tar med skjærdeformasjon', 'Slank bjelke: nesten ingen forskjell. Kort og høy: Euler-Bernoulli gir for liten nedbøyning', 'Tap: lokale spenninger i knutepunkter, hull og sveiser', 'Bjelkemodellen gir snittkreftene, detaljene regnes med skall eller solid']});
+    S1(BA, 'To måter å bøye seg på', 'Hvorfor blir det slik? En bjelke bøyer seg på to måter. Den krummer seg, som en linjal. Og den skyves skjevt, som en kortstokk du dytter på toppen. Euler-Bernoulli regner bare med krummingen. Timoshenko regner med begge. I en lang bjelke er krummingen nesten alt. I en kort og høy bjelke betyr skjevheten mye. En tommelregel: er lengden mer enn ti ganger høyden, holder Euler-Bernoulli. Ansys bruker Timoshenko, så en kort bjelke får litt større nedbøyning enn håndformelen gir.'),
+    S1(52.2 + BD, 'Hva taper du?', 'Hva taper du med bjelkeelementer? Alt som skjer lokalt: spenninger i knutepunkter, rundt hull og i sveiser. Bjelkemodellen gir snittkreftene. Detaljene må regnes med skall eller solid.')],
+    oppg:'Hva antar et bjelkeelement om tverrsnittet, hva er forskjellen på Euler-Bernoulli og Timoshenko, og hva kan en bjelkemodell ikke vise?', stikk:['Plane tverrsnitt forblir plane: lineær tøyning over høyden, σ = M / W', 'Euler-Bernoulli: tverrsnittet står vinkelrett på aksen, skjærdeformasjon neglisjert', 'Timoshenko: tar med skjærdeformasjon', 'Slank bjelke: nesten ingen forskjell. Kort og høy: Euler-Bernoulli gir for liten nedbøyning', 'To bidrag til nedbøyningen: krumming (som en linjal) og skjær (som en kortstokk som skyves skjevt). E-B har bare det første, Timoshenko begge', 'Tommelregel: L større enn ca. 10 · h, da holder Euler-Bernoulli. Ansys bruker Timoshenko, så korte bjelker får litt større nedbøyning enn håndformelen', 'Tap: lokale spenninger i knutepunkter, hull og sveiser', 'Bjelkemodellen gir snittkreftene, detaljene regnes med skall eller solid']});
   VD.leggTil({id:'d-skall', forelder:'element', deler:[2], tittel:'Skallantakelsen: membran og bøyning', steg:'Dybde', d:62.67, plakat:26.5, scener:skall, seg:[
     S1(0, 'En flate uten tykkelse', 'Et skallelement er en flate uten tykkelse. Tykkelsen er bare et tall du oppgir. Flaten ligger i midtplanet av platen.'),
     S1(9.2, 'Rett linje gjennom tykkelsen', 'Antakelsen ligner på bjelkens: en rett linje gjennom tykkelsen forblir rett. Da kan spenningen bare variere lineært gjennom platen. Den deles i to: membranspenning, som er lik gjennom hele tykkelsen, og bøyespenning, som skifter fortegn fra topp til bunn.'),
