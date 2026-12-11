@@ -302,3 +302,7 @@ Du velger selv hva du gjør rett i planen, i tillegg til den automatiske priorit
 ## Hopp over fordi du kan den (11.12)
 
 Når du går videre fra en oppgave i en økt uten riktig svar, er første valg «Jeg kan den». Da teller oppgaven nøytralt: den tas ut av temaets snitt, regnes ikke som bom, og kommer ikke igjen i øktene eller planen. Svarer du feil på den senere, er den tilbake som vanlig. Valget vises ikke i kontrolltester.
+
+## Like gjøremål for alle, med farge per pensumdel (11.12)
+
+Matteøktene i planen er en fast liste (`oktFast`): den bygges bare fra oppgavebanken og temaenes vekt, ikke fra historikken. Alle får samme økter, titler, varighet og rekkefølge. Det personlige er om økten er gjort (gjennomført, eller alle oppgavene løst eller merket «Jeg kan den») og hvilke dager øktene havner på, som følger studietiden hver enkelt har satt. Økt-siden anbefaler første økt i lista som ikke er gjort. Hvert tema har sin farge på prikken og temanavnet. Kontrolltester ligger ikke lenger som egne gjøremål, men kommer fortsatt først i øktene.
