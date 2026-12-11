@@ -1,4 +1,4 @@
-<title>Studieplattform · Elementmetoden og Matte 3B</title>
+<title>Studieplattform · Matte 3B</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -695,7 +695,7 @@ a.tema{text-decoration:none}.fk-rute{margin-top:8px;min-height:22px}.okt-gjort{d
   <a class="brand" href="#hjem"><span class="mark">∭</span>Studieplattform</a>
   <div id="filebar" class="row" style="gap:6px;margin-left:auto" hidden></div><span id="syncst"></span>
   <nav id="topnav" style="margin-left:0">
-    <a href="#hjem">Hjem</a><a href="#gjoremal">Plan</a><a href="#pugg">Elementmetoden</a><a href="#seforsta">Se og forstå</a><a href="#okt">Matte</a><a href="#mer">Mer</a>
+    <a href="#hjem">Hjem</a><a href="#gjoremal">Plan</a><a href="#okt">Matte</a><a href="#mer">Mer</a>
   </nav>
 </header>
 <div id="oktsek" hidden></div>
@@ -734,26 +734,6 @@ const oppgNokkel = q => { const m = /^(mH\d+)-(\d+)[a-z]?$/.exec(q.id||''); retu
 // Figurer til øvingsoppgavene: Capquiz-eksporten har bare tekst. Disse er tegnet på nytt fra opplysningene i oppgaveteksten (uten løsningshint).
 window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1};
 </script>
-<script src="bank_fem.js?v=0812a"></script>
-<script src="bank_fem_pugg.js?v=0712c"></script>
-<script src="bank_fem_forklaring.js?v=0812a"></script>
-<script src="fem_figurer.js?v=0712a"></script>
-<script src="bank_fem_visuell.js?v=0812a"></script>
-<script src="huskerom.js?v=0812c"></script>
-<script src="huskerom_anim.js?v=0812c"></script>
-<script src="huskerom3d.js?v=0812c"></script>
-<script src="videoer.js?v=0912g"></script>
-<script src="videoer_dybde.js?v=0912g"></script>
-<script src="videoer_dybde2.js?v=0912g"></script>
-<script src="videoer_dybde3.js?v=0912g"></script>
-<script src="videoer_dybde4.js?v=0912g"></script>
-<script src="videoer_dybde5.js?v=0912g"></script>
-<script src="videoer_dybde7.js?v=0912g"></script>
-<script src="seforsta.js?v=0812h"></script>
-<script src="seforsta_mesh.js?v=0812g"></script>
-<script src="seforsta_mer.js?v=0812e"></script>
-<script src="seforsta_ekstra.js?v=0812f"></script>
-<script src="seforsta_flere.js?v=0812g"></script>
 <script src="bank_var.js?v=0112c"></script>
 <script src="vendor/math.js"></script>
 <script>
@@ -1090,14 +1070,9 @@ function route(){
   const setKey = x => /^\d+$/.test(x) ? +x : x;
   if(h==='hjem') renderHjem(main);
   else if(h==='kalender') renderKalender(main);
-  else if(h==='okt-fem'){ location.replace('#pugg'); return; }
+  else if(['okt-fem','fag-fem','pugg','muntlig','huskerom','videoer','seforsta'].includes(h)){ location.replace('#hjem'); return; }   // Elementmetoden er tatt ut (11.12)
   else if(h==='okt' || h==='okt-mek') renderOkt(main);
   else if(h==='diagnose') renderDiagnose(main);
-  else if(h==='muntlig') renderMuntlig(main);
-  else if(h==='pugg') renderFemPugg(main);
-  else if(h==='huskerom') renderHuskerom(main);
-  else if(h==='videoer'){ if(window.Videoer) window.Videoer.render(main); else main.innerHTML = '<div class="card"><p>Videoene er ikke lastet.</p></div>'; }
-  else if(h==='seforsta'){ if(window.SeForsta) window.SeForsta.render(main); else main.innerHTML = '<div class="card"><p>Se og forstå er ikke lastet.</p></div>'; }
   else if(h.startsWith('q-') && QBY[h.slice(2)] && puggbar(QBY[h.slice(2)])){ PUGG = {modus:'bland', tema:'alle', ko:[h.slice(2)], i:0, svar:[], om:{}, start:Date.now(), tittel:null}; location.replace('#pugg'); return; }
   else if(h.startsWith('oving-') && (SETS[h.slice(6)]||{}).fag==='fem'){ const k = h.slice(6), ids = Q.filter(q=>String(q.oving)===k && puggbar(q)).map(q=>q.id); if(ids.length){ PUGG = {modus:'bland', tema:'alle', ko:ids, i:0, svar:[], om:{}, start:Date.now(), tittel:SETS[k].navn.replace(/^Pugg: /,'')}; location.replace('#pugg'); return; } renderOving(main, k); }
   else if(h==='okt-mek' || h==='fag-mek'){ location.replace('#hjem'); return; }
@@ -1138,9 +1113,8 @@ function renderSide(h){
   const a = (href, txt, on, cls) => `<a href="${href}" class="${on?'active':''} ${cls||''}">${txt}</a>`;
   const under = (f, liste) => ctx===f ? liste.map(([href, txt, on])=>a(href, txt, on, 'sub')).join('') : '';
   const iQ = h.startsWith('q-') || h.startsWith('oving-') || h.startsWith('forsok-');
-  s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender') + a('#seforsta','Se og forstå (3D)',h==='seforsta')
+  s.innerHTML = a('#hjem','Hjem',h==='hjem') + a('#gjoremal','Plan',h==='gjoremal') + a('#kalender','Kalender',h==='kalender')
     + `<div class="grp">Fag</div>`
-    + a('#pugg','Elementmetoden',ctx==='fem') + under('fem', [['#pugg','Pugg',h==='pugg'], ['#videoer','Forklaringsvideoer',h==='videoer'], ['#huskerom','Huskerom',h==='huskerom'], ['#fag-fem','Oversikt og ressurser',h==='fag-fem' || iQ], ['#muntlig','Prøvemuntlig',h==='muntlig']])
     + a('#okt','Matte 3B',ctx==='matte') + under('matte', [['#okt','Økt',h==='okt' || h==='diagnose'], ['#oversikt','Oversikt',h==='oversikt' || h==='fag-matte'], ['#ovinger','Øvinger',h==='ovinger' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#ovinger')], ['#eksamen','Eksamenssett',h==='eksamen' || (iQ && oppFor(h.startsWith('q-') ? oppFor(h).slice(1) : h)==='#eksamen')], ['#komp','Kompendium',h==='komp' || h.startsWith('komp-')], ['#python','Python-pugging',h.startsWith('python')]])
     + `<div class="grp">Annet</div>` + a('#notater','Notater og feil',h==='notater') + a('#om','Synk og innstillinger',h==='om') + `<div class="small muted" style="padding:16px 10px 0">Versjon ${APP_VER}</div>`;
 }
@@ -1699,10 +1673,9 @@ function renderEksamen(main){
 function renderOm(main){
   main.innerHTML = `<h1>Synk og innstillinger</h1><div class="card" id="sync"><h2>Synk mellom enheter</h2>${syncPanelHtml()}</div>
   ${window.claude?'':`<div class="card"><h2>Historikkfil (for eksempel i OneDrive)</h2><p class="small" style="margin:0">Bruk «Lagre som …» øverst til høyre og legg fila i OneDrive-mappen. På den andre PC-en velger du «Åpne historikk» og samme fil. I Chrome og Edge lagres endringer til fila fortløpende, og det som er gjort på den andre PC-en flettes inn når du åpner siden. La OneDrive bli ferdig med å synkronisere før du bytter PC.</p></div>`}
-  <div class="card"><h2>Hva tallene betyr</h2><ul class="small" style="margin:0;padding-left:20px"><li><strong>Mestring (prosent)</strong>: siste svar per oppgave (hint teller 70 %), ganget med hvor godt det huskes nå. Tallet synker når det går lang tid uten repetisjon.</li><li><strong>Prøvd</strong>: du har svart på minst én oppgave i temaet.</li><li><strong>Løst selv</strong>: riktig uten hint og uten at fasit var vist.</li><li><strong>Bekreftet</strong>: løst selv på to ulike oppgaver, på to ulike dager.</li><li><strong>Andel av eksamen</strong>: matte = sannsynlighet × poeng fra fire eksamenssett. Elementmetoden = likt per tema.</li><li><strong>I rute</strong>: alt som gjenstår, får plass i planen før eksamen med studietiden du har satt.</li></ul></div>
+  <div class="card"><h2>Hva tallene betyr</h2><ul class="small" style="margin:0;padding-left:20px"><li><strong>Mestring (prosent)</strong>: siste svar per oppgave (hint teller 70 %), ganget med hvor godt det huskes nå. Tallet synker når det går lang tid uten repetisjon.</li><li><strong>Prøvd</strong>: du har svart på minst én oppgave i temaet.</li><li><strong>Løst selv</strong>: riktig uten hint og uten at fasit var vist.</li><li><strong>Bekreftet</strong>: løst selv på to ulike oppgaver, på to ulike dager.</li><li><strong>Andel av eksamen</strong>: sannsynlighet × poeng fra fire eksamenssett.</li><li><strong>I rute</strong>: alt som gjenstår, får plass i planen før eksamen med studietiden du har satt.</li></ul></div>
   <h2 style="margin-top:18px">Om plattformen</h2><div class="card stack">
-  <p><strong>To fag.</strong> Plattformen dekker Elementmetoden (MEPA2314) og Matematikk 3B (IMAA3012). Hjem viser fagkortene og dagens gjøremål. Kalenderen og gjøremålslisten bruker samme plan og samme fullføringsstatus som fagoversiktene: løser du alle feltene i en aktivitet, hukes den av overalt. Ugjorte aktiviteter blir liggende og flyttes til neste dag med ledig kapasitet. Studietiden per dag kan justeres på Hjem og i kalenderen.</p>
-  <p><strong>Elementmetoden.</strong> Spørsmålene er egenlagde og merket med kilde (forelesning og lysbilde eller side). Flashcards kan snus uten at det teller som fasit vist; skriftlige svar kan sammenlignes med modellsvaret når du har skrevet noe selv. Spørsmål du bommer på kommer tilbake i repetisjonen.</p>
+  <p><strong>Ett fag.</strong> Plattformen dekker Matematikk 3B (IMAA3012). Hjem viser fagkortet og dagens gjøremål. Kalenderen og gjøremålslisten bruker samme plan og samme fullføringsstatus som fagoversiktene: løser du alle feltene i en aktivitet, hukes den av overalt. Ugjorte aktiviteter blir liggende og flyttes til neste dag med ledig kapasitet. Studietiden per dag kan justeres på Hjem og i kalenderen.</p>
   <p><strong>For educational purposes only.</strong> Oppgavetekstene er hentet ordrett fra de obligatoriske øvingene og repetisjonsøvingene i IMAx3012 (Capquiz, NTNU høsten 2026) og brukes kun til egen eksamensforberedelse. Hint, forklaringer og pensumsider peker til kompendiet «Forelesningsnotater Matematikk 3B (IMAx3012)», versjon 2. november 2026 (sidene vises som bilder under «Pensum»), og til forelesningsslidene F1–F26.</p>
   <p><strong>Retting.</strong> Svar sammenlignes numerisk med fasit: uttrykk med variabler evalueres i flere punkter, tall sammenlignes innenfor toleransen oppgaven oppgir. Skriv som i Capquiz: <code class="mono">sqrt(2)</code>, <code class="mono">pi/4</code>, <code class="mono">x^2</code> eller <code class="mono">x**2</code>, <code class="mono">[1,2,3]</code>, <code class="mono">theta</code>, <code class="mono">rho</code>, <code class="mono">phi</code>, <code class="mono">exp(x)</code>, <code class="mono">log(x)</code> for naturlig logaritme. Enter i et felt er det samme som «Sjekk».</p>
   <p><strong>Historikk.</strong> Hvert svar lagres med tidspunkt, riktig/feil, modus (øving, prøve, fri), om hint var brukt og om fasit var vist før svaret. Et felt der fasit ble vist før svar registreres som «fasit vist» og teller aldri som riktig – det kommer tilbake i «Dagens økt» til du klarer det uten fasit. Svar med hint teller 70 %. Mestring per felt er vektet over de tre siste svarene (50/30/20 %); tema-mestring er snittet over oppgavene du har prøvd pluss loggede eksamensoppgaver. Repetisjon forfaller etter 1, 3, 7, 14 og 30 dager for hvert riktige svar på rad.</p>
@@ -1799,13 +1772,11 @@ const FAG = {
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
   matte:{ key:'matte',kode:'IMAA3012', navn:'Matematikk 3B',     kort:'Matte',          canvas:'IMAT3012/IMAG3012/IMAA3012',     sem:'IMAA3012-26H', exam:'2026-12-17', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig skoleeksamen i Inspera med formelark og Python.', farge:'#8a6d1d' },
 };
-const FAG_ORDER = ['fem','matte'];
+const FAG_ORDER = ['matte'];
 // Andre frister fra Canvas «Kommende hendelser» (kandidatnummer er utelatt med vilje)
 const EVENTS = [
-  { date:'2026-11-26', fag:'fem',  tekst:'MEPA2314 Elementmetoden: innlevering mappe kl. 12:00 (Inspera)', type:'frist' },
   { date:'2026-12-01', fag:null,   tekst:'SKID2303 Studiepoenggivende praksis: innlevering kl. 12:00 (Inspera)', type:'frist' },
   { date:'2026-12-07', fag:null,   tekst:'SKID2300 Skipsdesign V – Prosjektering: innlevering kl. 12:00 (Inspera)', type:'frist' },
-  { date:'2026-12-11', fag:'fem',  tekst:'Eksamen MEPA2314 Elementmetoden, muntlig', type:'eksamen' },
   { date:'2026-12-17', fag:'matte',tekst:'Eksamen IMAA3012 Matematikk 3B kl. 09:00 (4 t)', type:'eksamen' },
 ];
 const BM = window.BANK_MEK || {questions:[],topics:{},sets:{},intros:{},exams:[],res:{}};
@@ -1841,32 +1812,7 @@ function matteGoal(it){
 const ACTS = [];
 (function buildActs(){
   const mq = (id, nrs) => nrs.map(n=>'m'+id+'-'+n);
-  const FEM = [
-    {id:'fem-mangler', type:'manual', min:15, pri:1, t:'Last ned forelesningene som mangler i eksporten (skall, solid, kontakt, beregningsprosedyre, kvalitetskontroll) fra SharePoint', g:'Mål: alt pensummateriale samlet før muntlig-treningen.', link:'#fag-fem'},
-    {id:'fem-fast', type:'set', set:'fFast', min:40, pri:1, t:'Øv på «Fasthetslære og dimensjoneringskriterier» (12 spørsmål)', g:'Mål: alle spørsmålene besvart; bom havner i repetisjonen.'},
-    {id:'fem-bjelke', type:'set', set:'fBjelke', min:35, pri:1, t:'Øv på «Bjelkeelementet» (9 spørsmål)', g:'Mål: kunne forklare noder, frihetsgrader, systemlinje og knutepunkt uten notater.'},
-    {id:'fem-rand', type:'set', set:'fRand', min:30, pri:1, t:'Øv på «Laster og randbetingelser» (7 spørsmål)', g:'Mål: kunne forklare singulær stivhetsmatrise og ledd.'},
-    {id:'fem-mesh', type:'set', set:'fMesh', min:45, pri:1, t:'Øv på «Mesh-konvergens og kvalitetskontroll» (14 spørsmål)', g:'Mål: beskrive en konvergensstudie og sjekklisten.'},
-    {id:'fem-prosj', type:'set', set:'fProsj', min:25, pri:1, t:'Øv på «Prosjektet: lekter med A-ramme» (5 spørsmål)', g:'Mål: kunne knytte teorien til ditt eget prosjekt.'},
-    {id:'fem-rep', type:'set', set:'fRep', min:20, pri:2, t:'Øv på «Repetisjon: statikk og opplagre» (6 spørsmål)', g:'Mål: likevekt og opplagertyper sitter.'},
-    {id:'fem-pres', type:'manual', min:120, pri:1, earliest:'2026-12-05', t:'Lag en 5-minutters muntlig presentasjon av prosjektet (problem, modell, randbetingelser, mesh, resultater, konklusjon)', g:'Mål: presentasjonen holdt høyt én gang med tidtaker.', link:'#q-fProsj-5'},
-    {id:'fem-bom', type:'manual', min:30, pri:2, earliest:'2026-12-07', t:'Repeter Elementmetoden-spørsmålene du bommet på', g:'Mål: alle kort med «Kunne det ikke» gjennomgått på nytt.', link:'#fag-fem'},
-    {id:'fem-prove', type:'manual', min:90, pri:1, earliest:'2026-12-08', t:'Prøvemuntlig: forklar 10 tilfeldige spørsmål høyt, 2–3 minutter per spørsmål', g:'Mål: svar med definisjon, skisse, når/hvorfor og eksempel fra prosjektet.', link:'#muntlig'},
-    {id:'fem-siste', type:'manual', min:60, pri:1, earliest:'2026-12-10', due:'2026-12-10', t:'Siste gjennomgang: presentasjonen og de svakeste spørsmålene', g:'Mål: rolig kveld før muntlig.', link:'#fag-fem'},
-    // Tillegg 07.12: forelesningene fra SharePoint og spørsmålsarket (verktoy/fem_tillegg.py). Lagt til sist, så rekkefølgen over er uendret.
-    {id:'fem-ark', type:'set', set:'fArk', min:40, pri:1, t:'Øv på «Spørsmålsarket: slik spør faglærer på muntlig» (40 flashcards)', g:'Mål: kunne svare kort og høyt på hvert stikkord fra faglærers gjennomgang.'},
-    {id:'fem-pros', type:'set', set:'fPros', min:40, pri:1, t:'Øv på «Beregningsprosedyre og muntlig eksamen» (14 spørsmål)', g:'Mål: prosedyren i rekkefølge: problemformulering, modell, diskretisering, postprosessering, verifikasjon.'},
-    {id:'fem-aramme', type:'set', set:'fARamme', min:50, pri:1, t:'Øv på «Semesteroppgaven: A-ramme» (14 spørsmål)', g:'Mål: kraftgang i begge posisjoner, dimensjonerende last og kontroll. Det spørres om ramma, ikke om egen rapport.'},
-    {id:'fem-oblig', type:'set', set:'fOblig', min:30, pri:1, t:'Øv på «Øvingene» (9 spørsmål)', g:'Mål: for hver øving: hva gjorde vi, hva var spørsmålene, og hva var vi ute etter.'},
-    {id:'fem-bj2', type:'set', set:'fBjelke2', min:40, pri:1, t:'Øv på «Bjelkeelementer del 2 og oppsummering» (13 spørsmål)', g:'Mål: [F] = [K] × [r], Euler-Bernoulli mot Timoshenko, laster og randbetingelser.'},
-    {id:'fem-skall', type:'set', set:'fSkall', min:25, pri:1, t:'Øv på «Skallelementer» (9 spørsmål)', g:'Mål: bruksområde, svakheter, elementkvalitet og kontakter.'},
-    {id:'fem-solid', type:'set', set:'fSolid', min:25, pri:1, t:'Øv på «Solidelementer og kontakter» (8 spørsmål)', g:'Mål: tre frihetsgrader, shear locking og kobling mot skall.'},
-    {id:'fem-post', type:'set', set:'fPost', min:25, pri:1, t:'Øv på «Postprosessering» (8 spørsmål)', g:'Mål: Gausspunkter, averaged og unaveraged, og linearisering av singulariteter.'},
-    {id:'fem-dok', type:'set', set:'fDok', min:15, pri:2, t:'Øv på «Dokumentasjon og kvalitetskontroll» (6 spørsmål)', g:'Mål: innholdet i en strukturdesignrapport og de tre formene for kontroll.'},
-    {id:'fem-forst', type:'set', set:'fForst', min:45, pri:1, t:'Øv på «Forståelse og sammenheng» (32 kort)', g:'Mål: forklare hvorfor, hva det brukes til og hvordan temaene henger sammen, ikke bare hva begrepene betyr.'},
-  ];
   const push = (fag, list) => list.forEach((a,k)=>ACTS.push(Object.assign({fag, order:k, due:a.due||lastStudy(fag)}, a)));
-  push('fem', FEM);
   let k = 0;
   PLAN.forEach(w=>w.items.forEach(it=>{
     const sp = MATTE_SPECIAL[it.id] || {};
@@ -3961,7 +3907,6 @@ function renderMer(main){
   const G = t => `<div class="grp" style="margin:14px 2px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">${t}</div>`;
   main.innerHTML = `<h1>Mer</h1><div class="mer">
     ${L('#kalender','Kalender','planen dag for dag')}
-    ${G('Elementmetoden')}${L('#pugg','Pugg','flashcards, flervalg og innskriving')}${L('#videoer','Forklaringsvideoer','seks korte animasjoner med tale')}${L('#huskerom','Huskerom','pensum plassert i seks rom')}${L('#seforsta','Se og forstå','3D-modeller med mesh, deformasjon og spenning')}${L('#fag-fem','Oversikt og ressurser','')}${L('#muntlig','Prøvemuntlig','')}
     ${G('Matte 3B')}${L('#okt','Økt','')}${L('#oversikt','Oversikt','pensum og eksamensmønstre')}${L('#ovinger','Øvinger','')}${L('#eksamen','Eksamenssett','')}${L('#komp','Kompendium','')}${L('#python','Python-pugging','')}
     ${G('Annet')}${L('#notater','Notater og feil','')}${L('#om','Synk og innstillinger','historikkfil og synk')}</div><p class="small muted" style="margin-top:14px">Versjon ${APP_VER}</p>`;
 }

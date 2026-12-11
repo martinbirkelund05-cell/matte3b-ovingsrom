@@ -249,3 +249,14 @@ Fire nye 3D-modeller (`seforsta_flere.js`), så siden nå har 18, og ett nytt st
 - **Averaged, unaveraged og elementsnitt** (Resultatkontroll, Løsning): samme resultat vist på tre måter, regnet med elementløseren. I kontrollpunktet gir 8 × 2 elementer 54,1 / 51,2 / 22,3 MPa, og 32 × 8 gir 56,5 / 55,5 / 47,7 MPa, mot 56,3 for hånd.
 - **Lastpåføring: fordelt mot én node** (Laster og randbetingelser): regnet med elementløseren. Spenningen i lastnoden er 11, 22 og 44 MPa for tre mesh når lasten står i én node, mens spenningen midt på bjelken er den samme uansett.
 - **Plate med hull**, nytt steg: stolper rundt hullkanten viser 1 − 2·cos 2θ, med 3σ på tvers av lasten og −σ i lastretningen.
+
+## Elementmetoden tatt ut (11.12)
+
+Muntlig eksamen i Elementmetoden er ferdig, og faget er tatt ut av plattformen, på samme måte som Mekanikk 1 ble tatt ut 07.12. Nå er det bare Matte 3B igjen.
+
+- Fjernet fra siden: faget i menyen, på Hjem, i planen og kalenderen, Pugg, Prøvemuntlig, Forklaringsvideoer, Huskerom og «Se og forstå».
+- Slettet: `bank_fem*.js`, `fem_figurer.js`, `huskerom*.js`, `videoer*.js`, `seforsta*.js`, mappene `fem/` og `lyd/`, `vendor/three.min.js` og `verktoy/fem_*`.
+- Gamle lenker som `#pugg` og `#seforsta` går til Hjem.
+- Historikk fra Elementmetoden som ligger i nettleseren eller i en historikkfil, røres ikke. Den brukes bare ikke lenger.
+- Koden for Pugg, Prøvemuntlig og Huskerom står fortsatt i `index.html`, men kan ikke nås. Avsnittene over som beskriver Elementmetoden, gjelder ikke lenger.
+- Alt ligger i git-historikken og kan hentes tilbake fra commiten før denne.
