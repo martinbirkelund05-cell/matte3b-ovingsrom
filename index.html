@@ -443,6 +443,28 @@ details.fsec[open]>summary::before{transform:rotate(90deg)}
 .mprev .mx{display:block;text-align:center;font-size:17px;overflow-x:auto}
 .mprev .err{font-size:13px;color:var(--bad)}
 
+/* ---------- Python-maler i øktene ---------- */
+.pm-strip{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-left:3px solid #8f3fbf;border-radius:var(--r)}
+.pm-strip .pm-s-t{flex:1;min-width:0}
+.pm-panel{margin:0 0 12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.pm-panel[hidden]{display:none}
+.pm-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.pm-ark{margin:0 0 8px;line-height:1.9}
+pre.pm-code{white-space:pre;line-height:2}
+.pm-in{font:13px var(--mono);padding:1px 4px;border:1px solid var(--line);border-bottom:2px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--fg);min-width:3ch}
+.pm-in.ok{border-color:var(--good);background:var(--good-soft)}.pm-in.bad{border-color:var(--bad);background:var(--bad-soft)}.pm-in.vist{border-color:var(--warn);background:var(--warn-soft)}
+.pm-fri{width:100%;box-sizing:border-box;font:13px/1.55 var(--mono)}
+.pm-fb{margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--bg)}.pm-fb.ok{background:var(--good-soft)}.pm-fb.bad{background:var(--bad-soft)}.pm-fb[hidden]{display:none}
+.pm-ok{background:var(--good-soft)}.pm-bad{background:var(--bad-soft)}
+.pm-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.pm-par-k{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px dashed var(--line);border-radius:6px;min-height:60px}
+.pm-li{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 8px;cursor:pointer;color:var(--fg);font-size:13px;overflow-x:auto;white-space:pre}
+.pm-li:hover{border-color:var(--accent)}.pm-li.valgt{background:var(--accent-soft)}
+.pm-liste{display:flex;flex-direction:column}
+.pm-rad{display:flex;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.pm-rad:hover{background:var(--bg)}.pm-rt{flex:1;font-weight:500}
+.pm-niva{display:inline-flex;gap:3px}.pm-niva i{width:9px;height:9px;border-radius:2px;background:var(--grey-soft)}.pm-niva i.on{background:#8f3fbf}
+@media (max-width:640px){.pm-strip{flex-wrap:wrap}.pm-rad{flex-wrap:wrap}}
 /* ---------- Python-pugging ---------- */
 :root{--py-s3:#2e7d32;--py-s2:#8bc78e;--py-s1:#e6a817;--py-s0:var(--grey-soft)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--py-s3:#6fbf73;--py-s2:#3c7a40;--py-s1:#b8861c}}
@@ -1080,6 +1102,7 @@ function route(){
   else if(h==='python') renderPython(main);
   else if(h==='python-oppg') renderPoOversikt(main);
   else if(/^python-oppg-[\w-]+$/.test(h)) renderPoOppg(main, h.slice(12));
+  else if(/^python-mal-\w+$/.test(h)) renderPmSide(main, h.slice(11));
   else if(/^python-[\w-]+$/.test(h)) renderPugg(main, h.slice(7));
   else if(h==='oversikt' || h==='fag-matte') renderFag(main, 'matte');
   else if(h==='gjoremal') renderGjoremal(main);
@@ -1552,6 +1575,7 @@ function renderFree(main, qid){
   </div>${navBlockHtml(qs, idx, hist, '', `<a class="fin" href="#oving-${q.oving}">Start et forsøk …</a><div class="small muted" style="margin-top:6px">Fargene viser historikken din.</div>`)}</div>`;
   bindAnswers(main, null);
   attachHelp(main, q, ctx);
+  pmMount(main, q);
   main.querySelectorAll('.qnbutton').forEach(a=>a.onclick=e=>{ e.preventDefault(); location.hash = '#q-' + a.dataset.q; });
   oktBindBar(main, q);
 }
@@ -1741,6 +1765,7 @@ function titleFor(h){
   if(h==='python') return 'Python-pugging';
   if(h==='python-oppg') return 'Fra oppgave til kode';
   if(h.startsWith('python-oppg-')) return 'Oppgave til kode: '+h.slice(12);
+  if(h.startsWith('python-mal-')){ const m = PM_BY[h.slice(11)]; return m ? 'Python-mal: '+m.t : 'Python-mal'; }
   if(h.startsWith('python-')){ const sn = (window.__py&&window.__py.PY_BY[h.slice(7)]); return sn ? 'Pugg: '+sn.t : 'Python-pugging'; }
   h = h.replace(/^#/,'');
   if(h==='hjem'||h==='') return 'Hjem'; if(h==='kalender') return 'Kalender'; if(h==='gjoremal-matte') return 'Ukeplan (matte)';
@@ -1766,7 +1791,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '09.12 kl. 14.15';
+const APP_VER = '11.12 kl. 10.45';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -3287,6 +3312,7 @@ function renderPython(main){
   <div class="row between"><h1>Python-pugging</h1><span class="pill" style="background:${FAG.matte.farge}22;color:${FAG.matte.farge}">Eksamen ${fmtD(FAG.matte.exam)} · ${daysTo(FAG.matte.exam)} dager</span></div>
   ${pyTabs('py')}
   <a class="pokort" href="#python-oppg"><div><strong>Fra oppgave til kode</strong><div class="small muted">Lær å kjenne igjen hva en eksamensoppgave spør om, finn malen på formelarket og sett opp koden. ${PO_OPPG.length} ekte oppgaver.</div></div><span class="btn primary">Øv</span></a>
+  <div style="margin-top:14px">${pmOversiktHtml()}</div>
   <p class="small muted" style="margin:14px 0 14px">12 snarveier sortert etter pugge-verdi. Merkelappen under hvert kort viser hvor mye av koden som står på formelarket du får på eksamen. Trykk på et kort for å pugge.</p>
   <div class="pygrid">${cards.map(s=>{ const sm = pyDeckSummary(s);
     return `<a class="pykort" href="#python-${s.id}">
@@ -3304,6 +3330,279 @@ function renderPython(main){
   bindFolds(main);
 }
 function mdCode(t){ return esc(t).replace(/\b(sp\.\w+|np\.\w+(?:\.\w+)?|dblquad|tplquad|subs)\b/g,'<code>$1</code>'); }
+
+// =====================================================================
+// Python-maler i øktene (Matte 3B, 11.12)
+// Hver mal er et lite, kjørbart Python-program bygd på formelarkpython.py og
+// kontrollert i Python (svaret står i kommentaren). ⟦n:svar¦alternativ⟧ markerer et hull:
+// n = 1 skjules først (det som ikke står på formelarket og er lettest å glemme), så 2 og 3.
+// Nivå 1–3 skjuler hull med n ≤ nivået, nivå 4 er hele malen fra minnet.
+// Grunnlag: utfasede løste eksempler (Renkl og Atkinson), cloze-kort (Anki), Parsons-oppgaver
+// som hjelp ved behov (Hou, Ericson og Wang 2023), og repetisjon i sammenhengen der det brukes
+// (Duolingo og Codecademy: repeter det du holder på å glemme, midt i øvingen).
+// =====================================================================
+const PM = [
+ {id:'int2', t:'Dobbeltintegral, areal og tyngdepunkt', snar:'int',
+  naar:'Område mellom kurver, areal, masse eller tyngdepunkt: la sp.integrate gjøre integrasjonen.',
+  ark:'sp.integrate med én parentes (variabel, nedre, øvre) per integral, skrevet i to steg.',
+  pugg:'At innerste integral står først, og at x̄ er ∬x dA delt på arealet.',
+  code:`⟦3:import sympy as sp⟧
+x, y = ⟦3:sp.symbols("x y")¦sp.symbols("x,y")⟧
+# Område: x**2 <= y <= sqrt(x), 0 <= x <= 1  (Mai26 oppg. 2)
+A    = ⟦1:sp.integrate⟧(1, ⟦1:(y, x**2, sp.sqrt(x))⟧, ⟦2:(x, 0, 1)⟧)
+xbar = sp.integrate(⟦1:x⟧, (y, x**2, sp.sqrt(x)), (x, 0, 1)) ⟦2:/ A¦/A⟧
+print(A, xbar)   # 1/3 og 9/20`},
+ {id:'polar', t:'Polarkoordinater med Jacobi r', snar:'int',
+  naar:'Disk, sirkel eller x² + y² i integranden: bytt til r og theta, og gang med r.',
+  ark:'Koordinatbyttet står i A.3 i formelarket (PDF). sp.integrate står i Python-arket.',
+  pugg:'Jacobi r, positive=True og vinkelen 2*sp.pi.',
+  code:`import sympy as sp
+r, theta = sp.symbols("r theta", ⟦3:positive=True⟧)
+# Volum under z = 4 - x**2 - y**2 over disken x**2 + y**2 <= 4
+V = sp.integrate((4 - r**2)⟦1:*r⟧, ⟦2:(r, 0, 2)⟧, (theta, 0, ⟦1:2*sp.pi⟧))
+print(V)   # 8*pi`},
+ {id:'kule', t:'Trippelintegral i kule og sylinder', snar:'int',
+  naar:'Kule, kjegle eller sylinder: bytt koordinater og husk Jacobi.',
+  ark:'Kule- og sylinderkoordinatene står i A.3 i formelarket (PDF). Jacobi står ikke i Python-arket.',
+  pugg:'rho**2*sp.sin(phi) i kule, r i sylinder, og at phi går fra 0 til pi.',
+  code:`import sympy as sp
+rho, phi, theta, r, z = sp.symbols("rho phi theta r z", positive=True)
+# Volum av kula med radius 2
+V = sp.integrate(⟦1:rho**2*sp.sin(phi)¦sp.sin(phi)*rho**2⟧, (rho, 0, 2), ⟦1:(phi, 0, sp.pi)⟧, ⟦2:(theta, 0, 2*sp.pi)⟧)
+print(V)   # 32*pi/3
+# Sylinder med radius 2 og høyde 3
+V = sp.integrate(⟦2:r⟧, ⟦3:(z, 0, 3)⟧, (r, 0, 2), (theta, 0, 2*sp.pi))
+print(V)   # 12*pi`},
+ {id:'sci', t:'dblquad og tplquad', snar:'sci',
+  naar:'Kreves ved navn i langsvaret. Funksjonen tar innerste variabel først, grensene kommer ytterst først.',
+  ark:'Hele malen for dblquad og tplquad står i Python-arket.',
+  pugg:'Rekkefølgen lambda y, x og lambda z, y, x, og at de indre grensene er funksjoner.',
+  code:`from scipy.integrate import ⟦3:dblquad, tplquad¦tplquad, dblquad⟧
+# x*y over 0 <= y <= x, 0 <= x <= 1
+I = dblquad(lambda ⟦1:y, x⟧: x*y, 0, 1, ⟦2:lambda x: 0⟧, lambda x: x)
+print(I)   # (0.125, feilestimat)
+# x*y*z over 0 <= z <= x + y, 0 <= y <= x, 0 <= x <= 1
+I = tplquad(lambda ⟦1:z, y, x⟧: x*y*z, 0, 1, lambda x: 0, lambda x: x,
+            ⟦1:lambda x, y⟧: 0, lambda x, y: x + y)
+print(I)   # (0.11806, feilestimat) = 17/144`},
+ {id:'pde', t:'Sjekk PDE-løsning og finn f i Poisson', snar:'pde',
+  naar:'«Hvilken funksjon løser likningen»: sett inn og se om resten blir 0.',
+  ark:'sp.diff og sp.simplify står i Python-arket.',
+  pugg:'sp.diff(u, x, 2) for andrederivert, og at hele likningen flyttes til én side.',
+  code:`import sympy as sp
+x, y, t = sp.symbols("x y t")
+u = sp.exp(-36*t)*sp.sin(3*x)
+print(⟦2:sp.simplify⟧(⟦1:sp.diff(u, t)⟧ - 4*⟦1:sp.diff(u, x, 2)¦sp.diff(u, x, x)⟧))   # 0: u løser u_t = 4 u_xx
+u = sp.exp(x**2 - 3*y**2)
+f = sp.factor(sp.diff(u, x, 2) ⟦2:+ sp.diff(u, y, 2)¦+sp.diff(u, y, 2)⟧)
+print(f)   # f i Poisson u_xx + u_yy = f`},
+ {id:'felt', t:'Divergens og curl', snar:'vek',
+  naar:'Flervalg om vektorfelt: regn div og curl rett ut i stedet for å huske identiteter.',
+  ark:'Bare regnereglene står i formelarket (A.6). Definisjonene og sp.Matrix må sitte.',
+  pugg:'F[0], F[1], F[2] og den sykliske rekkefølgen i curl.',
+  code:`import sympy as sp
+x, y, z = sp.symbols("x y z")
+F = ⟦2:sp.Matrix⟧([y*z, x*z, x*y])
+div  = sp.diff(⟦1:F[0], x⟧) + sp.diff(F[1], y) + sp.diff(⟦2:F[2], z⟧)
+curl = sp.Matrix([sp.diff(⟦1:F[2], y⟧) - sp.diff(⟦1:F[1], z⟧),
+                  sp.diff(F[0], z) - sp.diff(F[2], x),
+                  sp.diff(⟦3:F[1], x⟧) - sp.diff(⟦3:F[0], y⟧)])
+print(div, curl.T)   # 0 og [0, 0, 0]`},
+ {id:'potens', t:'Sjekk et potensial', snar:'vek',
+  naar:'«Er φ et potensial for F»: gradienten minus F skal bli nullvektoren.',
+  ark:'sp.diff og sp.simplify står i Python-arket. Gradienten må sitte.',
+  pugg:'grad = sp.Matrix med de tre partiellderiverte, og grad − F.',
+  code:`import sympy as sp
+x, y, z = sp.symbols("x y z")
+F = sp.Matrix([y*z, x*z, x*y])
+phi = x*y*z
+grad = ⟦2:sp.Matrix⟧([⟦1:sp.diff(phi, x)⟧, sp.diff(phi, y), ⟦3:sp.diff(phi, z)⟧])
+print(sp.simplify(⟦1:grad - F¦F - grad⟧).T)   # [0, 0, 0]: phi er et potensial`},
+ {id:'flate', t:'Flate: normalvektor og areal', snar:'flate',
+  naar:'Overflate r(u, v): Python tar kryssproduktet og lengden, så slipper du regnefeil.',
+  ark:'dS = ‖r_u × r_v‖ du dv står i A.5 i formelarket (PDF). sp.Matrix, .cross og .norm står ikke i Python-arket.',
+  pugg:'r.diff(u).cross(r.diff(v)) og N.norm().',
+  code:`import sympy as sp
+u, v = sp.symbols("u v", positive=True)
+r = sp.Matrix([sp.cos(u)*v, sp.sin(u)*v, v**2/2])
+N = ⟦1:r.diff(u)⟧.⟦1:cross⟧(⟦2:r.diff(v)⟧)
+A = sp.integrate(sp.simplify(⟦1:N.norm()⟧), (v, sp.sqrt(3), 2*sp.sqrt(2)), ⟦3:(u, 0, sp.pi)⟧)
+print(A)   # 19*pi/3  (Ord25 oppg. 11)`},
+ {id:'fluks', t:'Fluks gjennom en flate', snar:'flate',
+  naar:'Fluks: samme oppsett som arealet, men bytt N.norm() med F.dot(N).',
+  ark:'Fluksintegralet og Gauss står i A.5 og A.7 i formelarket (PDF). sp.Matrix og .dot står ikke i Python-arket.',
+  pugg:'F skrevet med r[0], r[1], r[2], og F.dot(N).',
+  code:`import sympy as sp
+u, v = sp.symbols("u v")
+r = sp.Matrix([2*sp.cos(u), 2*sp.sin(u), v])   # sylinderen x**2 + y**2 = 4
+N = r.diff(u).cross(r.diff(v))
+F = sp.Matrix([⟦1:r[0]⟧, ⟦1:r[1]⟧, 0])   # F = (x, y, 0) langs flaten
+Phi = sp.integrate(⟦1:F.dot(N)⟧, ⟦2:(v, 0, 3)⟧, (u, 0, 2*sp.pi))
+print(Phi)   # 24*pi  (Gauss: div F = 2, volum 12*pi)`},
+ {id:'linje', t:'Linjeintegral og arbeid', snar:'linje',
+  naar:'∫ F · dr langs en kurve: sett r(t) inn i F, ta prikkproduktet med r′(t) og integrer.',
+  ark:'Parametriseringene står i A.4 i formelarket (PDF). sp.Matrix og .dot står ikke i Python-arket.',
+  pugg:'F med x og y byttet med r[0] og r[1], og F.dot(r.diff(t)).',
+  code:`import sympy as sp
+t = sp.symbols("t")
+r = sp.Matrix([2*sp.cos(t), 2*sp.sin(t)])
+F = sp.Matrix([⟦1:r[1]⟧, ⟦1:-r[0]⟧])   # F = (y, -x) langs kurven
+W = sp.integrate(⟦1:F.dot(r.diff(t))⟧, ⟦2:(t, 0, 2*sp.pi)⟧)
+print(W)   # -8*pi  (Ord25 oppg. 8)`},
+ {id:'kurve', t:'Kurvelengde', snar:'kurve',
+  naar:'Buelengde: integrer lengden av r′(t).',
+  ark:'Buelengden står i formelarket (PDF). .norm står ikke i Python-arket.',
+  pugg:'r.diff(t).norm() og real=True på t.',
+  code:`import sympy as sp
+t = sp.symbols("t", ⟦3:real=True⟧)
+r = sp.Matrix([3*sp.sin(t), 4*t, 3*sp.cos(t)])
+L = sp.integrate(sp.simplify(⟦1:r.diff(t).norm()⟧), ⟦2:(t, 0, 2*sp.pi)⟧)
+print(L)   # 10*pi`},
+ {id:'varme', t:'Varmelikningskode: steg og stabilitet', snar:'varme',
+  naar:'Minste N som gir stabil eksplisitt løsning: la Python telle.',
+  ark:'Ingenting av dette står i Python-arket. Stabilitetskravet står i kompendiet.',
+  pugg:'dx = L/(m + 1), dt = T/(N − 1) og kravet c²·dt/dx² < 1/2.',
+  code:`L, T, c2 = 2, 5, 0.04   # lengde, sluttid og c**2
+m = 20                  # indre punkter i x
+dx = ⟦1:L/(m + 1)¦L/(m+1)⟧
+N = 2
+while c2*⟦1:(T/(N - 1))¦T/(N - 1)¦(T/(N-1))¦T/(N-1)⟧/dx**2 >= ⟦2:0.5¦1/2⟧:
+    N = N + 1
+print(N)   # 46  (Ord25 oppg. 12b)`},
+];
+const PM_BY = {}; PM.forEach(m=>PM_BY[m.id]=m);
+// Økt-tema → maler (den som trenger repetisjon mest vises)
+const PM_TEMA = {pyint:['sci','int2'], dobbel:['int2'], polar:['polar'], trippel:['kule'], pde:['pde'], felt:['felt'], potens:['potens'],
+  stokes:['felt','linje'], flate:['flate'], fluks:['fluks','flate'], arbeid:['linje'], kurve:['kurve'], kode:['varme']};
+const PM_NIVA = ['', 'Fyll inn nøkkelordene', 'Fyll inn mer', 'Fyll inn nesten alt', 'Skriv hele malen fra minnet'];
+const PM_RE = /⟦(\d):([^⟧]*)⟧/g;
+const PM_HOUR = 36e5, PM_DAG = 864e5;
+
+// ---- Hull og fasit ----
+function pmFull(m){ return m.code.replace(PM_RE, (_, p, a)=>a.split('¦')[0]); }
+function pmNorm(s){ return String(s).replace(/\s+/g,'').replace(/'/g,'"'); }
+function pmLineNorm(s){ return pmNorm(s.replace(/#.*$/,'')); }
+// Setninger: linjer som hører sammen (åpen parentes) slås sammen før de sammenlignes
+function pmSetn(tekst){ const g = []; let cur = null, d = 0;
+  tekst.split('\n').forEach((l, i)=>{ const n = pmLineNorm(l); if(!n && !cur){ g.push({i:[i], n:''}); return; }
+    if(!cur) cur = {i:[], n:''}; cur.i.push(i); cur.n += n; for(const ch of n){ if('([{'.includes(ch)) d++; if(')]}'.includes(ch)) d--; }
+    if(d<=0){ g.push(cur); cur = null; d = 0; } });
+  if(cur) g.push(cur);
+  g.forEach(x=>{ const m = x.n.match(/^(from[\w.]+import)(.+)$/); if(m) x.n = m[1] + m[2].split(',').sort().join(','); });
+  return g; }
+function pmBlanks(m, lv){ const out = []; let k = 0; m.code.replace(PM_RE, (_, p, a)=>{ if(+p<=lv) out.push({k:k, a:a.split('¦')}); k++; return ''; }); return out; }
+
+// ---- Tilstand (samlingen «pugg», nøkkel mal-<id>, flettes og synkes som resten) ----
+function pmState(id){ const d = (STATE.pugg||{})['mal-'+id]; return Object.assign({lv:1, due:0, ivl:0, n:0, ok:0, last:0}, d||{}); }
+function pmPut(id, s){ STATE.pugg = STATE.pugg || {}; STATE.pugg['mal-'+id] = s; saveDoc('pugg', 'mal-'+id, s); }
+function pmCap(){ return Math.max(10*PM_HOUR, (PY_EXAM - Date.now())/2); }
+function pmResult(id, ok, hjelp){
+  const s = pmState(id), now = Date.now(), tidlig = s.n && s.due > now; s.n++; s.last = now;
+  // Intervallet vokser bare når malen var forfalt. Øver du før det, går nivået opp, men intervallet står.
+  if(ok && !hjelp){ s.ok++; s.ivl = Math.min(pmCap(), Math.max(10*PM_HOUR, tidlig ? (s.ivl||0) : (s.ivl||0)*2.5)); s.due = now + s.ivl; if(s.lv<4) s.lv++; }
+  else if(ok){ s.due = now + 10*60e3; }
+  else { s.ivl = 0; s.due = now + 10*60e3; if(hjelp) s.lv = Math.max(1, s.lv-1); }
+  pmPut(id, s); return s; }
+function pmNar(s){ if(!s.n) return 'ikke øvd ennå'; const d = s.due - Date.now(); if(d<=0) return 'klar for repetisjon';
+  return 'neste repetisjon ' + (d<90*60e3 ? `om ${Math.max(1, Math.round(d/60e3))} min` : d<1.5*PM_DAG ? `om ${Math.round(d/PM_HOUR)} t` : `om ${Math.round(d/PM_DAG)} dager`); }
+function pmVelg(ids){ const now = Date.now(); return ids.map(id=>PM_BY[id]).filter(Boolean).sort((a,b)=>{ const A = pmState(a.id), B = pmState(b.id);
+  const ka = A.n ? (A.due<=now ? 0 : 2) : 1, kb = B.n ? (B.due<=now ? 0 : 2) : 1; return ka-kb || A.lv-B.lv || A.due-B.due; })[0] || null; }
+function pmForQ(q){ if(typeof oktTypeOf!=='function' || (q.fag||'matte')!=='matte') return null; const t = oktTypeOf(q); return t && PM_TEMA[t] ? pmVelg(PM_TEMA[t]) : null; }
+
+// ---- Visning ----
+function pmCodeHtml(m, lv){
+  let k = 0;
+  return m.code.split('\n').map(line=>{
+    let out = '', i = 0; PM_RE.lastIndex = 0; let r;
+    while((r = PM_RE.exec(line))){ out += pyHi(line.slice(i, r.index)); const a = r[2].split('¦')[0];
+      out += +r[1]<=lv ? `<input class="pm-in" data-k="${k}" size="${Math.max(3, a.length+1)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Hull ${k+1}">` : pyHi(a);
+      k++; i = r.index + r[0].length; }
+    return out + pyHi(line.slice(i)); }).join('\n'); }
+function pmStripHtml(m){ const s = pmState(m.id);
+  return `<div class="pm-strip" data-pm="${m.id}"><span class="py-ic">Py</span><div class="pm-s-t"><strong>Python-malen for dette:</strong> ${esc(m.t)} <span class="small muted">· nivå ${s.lv} av 4 · ${pmNar(s)}</span><div class="small muted">${esc(m.naar)}</div></div><button class="btn small ${s.n && s.due<=Date.now() ? 'primary' : 'sec'} pm-open">Øv på malen</button></div><div class="pm-panel" hidden></div>`; }
+function pmPanel(el, m, opt){
+  opt = opt || {}; const s = pmState(m.id), lv = opt.lv || s.lv, fri = lv>=4;
+  let hjelp = false, forsok = 0;
+  el.innerHTML = `<div class="pm-h"><strong>Nivå ${lv} av 4: ${PM_NIVA[lv]}</strong><span class="small muted">${fri ? 'Skriv koden slik du ville gjort på eksamen. Kommentarene trenger du ikke.' : 'Skriv det som mangler. Mellomrom spiller ingen rolle.'}</span></div>
+    <p class="small pm-ark"><span class="pill pv-good">På arket</span> ${esc(m.ark)}<br><span class="pill pv-warn">Må sitte</span> ${esc(m.pugg)}</p>
+    ${fri ? `<textarea class="py-inp pm-fri" rows="${m.code.split('\n').length+1}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Malen fra minnet"></textarea>` : `<pre class="pycode pm-code">${pmCodeHtml(m, lv)}</pre>`}
+    <div class="row pm-knapper" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn small primary pm-sjekk">Sjekk</button>${fri?'':'<button class="btn small ghost pm-parsons">For vanskelig? Sett linjene i rekkefølge</button>'}<button class="btn small ghost pm-vis">Vis svaret</button>${opt.side?'':'<button class="btn small ghost pm-lukk">Lukk</button>'}</div>
+    <div class="pm-fb small" hidden></div>`;
+  const fb = (cls, html) => { const f = el.querySelector('.pm-fb'); f.hidden = false; f.className = 'pm-fb small '+cls; f.innerHTML = html; };
+  const ferdig = (ok, tekst) => { const s2 = pmResult(m.id, ok, hjelp); el.querySelectorAll('.pm-sjekk,.pm-parsons,.pm-vis').forEach(b=>b.disabled = true);
+    fb(ok && !hjelp ? 'ok' : ok ? '' : 'bad', `${tekst} <strong>Nivå ${s2.lv} av 4</strong>, ${pmNar(s2)}.${s2.lv>lv?' Neste gang skjules mer.':''}${opt.side?'':' Fortsett med oppgaven.'}`);
+    if(opt.onDone) opt.onDone(s2); };
+  const lukk = el.querySelector('.pm-lukk'); if(lukk) lukk.onclick = ()=>{ el.hidden = true; if(opt.onClose) opt.onClose(); };
+  if(fri){
+    const ta = el.querySelector('.pm-fri'); setTimeout(()=>ta.focus(), 0);
+    const full = pmFull(m), G = pmSetn(full).filter(x=>x.n), modell = G.map(x=>x.n);
+    el.querySelector('.pm-sjekk').onclick = ()=>{
+      const du = new Set(pmSetn(ta.value).map(x=>x.n).filter(Boolean)), mangler = modell.filter(l=>!du.has(l)), farge = {};
+      G.forEach(x=>x.i.forEach(i=>farge[i] = du.has(x.n) ? 'pm-ok' : 'pm-bad'));
+      const vis = `<pre class="pycode" style="margin-top:8px">${full.split('\n').map((l, i)=>farge[i] ? `<span class="${farge[i]}">${pyHi(l)}</span>` : pyHi(l)).join('\n')}</pre>`;
+      if(!mangler.length) return ferdig(true, '<strong>Alt sitter.</strong>');
+      el.querySelector('.pm-sjekk').disabled = true;
+      fb('', `${modell.length-mangler.length} av ${modell.length} kodelinjer er like malen (grønn). Det som står i rødt er skrevet annerledes eller mangler. Er de riktige, bare skrevet på en annen måte?${vis}<div class="row" style="gap:8px;margin-top:8px"><button class="btn small sec pm-likevel">Ja, riktig</button><button class="btn small sec pm-nei">Nei, jeg bommet</button></div>`);
+      el.querySelector('.pm-likevel').onclick = ()=>ferdig(true, 'Registrert som riktig.');
+      el.querySelector('.pm-nei').onclick = ()=>{ hjelp = true; ferdig(false, 'Malen kommer igjen om 10 minutter, ett nivå lettere.'); }; };
+    el.querySelector('.pm-vis').onclick = ()=>{ hjelp = true; ta.value = pmFull(m); ferdig(false, 'Les malen og skriv den av for deg selv én gang.'); };
+    return; }
+  const ins = [...el.querySelectorAll('.pm-in')], fasit = pmBlanks(m, lv);
+  if(ins[0]) setTimeout(()=>ins[0].focus(), 0);
+  ins.forEach((x, i)=>x.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); if(ins[i+1]) ins[i+1].focus(); else el.querySelector('.pm-sjekk').click(); } }));
+  el.querySelector('.pm-sjekk').onclick = ()=>{
+    if(ins.some(x=>!x.disabled && !x.value.trim())){ fb('', 'Fyll inn alle hullene først. Står du fast, trykk «Vis svaret».'); return; }
+    forsok++; let feil = 0;
+    ins.forEach((x, i)=>{ const ok = fasit[i].a.some(a=>pmNorm(a)===pmNorm(x.value)); x.classList.toggle('ok', ok); x.classList.toggle('bad', !ok); if(!ok) feil++; else x.disabled = true; });
+    if(!feil){ if(forsok>1) hjelp = true; return ferdig(true, forsok===1 ? '<strong>Riktig på første forsøk.</strong>' : '<strong>Riktig nå.</strong> Første forsøk hadde feil, så nivået står stille og malen kommer igjen om 10 minutter.'); }
+    if(forsok===1) fb('bad', `${feil} av ${ins.length} hull stemmer ikke (rødt). Prøv igjen, eller trykk «Vis svaret».`);
+    else fb('bad', `Fortsatt ${feil} feil. Trykk «Vis svaret» og les malen én gang.`); };
+  el.querySelector('.pm-vis').onclick = ()=>{ hjelp = true; ins.forEach((x, i)=>{ x.value = fasit[i].a[0]; x.disabled = true; x.classList.remove('bad'); x.classList.add('vist'); }); ferdig(false, 'Les malen én gang til.'); };
+  el.querySelector('.pm-parsons').onclick = ()=>pmParsons(el, m, opt);
+}
+// Parsons: linjene stokket, klikk dem i riktig rekkefølge (hjelp ved behov, flytter ikke nivået opp)
+function pmParsons(el, m, opt){
+  const linjer = pmFull(m).split('\n').filter(l=>l.trim()), stokk = linjer.map((l, i)=>({l, i})).sort(()=>Math.random()-0.5);
+  const valgt = [];
+  const tegn = () => {
+    el.innerHTML = `<div class="pm-h"><strong>Sett linjene i rekkefølge</strong><span class="small muted">Klikk linjene i den rekkefølgen de skal stå. Klikk en valgt linje for å ta den ut igjen.</span></div>
+      <div class="pm-par"><div class="pm-par-k"><div class="small muted">Linjer</div>${stokk.filter(x=>!valgt.includes(x)).map(x=>`<button class="pm-li" data-i="${x.i}"><code>${pyHi(x.l)}</code></button>`).join('')}</div>
+      <div class="pm-par-k"><div class="small muted">Programmet ditt</div>${valgt.map(x=>`<button class="pm-li valgt" data-i="${x.i}"><code>${pyHi(x.l)}</code></button>`).join('')||'<p class="small muted">Tomt</p>'}</div></div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn small primary pm-psjekk" ${valgt.length===linjer.length?'':'disabled'}>Sjekk rekkefølgen</button><button class="btn small ghost pm-tilbake">Tilbake til hullene</button></div><div class="pm-fb small" hidden></div>`;
+    el.querySelectorAll('.pm-li').forEach(b=>b.onclick = ()=>{ const x = stokk.find(y=>y.i===+b.dataset.i), j = valgt.indexOf(x); if(j>=0) valgt.splice(j, 1); else valgt.push(x); tegn(); });
+    el.querySelector('.pm-tilbake').onclick = ()=>pmPanel(el, m, opt);
+    el.querySelector('.pm-psjekk').onclick = ()=>{ const f = el.querySelector('.pm-fb'); f.hidden = false;
+      const ok = valgt.every((x, i)=>pmLineNorm(x.l)===pmLineNorm(linjer[i]) || x.l===linjer[i]);
+      if(!ok){ const i = valgt.findIndex((x, k)=>x.l!==linjer[k]); f.className = 'pm-fb small bad'; f.innerHTML = `Linje ${i+1} står feil. Klikk den ut og prøv igjen.`; return; }
+      const s2 = pmResult(m.id, true, true); f.className = 'pm-fb small'; f.innerHTML = `<strong>Riktig rekkefølge.</strong> Det var med hjelp, så nivået står på ${s2.lv}. Malen kommer igjen ${pmNar(s2).replace('neste repetisjon ','')}, da med hull.`;
+      el.querySelector('.pm-psjekk').disabled = true; if(opt.onDone) opt.onDone(s2); }; };
+  tegn(); }
+
+// Kalles fra oppgavesiden (renderFree). Vises ikke i kontrolltest, diagnose eller prøvemodus.
+function pmMount(main, q){
+  const m = pmForQ(q); if(!m) return;
+  const cur = iFag('matte', ()=>oktState().cur); if(cur && cur.q===q.id && (cur.kontroll || cur.diag)) return;
+  const que = main.querySelector('.que'); if(!que) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = pmStripHtml(m); const strip = tmp.children[0], panel = tmp.children[1];
+  que.insertAdjacentElement('beforebegin', strip); strip.insertAdjacentElement('afterend', panel);
+  const oppdater = () => { const s = pmState(m.id), t = strip.querySelector('.pm-s-t .muted'); if(t) t.textContent = `· nivå ${s.lv} av 4 · ${pmNar(s)}`; };
+  strip.querySelector('.pm-open').onclick = ()=>{ if(!panel.hidden){ panel.hidden = true; return; } panel.hidden = false; pmPanel(panel, m, {onDone:oppdater}); };
+}
+// Oversikt på Python-pugging-siden
+function pmOversiktHtml(){
+  const rad = m => { const s = pmState(m.id); return `<a class="pm-rad" href="#python-mal-${m.id}"><span class="pm-niva" title="Nivå ${s.lv} av 4">${[1,2,3,4].map(n=>`<i class="${n<=s.lv?'on':''}"></i>`).join('')}</span><span class="pm-rt">${esc(m.t)}</span><span class="small muted">nivå ${s.lv} · ${pmNar(s)}</span></a>`; };
+  const klar = PM.filter(m=>{ const s = pmState(m.id); return s.n && s.due<=Date.now(); }).length;
+  return `<div class="card"><div class="row between" style="align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">Maler i øktene</h2><span class="small muted">${klar ? klar+' klar for repetisjon' : 'ingen forfalt nå'}</span></div>
+    <p class="small" style="margin:6px 0 10px">Når du løser en oppgave i en økt, vises Python-malen for temaet over oppgaven. Første gang fyller du inn noen få nøkkelord. Hver gang du får alt riktig på første forsøk, skjules mer, til du skriver hele malen fra minnet (nivå 4). Bommer du, kommer den igjen om 10 minutter.</p>
+    <div class="pm-liste">${PM.map(rad).join('')}</div></div>`; }
+function renderPmSide(main, id){
+  const m = PM_BY[id]; if(!m){ location.replace('#python'); return; }
+  main.innerHTML = `<div class="row small muted" style="margin-bottom:6px"><a href="#oversikt">Matte 3B</a> › <a href="#python">Python-pugging</a> › Mal</div>
+    <h1>${esc(m.t)}</h1><p class="lead">${esc(m.naar)}</p><div class="card pm-panel pm-side"></div>
+    <div class="row" style="gap:8px;margin-top:10px"><a class="btn sec" href="#python">Alle malene</a>${PY_BY[m.snar]?`<a class="btn ghost" href="#python-${m.snar}">Flere kort: ${esc(PY_BY[m.snar].t)}</a>`:''}</div>`;
+  pmPanel(main.querySelector('.pm-side'), m, {side:true});
+}
+
 
 // ---- Visning: øvingen ----
 function renderPugg(main, id){

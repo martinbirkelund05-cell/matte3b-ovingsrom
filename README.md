@@ -260,3 +260,17 @@ Muntlig eksamen i Elementmetoden er ferdig, og faget er tatt ut av plattformen, 
 - Historikk fra Elementmetoden som ligger i nettleseren eller i en historikkfil, røres ikke. Den brukes bare ikke lenger.
 - Koden for Pugg, Prøvemuntlig og Huskerom står fortsatt i `index.html`, men kan ikke nås. Avsnittene over som beskriver Elementmetoden, gjelder ikke lenger.
 - Alt ligger i git-historikken og kan hentes tilbake fra commiten før denne.
+
+## Python-maler i matteøktene (11.12)
+
+Når du løser en matteoppgave, står Python-malen for temaet i en stripe over oppgaven («Python-malen for dette»). Trykk «Øv på malen» for å fylle den inn der og da, som et hint mens du jobber med oppgaven. Malene finnes også samlet under Python-pugging → «Maler i øktene» (`#python-mal-<id>`).
+
+- **12 maler** (`PM` i `index.html`): dobbeltintegral og tyngdepunkt, polar, kule og sylinder, dblquad og tplquad, PDE og Poisson, divergens og curl, potensial, flate og areal, fluks, linjeintegral, kurvelengde og varmelikningskode. Hver mal er et kjørbart program bygd på `formelarkpython.py`. Alle er kjørt i Python (sympy og scipy), og svaret står i kommentaren: 9/20 (Mai26 2), 19π/3 (Ord25 11), −8π (Ord25 8) og N = 46 (Ord25 12b) er de samme som i løsningsforslagene.
+- **Hvilken mal:** økttemaet til oppgaven (`PM_TEMA`). Har temaet to maler, vises den som er forfalt eller på lavest nivå.
+- **Fire nivåer (utfasing):** 1 = fyll inn nøkkelordene, 2 = fyll inn mer, 3 = fyll inn nesten alt, 4 = skriv hele malen fra minnet. Hull markeres `⟦n:svar¦alternativ⟧`. Det som ikke står på formelarket og er lettest å glemme (Jacobi, rekkefølgen i lambda, `.cross`, `.dot`), skjules først.
+- **Hver mal viser** hva som står på arket og hva som må sitte.
+- **Repetisjon:** alt riktig på første forsøk gir neste nivå og lengre tid til neste repetisjon (10 t, så ×2,5, aldri lenger enn halve tiden til eksamen). Intervallet vokser bare når malen var forfalt. Feil eller «Vis svaret» gir ny runde om 10 minutter, og «Vis svaret» tar ett nivå ned. Tilstanden lagres i samlingen `pugg` som `mal-<id>`, så den synkes og flettes som resten av historikken.
+- **For vanskelig?** «Sett linjene i rekkefølge» (Parsons-oppgave) er hjelp ved behov. Den flytter ikke nivået opp.
+- **Nivå 4** sammenligner kodelinje for kodelinje (linjer i samme parentes slås sammen, rekkefølgen i en import spiller ingen rolle). Er noe skrevet annerledes, men riktig, velger du «Ja, riktig».
+- Stripen vises ikke i kontrolltester, diagnosen eller prøvemodus.
+- **Grunnlag:** utfasede løste eksempler (Renkl og Atkinson), cloze-kort som i Anki, Parsons-oppgaver som hjelp ved behov (Hou, Ericson og Wang 2023: høyere effektivitet i øvingen og like god læring), og repetisjon midt i øvingen av det du holder på å glemme (Duolingo og Codecademy).
