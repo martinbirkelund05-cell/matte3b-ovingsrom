@@ -298,3 +298,7 @@ Du velger selv hva du gjør rett i planen, i tillegg til den automatiske priorit
 - 383 deloppgaver har kode: øving 2 til 6, repetisjonsøving 2 til 5, variantsettene (flate, Gauss, PDE-flervalg, varmelikningskode, blandet drill) og de tre prøveeksamenene. Nye typer: parametrisk flate, kurvelengde, linjeintegral, potensial, Green, Stokes og PDE ved innsetting.
 - De korte eksamensoppgavene og variantsettene får koden bygd fra oppgaveteksten (`pyqAuto` i `verktoy/pyq.js`). `node verktoy/pyq_bygg.js` kjører alle programmene og limer bare inn når hver utskrift stemmer med fasiten.
 - Uten Python-valg: øving 1 (forkunnskaper), rene kodeoppgaver, mengdetrening, utledninger og oppsettfelt der svaret er en grense.
+
+## Hopp over fordi du kan den (11.12)
+
+Når du går videre fra en oppgave i en økt uten riktig svar, er første valg «Jeg kan den». Da teller oppgaven nøytralt: den tas ut av temaets snitt, regnes ikke som bom, og kommer ikke igjen i øktene eller planen. Svarer du feil på den senere, er den tilbake som vanlig. Valget vises ikke i kontrolltester.
