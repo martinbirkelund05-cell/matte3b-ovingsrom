@@ -275,13 +275,12 @@ Når du løser en matteoppgave, står Python-malen for temaet i en stripe over o
 - Stripen vises ikke i kontrolltester, diagnosen eller prøvemodus.
 - **Grunnlag:** utfasede løste eksempler (Renkl og Atkinson), cloze-kort som i Anki, Parsons-oppgaver som hjelp ved behov (Hou, Ericson og Wang 2023: høyere effektivitet i øvingen og like god læring), og repetisjon midt i øvingen av det du holder på å glemme (Duolingo og Codecademy).
 
-## Velg selv og ta igjen (11.12)
+## Gjør og gjør igjen rett fra planen (11.12)
 
-Du kan nå velge selv hva du gjør, i tillegg til den automatiske prioriteringen, og ta ting du har gjort én gang til. Når to jobber sammen, kan begge velge det samme. Hver får resultatet i sin egen historikk, og ingenting synkes mellom brukerne.
+Du velger selv hva du gjør rett i planen, i tillegg til den automatiske prioriteringen, og du kan gjøre ferdige ting om igjen. Når to jobber sammen, trykker begge «Gjør» på det samme gjøremålet. Hver får resultatet i sin egen historikk, og ingenting synkes mellom brukerne.
 
-- **Gjøremål i planen:** klikker du en matteøkt i Plan eller på Hjem, startes akkurat den økten, ikke bare den som er anbefalt (`#okt-plan-<id>` → `oktStartListe`).
-- **Øktløpet:** hver økt har en «Start»-knapp. Dagens ferdige økter har «Ta igjen».
-- **Velg oppgaver selv** (kortet på Økt-siden): velg tema og kryss av oppgavene du vil ta, også de du har løst. Hurtigvalg: alle, de som ikke er løst, eller ingen. «Ta igjen en tidligere økt» viser de siste 12 øktene. De settes sammen fra øktloggen, så også økter fra før i dag er med.
-- **Når du tar noe igjen,** tas kladden i svarfeltene bort, så du starter med tomme felt. Historikken og de tidligere svarene i den beholdes.
+- **«Gjør»** står på hvert gjøremål i Plan, på Hjem og i kalenderen. For en matteøkt starter akkurat den økten, ikke bare den som er anbefalt (`oktStartListe`). Øktløpet på Økt-siden har den samme knappen.
+- **«Gjør igjen»** står på ferdige økter og oppgavesett under «Fullført» i Plan, og på dagens ferdige økter i Øktløpet. Ferdige økter hentes fra `ferdig` (med oppgavelista `qs`) og fra øktloggen (`planIgjen`), så også eldre økter er med (de siste 20).
+- **Når du gjør noe igjen,** tas kladden i svarfeltene bort, så du starter med tomme felt. Historikken og de tidligere svarene i den beholdes.
 - **Har du en økt i gang,** spør siden før den legger den bort. Velger du den samme økten, fortsetter du der du var.
-- Avsluttede økter lagrer nå oppgavelista i `ferdig` (feltet `qs`), så de kan tas igjen.
+- Det egne kortet «Velg oppgaver selv» på Økt-siden, som kom tidligere samme dag, er tatt bort igjen. Planen gjør den samme jobben.
