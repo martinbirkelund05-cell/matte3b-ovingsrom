@@ -443,6 +443,13 @@ details.fsec[open]>summary::before{transform:rotate(90deg)}
 .mprev .mx{display:block;text-align:center;font-size:17px;overflow-x:auto}
 .mprev .err{font-size:13px;color:var(--bad)}
 
+/* ---------- Velg oppgaver selv ---------- */
+.vs-liste{display:flex;flex-direction:column;margin-top:8px;max-height:420px;overflow-y:auto;border-top:1px solid var(--line)}
+.vs-r{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.vs-r:hover{background:var(--bg)}.vs-r input{width:18px;height:18px;flex:none}
+.vs-t{flex:1;min-width:0}
+.ol-m .btn.small{margin-left:6px;padding:2px 8px;min-height:0}
+@media (max-width:640px){.vs-r{flex-wrap:wrap;column-gap:10px;row-gap:4px}.vs-t{flex:1 1 calc(100% - 50px)}.vs-r .pill{margin-left:28px}}
 /* ---------- Python-maler i øktene ---------- */
 .pm-strip{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-left:3px solid #8f3fbf;border-radius:var(--r)}
 .pm-strip .pm-s-t{flex:1;min-width:0}
@@ -1094,6 +1101,7 @@ function route(){
   else if(h==='kalender') renderKalender(main);
   else if(['okt-fem','fag-fem','pugg','muntlig','huskerom','videoer','seforsta'].includes(h)){ location.replace('#hjem'); return; }   // Elementmetoden er tatt ut (11.12)
   else if(h==='okt' || h==='okt-mek') renderOkt(main);
+  else if(h.startsWith('okt-plan-')){ if(!ACTBY[h.slice(9)]) engineActs(); const a = ACTBY[h.slice(9)]; location.replace(oktHash(a ? a.fag : 'matte')); if(a) setTimeout(()=>startAct(a), 0); return; }
   else if(h==='diagnose') renderDiagnose(main);
   else if(h.startsWith('q-') && QBY[h.slice(2)] && puggbar(QBY[h.slice(2)])){ PUGG = {modus:'bland', tema:'alle', ko:[h.slice(2)], i:0, svar:[], om:{}, start:Date.now(), tittel:null}; location.replace('#pugg'); return; }
   else if(h.startsWith('oving-') && (SETS[h.slice(6)]||{}).fag==='fem'){ const k = h.slice(6), ids = Q.filter(q=>String(q.oving)===k && puggbar(q)).map(q=>q.id); if(ids.length){ PUGG = {modus:'bland', tema:'alle', ko:ids, i:0, svar:[], om:{}, start:Date.now(), tittel:SETS[k].navn.replace(/^Pugg: /,'')}; location.replace('#pugg'); return; } renderOving(main, k); }
@@ -1791,7 +1799,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '11.12 kl. 10.45';
+const APP_VER = '11.12 kl. 11.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2593,14 +2601,14 @@ function oktLopHtml(G, s){
   const cur = s.cur && s.sesjon ? s.sesjon : null, t = todayStr();
   const ferdig = (s.ferdig||[]).filter(x=>x.d===t);
   let forste = true;
-  const rad = (g, o) => { const na = forste; forste = false; const iGang = na && cur;
-    return `<div class="ol-r ${na?'na':''}"><span class="ol-s">${na?'▶':'○'}</span><span class="ol-t">${esc(o.tittel)}</span><span class="ol-m">${iGang ? oktDelTekst(s) : 'ca. '+fmtT(o.min)}</span></div>`; };
+  const rad = (g, o) => { const na = forste; forste = false; const iGang = na && cur, gi = G.indexOf(g), oi = g.okter.indexOf(o);
+    return `<div class="ol-r ${na?'na':''}"><span class="ol-s">${na?'▶':'○'}</span><span class="ol-t">${esc(o.tittel)}</span><span class="ol-m">${iGang ? oktDelTekst(s) : 'ca. '+fmtT(o.min)}${iGang?'':` <button class="btn small ghost" data-lopstart="${gi}:${oi}" title="Start akkurat denne økten">Start</button>`}</span></div>`; };
   const grp = g => { const mg = g.due ? levMangel(g) : 0;
     return `<div class="ol-g"><div class="ol-gh"><strong>${esc(g.tittel)}</strong><span class="small muted">${esc(g.under)}</span>${mg?`<span class="pill warn">Mangler ca. ${fmtMin(mg)} før fristen</span>`:''}</div>
       ${g.okter.map(o=>rad(g, o)).join('')}${g.ekstra?`<div class="ol-r"><span class="ol-s">○</span><span class="ol-t">${esc(g.ekstra.tekst)}</span><span class="ol-m"><button class="btn small ghost" data-levert="${esc(g.ekstra.act)}">Merk som levert</button></span></div>`:''}</div>`; };
   const med = G.filter(g=>g.okter.length || g.ekstra), topp = med.slice(0,2), resten = med.slice(2), nRest = resten.reduce((a,g)=>a+g.okter.length,0);
   return `<div class="card" id="okt-lop"><div class="row between" style="align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">Øktløpet</h2><span class="small muted">${med.reduce((a,g)=>a+g.okter.length,0)} økter igjen · ${fmtT(med.reduce((a,g)=>a+g.okter.reduce((b,o)=>b+o.min,0),0))}</span></div>
-    ${ferdig.map(x=>`<div class="ol-r gjort"><span class="ol-s">✓</span><span class="ol-t">${esc(x.tittel)}</span><span class="ol-m">${fmtT(x.min)}</span></div>`).join('')}
+    ${ferdig.map(x=>`<div class="ol-r gjort"><span class="ol-s">✓</span><span class="ol-t">${esc(x.tittel)}</span><span class="ol-m">${fmtT(x.min)}${x.qs&&x.qs.length?` <button class="btn small ghost" data-igjen="${esc(x.qs.join(','))}" data-tittel="${esc(x.tittel)}" title="Gjør den samme økten en gang til">Ta igjen</button>`:''}</span></div>`).join('')}
     ${topp.map(grp).join('')}
     ${resten.length?`<details class="ol-rest" data-fold="ol-rest"><summary>Resten av planen (${nRest} økter)</summary>${resten.map(grp).join('')}</details>`:''}</div>`;
 }
@@ -2644,6 +2652,7 @@ function renderOkt(main){
   ${G.length?oktLopHtml(G, s):''}
   <div class="okt-line"><div class="small">${status}</div></div>
   ${iGang?'':oktVelgHtml(st, s)}
+  ${erM?'<div id="okt-selv-slot"></div>':''}
   ${oktPensumHtml(st, s)}
   ${nDue && !s.cur && !natt ? `<div class="card okt-feilk"><div><strong>Tren på feilene mine</strong><div class="small muted">${nDue} ${nDue===1?'oppgave':'oppgaver'} du bommet på, så fasit på, eller er i ferd med å glemme · ca. ${fmtT(dueMin)}</div></div><button class="btn sec" id="okt-feil">Start</button></div>` : ''}
   ${OKT_FAG==='fem'?'<div class="card okt-feilk"><div><strong>Prøvemuntlig</strong><div class="small muted">10 spørsmål: forklar høyt i 2 minutter, og sammenlign med vurderingspunktene</div></div><a class="btn sec" href="#muntlig">Start</a></div>':''}
@@ -2667,6 +2676,9 @@ function renderOkt(main){
   main.querySelectorAll('[data-fokus]').forEach(x=>x.onclick = async ()=>{ const s2 = oktState(); s2.fokus = x.dataset.fokus; if(!iGang){ s2.cur = null; s2.sesjon = null; } await oktSave(s2); PLAN_CACHE = null; route(); window.scrollTo({top:0, behavior:'smooth'}); });
   main.querySelectorAll('[data-levert]').forEach(x=>x.onclick = async ()=>{ if(!confirm('Har du levert øvingen i Capquiz?')) return; await saveDoc('todos', x.dataset.levert, {done:true, ts:Date.now()}); PLAN_CACHE = null; route(); });
   const fk = $('#okt-forklart'); if(fk) fk.onclick = async ()=>{ const s2 = oktState(); s2.forklart = Object.assign({}, s2.forklart, {[fkT]: todayStr()}); await oktSave(s2); route(); };
+  main.querySelectorAll('[data-lopstart]').forEach(x=>x.onclick = ()=>{ const [gi, oi] = x.dataset.lopstart.split(':').map(Number), g = G[gi], o = g && g.okter[oi]; if(o) oktStartListe(OKT_FAG, o.qs.map(q=>q.id), o.tittel, g.tittel+' · '+g.under); });
+  main.querySelectorAll('[data-igjen]').forEach(x=>x.onclick = ()=>oktStartListe(OKT_FAG, x.dataset.igjen.split(','), x.dataset.tittel, 'Tatt igjen'));
+  const slot = main.querySelector('#okt-selv-slot'); if(slot) velgSelvTegn(slot);
 }
 // Kalles fra oppgavesiden når oppgaven er en del av en økt
 // Tydelig linje over oppgaven i en økt: hvor oppgaven er fra, hvilket tema, hvor mye temaet teller, og egen score i temaet
@@ -4065,7 +4077,7 @@ function engineActs(){
     const s = oktState(), G = oktLop(s, oktStats(s), {plan:true}), alle = G.flatMap(g=>g.okter.map(o=>({g, o}))), n = alle.length, manuelle = ACTS.filter(a=>a.fag===f).length || 1;
     alle.forEach(({g, o}, k)=>out.push({id:`okt-${f}-${g.id}-${k}`, fag:f, type:'okt', min:Math.max(10, Math.round(o.min/5)*5), pri: g.hard || k < Math.ceil(n*0.7) ? 1 : 2,
       order: g.hard ? -20+k : f==='matte' ? k : -0.5 + k*manuelle/Math.max(n,1)*0.6, due: g.due || lastStudy(f), hard:!!g.hard, lev:g.lev||null, qids:o.qs.map(q=>q.id),
-      t:`${FAG[f].kort}-økt: ${o.tittel}`, g:`Bidrar til: ${g.tittel} · ${g.under}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, link:oktHash(f)}));
+      t:`${FAG[f].kort}-økt: ${o.tittel}`, g:`Bidrar til: ${g.tittel} · ${g.under}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel+' · '+g.under, link:`#okt-plan-okt-${f}-${g.id}-${k}`}));
     const st2 = oktStats(s); st2.forEach(x=>{ const k = oktKontroll(s, x.t.id); if(!k || !k.neste) return; const d = ktDag(k.neste); if(d <= t || d > lastStudy(f)) return; const q = kontrollQ(s, x.t.id); if(!q) return;
       out.push({id:`kt-${f}-${x.t.id}`, fag:f, type:'okt', kontroll:true, min:Math.max(10, Math.round(qEst0(q)*oktFakt(s)/5)*5), pri:1, order:-3, earliest:d, due:lastStudy(f), t:`${FAG[f].kort}-økt: Kontrolltest ${x.t.navn}`, g: ktTekst(k) + ' En annen oppgave i samme tema, uten hint og fasit.', link:oktHash(f)}); });
   }); });
@@ -4133,8 +4145,58 @@ async function oktStartNa(utenDiagnose, f){
   s.pauset = false; s.cur = {q:nx.q.id, type:(nx.okt.kt||{})[nx.q.id] || oktTypeOf(nx.q), start:Date.now(), kontroll:(nx.okt.kt||{})[nx.q.id]||null}; await oktSave(s); await saveDoc('settings','oktmeta', {aktiv:s.fag}); location.hash = '#q-'+nx.q.id;
 }
 const oktHash = f => { f = f || OKT_FAG; return f==='matte' ? '#okt' : '#okt-'+f; };
+// ---------- Velg selv: start en bestemt økt, også med oppgaver du har gjort før (11.12) ----------
+// Økten er en fast liste med oppgaver. Ferdige oppgaver kan tas igjen: tidligere kladd i svarfeltene tas bort, historikken beholdes.
+async function oktStartListe(f, qids, tittel, mal){
+  f = f || 'matte'; OKT_FAG = f;
+  const s = oktState(), qs = [...new Set(qids)].map(id=>QBY[id]).filter(Boolean); if(!qs.length) return;
+  if(s.cur && s.sesjon && !s.cur.diag && s.sesjon.qs.join()===qs.map(q=>q.id).join()) return oktStartNa(true, f);   // samme økt: bare fortsett
+  if(s.cur && s.sesjon && !s.cur.diag && !confirm(`Du har en økt i gang («${s.sesjon.tittel}»). Vil du legge den bort og starte «${tittel}»?`)) return;
+  const u = UTK.les();
+  qs.forEach(q=>q.fields.forEach(fl=>{ const k = 'f:'+fieldKey(q.id, fl.i); if(STATE.svar && STATE.svar[k]) deleteDoc('svar', k); delete u[q.id+'|'+fl.i]; }));
+  UTK.skriv(u);
+  s.oktId = Date.now(); s.oktStart = {naa: oktNaaExact(oktStats(s)), ts: Date.now()}; s.kvittering = null;
+  s.sesjon = {qs:qs.map(q=>q.id), tittel:tittel || 'Valgt selv', mal:mal || 'Valgt selv', min:Math.round(qs.reduce((a,q)=>a+qEst0(q),0)*oktFakt(s)), lev:null, kt:{}, valgt:true}; qs.forEach(q=>AKT.null(q.id));
+  s.pauset = false; s.cur = {q:qs[0].id, type:oktTypeOf(qs[0]), start:Date.now(), kontroll:null};
+  await oktSave(s); await saveDoc('settings','oktmeta', {aktiv:s.fag}); PLAN_CACHE = null;
+  const mal2 = '#q-'+qs[0].id; if(location.hash===mal2) route(); else location.hash = mal2;
+}
+const VELG = {tid:null, sel:new Set()};
+function velgStatus(q){ return oktQM(q)>=OKT_MAL ? ['good','Løst selv'] : questionScore(q)!=null ? ['warn','Prøvd'] : ['','Ikke prøvd']; }
+function velgTidligere(s){
+  // Fra økter som er avsluttet etter 11.12 (med oppgaveliste), ellers satt sammen fra loggen
+  const ut = [], sett = new Set();
+  (s.ferdig||[]).slice().reverse().forEach(x=>{ if(x.qs && x.qs.length){ const k = x.qs.join(','); if(!sett.has(k)){ sett.add(k); ut.push({tittel:x.tittel, d:x.d, qs:x.qs}); } } });
+  const per = {}; oktLogg(s).forEach(x=>{ if(x.okt==null || x.okt==='diag' || !QBY[x.q]) return; (per[x.okt] = per[x.okt] || {ts:x.start, qs:[]}).qs.includes(x.q) || per[x.okt].qs.push(x.q); });
+  Object.values(per).sort((a,b)=>b.ts-a.ts).forEach(o=>{ const k = o.qs.join(','); if(sett.has(k)) return; sett.add(k);
+    const tema = [...new Set(o.qs.map(id=>(OKT_BY[oktTypeOf(QBY[id])]||{}).navn).filter(Boolean))];
+    ut.push({tittel:tema.join(', ') || 'Økt', d:iso(new Date(o.ts)), qs:o.qs}); });
+  return ut.slice(0, 12); }
+function velgSelvHtml(){
+  const s = oktState(), T = OKT_TYPER.filter(t=>oktQs(t.id).length);
+  if(!VELG.tid || !T.some(t=>t.id===VELG.tid)){ VELG.tid = (s.sesjon && s.cur && oktTypeOf(QBY[s.cur.q])) || (T[0]||{}).id; VELG.sel = new Set(); }
+  const qs = oktQs(VELG.tid), fk = oktFakt(s), valgt = qs.filter(q=>VELG.sel.has(q.id)), min = Math.round(valgt.reduce((a,q)=>a+qEst0(q),0)*fk);
+  const tidl = velgTidligere(s);
+  return `<div class="card" id="okt-selv"><div class="row between" style="align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">Velg oppgaver selv</h2><span class="small muted">også oppgaver du har gjort før</span></div>
+    <p class="small" style="margin:6px 0 10px">Jobber dere sammen? Velg samme tema og kryss av de samme oppgavene, eller ta igjen en økt dere har gjort. Hver av dere får resultatet i sin egen historikk.</p>
+    <label class="small">Tema <select id="vs-tema">${T.map(t=>`<option value="${t.id}" ${t.id===VELG.tid?'selected':''}>${esc(t.navn)} (${oktQs(t.id).length})</option>`).join('')}</select></label>
+    <span class="small" style="margin-left:8px"><a href="#" data-vs="alle">Velg alle</a> · <a href="#" data-vs="ulost">Velg de som ikke er løst</a> · <a href="#" data-vs="ingen">Fjern valg</a></span>
+    <div class="vs-liste">${qs.map(q=>{ const [c, t] = velgStatus(q); return `<label class="vs-r"><input type="checkbox" data-vsq="${q.id}" ${VELG.sel.has(q.id)?'checked':''}><span class="vs-t">${esc(stripMd(q.title))}<span class="small muted"> · ${esc(ovName(q.oving))}${q.nr!=null?' oppg. '+esc(String(q.nr)):''}</span></span><span class="pill ${c}">${t}</span><span class="small muted">${Math.max(1, Math.round(qEst0(q)*fk))} min</span><a class="small" href="#q-${q.id}" title="Åpne oppgaven uten å starte en økt">Se</a></label>`; }).join('')}</div>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="vs-start" ${valgt.length?'':'disabled'}>Start økt med ${valgt.length} ${valgt.length===1?'oppgave':'oppgaver'}${valgt.length?' (ca. '+fmtT(min)+')':''}</button><span class="small muted">Rekkefølgen er den i lista.</span></div>
+    ${tidl.length?`<details class="ol-rest" data-fold="vs-tidl" style="margin-top:12px"><summary>Ta igjen en tidligere økt (${tidl.length})</summary>${tidl.map((x, i)=>`<div class="ol-r gjort"><span class="ol-s">↻</span><span class="ol-t">${esc(x.tittel)} <span class="small muted">· ${fmtD(x.d)} · ${x.qs.length} ${x.qs.length===1?'oppgave':'oppgaver'}</span></span><span class="ol-m"><button class="btn small ghost" data-vsigjen="${i}">Ta igjen</button></span></div>`).join('')}</details>`:''}</div>`; }
+function velgSelvTegn(slot){
+  slot.innerHTML = velgSelvHtml(); bindFolds(slot);
+  const s = oktState(), qs = oktQs(VELG.tid), tidl = velgTidligere(s);
+  slot.querySelector('#vs-tema').onchange = e=>{ VELG.tid = e.target.value; VELG.sel = new Set(); velgSelvTegn(slot); };
+  slot.querySelectorAll('[data-vsq]').forEach(x=>x.onchange = ()=>{ if(x.checked) VELG.sel.add(x.dataset.vsq); else VELG.sel.delete(x.dataset.vsq); velgSelvTegn(slot); });
+  slot.querySelectorAll('[data-vs]').forEach(x=>x.onclick = e=>{ e.preventDefault(); const v = x.dataset.vs;
+    VELG.sel = new Set(v==='alle' ? qs.map(q=>q.id) : v==='ulost' ? qs.filter(q=>oktQM(q)<OKT_MAL).map(q=>q.id) : []); velgSelvTegn(slot); });
+  const b = slot.querySelector('#vs-start'); if(b) b.onclick = ()=>{ const ids = qs.filter(q=>VELG.sel.has(q.id)).map(q=>q.id); oktStartListe(OKT_FAG, ids, (OKT_BY[VELG.tid]||{}).navn+' (valgt selv)', 'Valgt selv'); };
+  slot.querySelectorAll('[data-vsigjen]').forEach(x=>x.onclick = ()=>{ const t = tidl[+x.dataset.vsigjen]; if(t) oktStartListe(OKT_FAG, t.qs, t.tittel, 'Tatt igjen'); });
+}
 function startAct(a){
   if(a.type==='okt' && a.fag==='fem' && (a.qids||[]).some(id=>QBY[id] && puggbar(QBY[id]))) return puggStart({qids:a.qids, tittel:String(a.t||'').replace(/^[^:]*:\s*/,'')});
+  if(a.type==='okt' && !a.kontroll && (a.qids||[]).length) return oktStartListe(a.fag, a.qids, String(a.t||'').replace(/^[^:]*:\s*/,''), a.mal);
   if(a.type==='okt') return oktStartNa(false, a.fag);
   const link = actLink(a);
   if(a.ext || /\.pdf|\.html/.test(link)) window.open(link, '_blank', 'noopener'); else location.hash = link;
@@ -4708,7 +4770,7 @@ async function oktAvslutt(s){
   const naa = oktNaaExact(oktStats(s)), fra = s.oktStart ? s.oktStart.naa : naa;
   s.kvittering = L.length ? {min: L.reduce((a,x)=>a+(x.min||0),0), n:L.length, ok:L.filter(x=>x.ok).length, delta: Math.round((naa-fra)*10)/10, naa: Math.round(naa), neste: nesteKontroll(s, L.map(x=>x.type)), ts:Date.now()} : null;
   if(s.kvittering && s.sisteKontroll && L.some(x=>x.kt)){ s.kvittering.kt = L.filter(x=>x.kt).map(x=>({tid:x.type, ok:x.ok})); }
-  if(L.length && s.sesjon) s.ferdig = (s.ferdig||[]).concat([{d:todayStr(), tittel:s.sesjon.tittel, min:L.reduce((a,x)=>a+(x.min||0),0), mal:s.sesjon.mal}]).slice(-30);
+  if(L.length && s.sesjon) s.ferdig = (s.ferdig||[]).concat([{d:todayStr(), tittel:s.sesjon.tittel, min:L.reduce((a,x)=>a+(x.min||0),0), mal:s.sesjon.mal, qs:s.sesjon.qs.slice(), ts:Date.now()}]).slice(-30);
   if(s.kvittering && s.sesjon){ const gj = new Set(L.map(x=>x.q)); s.kvittering.igjenSes = s.sesjon.qs.filter(id=>!gj.has(id)).length; s.kvittering.tittel = s.sesjon.tittel; }
   s.cur = null; s.oktId = null; s.oktStart = null; s.feilModus = false; (s.sesjon ? s.sesjon.qs : []).forEach(id=>AKT.null(id)); s.sesjon = null; s.pauset = false; await oktSave(s); PLAN_CACHE = null; location.hash = oktHash(s.fag);
 }
