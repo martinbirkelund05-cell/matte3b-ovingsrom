@@ -291,3 +291,10 @@ Du velger selv hva du gjør rett i planen, i tillegg til den automatiske priorit
 - Koden ligger i `verktoy/pyq.js`. `node verktoy/pyq_bygg.js` kjører hvert program i Python, sammenligner utskriften med fasiten i `bank.js`, og limer blokken inn i `index.html` bare når alt stemmer (60 programmer i første runde: dobbeltintegral, polar, trippel/sylinder/kule, div og curl, fluks og Gauss).
 - Stripa «Python-malen for dette» over oppgaven er fjernet. Malene øves fortsatt under Python-pugging.
 - Enklere sider: Økt viser bare anbefalt økt og Start. «Velg en annen økt», «Pensum og framgang», «Prøveeksamen» og «Detaljer og innstillinger» (med øktlengde) er nedtrekk. Linjen med tema, vekt og score over oppgaven i en økt er fjernet. Hjem har mistet forklaringstekster, statuslinjene på fagkortet og «Eksamener og frister».
+
+## Løs med Python i flere oppgaver (11.12)
+
+- Knappen heter nå «Løs med Python» og åpner hint 1 (verktøyet), hint 2 (oppsettet steg for steg) og hele koden.
+- 383 deloppgaver har kode: øving 2 til 6, repetisjonsøving 2 til 5, variantsettene (flate, Gauss, PDE-flervalg, varmelikningskode, blandet drill) og de tre prøveeksamenene. Nye typer: parametrisk flate, kurvelengde, linjeintegral, potensial, Green, Stokes og PDE ved innsetting.
+- De korte eksamensoppgavene og variantsettene får koden bygd fra oppgaveteksten (`pyqAuto` i `verktoy/pyq.js`). `node verktoy/pyq_bygg.js` kjører alle programmene og limer bare inn når hver utskrift stemmer med fasiten.
+- Uten Python-valg: øving 1 (forkunnskaper), rene kodeoppgaver, mengdetrening, utledninger og oppsettfelt der svaret er en grense.
