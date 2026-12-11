@@ -1806,7 +1806,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '11.12 kl. 16.00';
+const APP_VER = '11.12 kl. 13.15';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2346,6 +2346,10 @@ function oktNiva(qs){ const ok = [], dager = new Set(); let provd = false;
       const r = a && a.hist ? a.hist.filter(r=>r[1]===1 && !r[4] && !r[3]).pop() : null; if(!r) qok = false; else dag = iso(new Date(r[0])); });
     if(qok){ ok.push(q.id); dager.add(dag); } });
   return ok.length>=2 && dager.size>=2 ? 'bekreftet' : ok.length ? 'løst selv' : provd ? 'prøvd' : 'ikke prøvd'; }
+// «Jeg kan den»: hoppet over fordi du ser hvordan den løses. Teller nøytralt: oppgaven tas ut av temaets
+// snitt og kommer ikke igjen i øktene, helt til du eventuelt svarer feil på den senere.
+function oktKan(s, q){ const ts = ((s||{}).kan||{})[q.id]; if(!ts) return false;
+  return !q.fields.some(f=>{ const a = STATE.attempts[fieldKey(q.id,f.i)], r = a && a.hist && a.hist.length ? a.hist[a.hist.length-1] : null; return r && r[0]>ts && !r[1]; }); }
 function oktStats(s){
   const fk = oktFakt(s);
   s = s || oktState();
@@ -2353,14 +2357,15 @@ function oktStats(s){
     // Diagnose: oppgaver uten egne svar får startnivået fra diagnosen
     const pr = ((s.diag||{}).res||{})[t.id], harData = qs.map(q=>questionScore(q)!=null);
     const ms = qs.map((q,i)=> harData[i] || pr==null ? oktQM(q) : pr);
-    let m = ms.length ? ms.reduce((a,b)=>a+b,0)/ms.length : 0;
+    const kan = qs.map(q=>oktKan(s, q) && (questionScore(q)||0)<OKT_MAL), mt = ms.filter((x,i)=>!kan[i]);
+    let m = mt.length ? mt.reduce((a,b)=>a+b,0)/mt.length : 0;
     // Prøveeksamen veier tyngre: halve mestringen kommer fra prøveeksamen-svarene i typen
     const px = Q.filter(q=>OKT_PXTYPE && OKT_PXTYPE[q.id]===t.id).map(questionScore).filter(x=>x!=null);
     if(px.length) m = 0.5*m + 0.5*px.reduce((a,b)=>a+b,0)/px.length;
     if(OKT_FAG==='mek'){ const eo = Object.values(STATE.exams||{}).filter(r=>r && r.fag==='mek' && r.opp).flatMap(r=>r.opp).filter(o=>o.tema===t.id && o.fikk!=null && o.maks>0);
       if(eo.length) m = 0.5*m + 0.5*eo.reduce((a,o)=>a+o.fikk,0)/eo.reduce((a,o)=>a+o.maks,0); }
     // Trening gjenstår for oppgaver du ikke har fått til. Temaer som bare trenger å holdes ved like, tas med kontrolltester.
-    const tren = qs.map((q,i)=> harData[i] ? questionScore(q)<OKT_MAL : ms[i]<OKT_MAL);
+    const tren = qs.map((q,i)=> !kan[i] && (harData[i] ? questionScore(q)<OKT_MAL : ms[i]<OKT_MAL));
     const igjen = tren.filter(Boolean).length, tempo = oktTempo(t.id, s);
     const preOk = t.pre.every(p=>{ const pq = oktQs(p).filter(oktOrig); return !pq.length || pq.map(oktQM).reduce((a,b)=>a+b,0)/pq.length >= 0.5; });
     // Det du kan fra før, går raskere: oppgaver uten egne svar teller mindre tid etter diagnosen
@@ -2508,7 +2513,7 @@ const KIND_MIN = {kort:2, choice:3, mc:2, expr:6, code:15, confirm:12, self:10, 
 function qEst0(q){ if(q.minutter) return q.minutter; if(fagOf(q)!=='matte') return qMinutter(q);
   const m = q.fields.reduce((a,f)=>a+(KIND_MIN[f.kind]||5),0) + (/utled|vis at|bevis/i.test(q.title||'') ? 8 : 0); return Math.max(4, Math.min(45, m)); }
 // Personlig faktor: median av (faktisk aktiv tid / estimat) i øktene dine
-function oktFakt(s){ const r = oktLogg(s).filter(x=>x.min>0.5 && x.min<120 && QBY[x.q]).map(x=>x.min/qEst0(QBY[x.q])).sort((a,b)=>a-b);
+function oktFakt(s){ const r = oktLogg(s).filter(x=>x.min>0.5 && x.min<120 && QBY[x.q] && !x.kan).map(x=>x.min/qEst0(QBY[x.q])).sort((a,b)=>a-b);
   return r.length>=3 ? Math.max(0.5, Math.min(2.5, r[Math.floor(r.length/2)])) : 1; }
 
 // ---------- Aktiv tid: klokka går bare mens oppgaven er åpen og fanen er synlig ----------
@@ -2544,7 +2549,7 @@ function oktLop(s, st, opt){
   if(!plan && (oktNatt(s) || s.feilModus)){ legg({id:'rep', tittel:'Repetisjon', under: 'oppgaver du bommet på, så fasit på, eller er i ferd med å glemme'}, [...new Set(dueFields(f).map(d=>d.q).filter(q=>oktTypeOf(q)))]); return G; }
   const levG = () => { if(f==='matte') matteLev().forEach(x=>legg({id:'lev'+x.n, lev:x.n, due:x.due, hard:true, tittel:`Øving ${x.n}`, under:`frist ${x.ft} · ${x.lost.length} av ${x.qs.length} løst`, ekstra:{tekst:'Lever i Capquiz', act:x.a.id}}, x.rest.slice())); };
   const lostIDag = new Set(oktLogg(s).filter(x=>x.ok && iso(new Date(x.start))===t).map(x=>x.q));   // løst riktig i dag: kommer ikke igjen samme dag, selv om eldre bom holder mestringen nede
-  const utrent = q => (questionScore(q)||0) < OKT_MAL && !lostIDag.has(q.id);
+  const utrent = q => (questionScore(q)||0) < OKT_MAL && !lostIDag.has(q.id) && !oktKan(s, q);
   const temaG = x => legg({id:x.t.id, tema:x.t.id, tittel:x.t.navn, under: x.t.W!=null ? `teller ${Math.round(x.t.W/72*100)} % · eksamen ${Math.round(x.t.V/72*100)} %, pensum ${Math.round(x.t.PE/72*100)} %` : `${Math.round(x.t.V/VV*100)} % av ${f==='fem'?'pensum':'eksamen'}`}, oktQs(x.t.id).filter(q=>utrent(q) && (oktOrig(q) || (oktRank(q)===0 && x.m<0.5))));
   // Kontrolltester som forfaller i dag: korte, og først i køen (etter øvinger med frist)
   const ktG = () => { const kt = {}, qs = [];
@@ -2724,7 +2729,9 @@ function oktBindBar(main, q){
       if(s.diag.i>=diagListe().length) s.diag.ferdig = true; s.cur = null; s.oktId = null; await oktSave(s); location.hash = '#diagnose'; };
     b.onclick = dn; const b3 = main.querySelector('#okt-neste2'); if(b3) b3.onclick = dn; return; }
   const videre = async arsak=>{ const s = oktState(); if(!s.cur) return;
+    const kan = arsak==='kan'; if(kan){ arsak = null; s.kan = Object.assign({}, s.kan, {[q.id]: Date.now()}); }
     loggNa(s, arsak);
+    if(kan){ const e = s.log[s.log.length-1]; e.ok = 1; e.kan = 1; }
     const gjort = s.cur.type; s.cur = null; await oktSave(s);
     if(gjort && oktSliter(s, gjort)){ toast('To bom på rad: se gjennom løsningen før du går videre'); await oktAvslutt(s); return; }
     // Økten er en fast liste: neste oppgave er den neste i lista, og økten er ferdig når lista er tom
@@ -2738,7 +2745,7 @@ function oktBindBar(main, q){
     if((sc!=null && sc>=OKT_MAL) || oktRettNa(oktState(), q)) return videre(null);   // alt riktig nå: rett videre, uten spørsmål om hva som gikk galt
     const sf = oktState(); const alt = (sf.log||[]).find(x=>x.kilde==='felt' && x.q===q.id && sf.cur && x.start>=sf.cur.start && x.arsak);
     if(alt) return videre(alt.arsak);
-    const html = `<span class="small"><strong>Hva gikk galt?</strong></span> ${Object.entries(OKT_ARSAK).map(([k,a])=>`<button class="btn small sec" data-arsak="${k}">${a.navn}</button>`).join(' ')} <button class="btn small ghost" data-arsak="">Ikke prøvd</button>`;
+    const html = `${oktState().cur && oktState().cur.kontroll ? '' : '<button class="btn small primary" data-arsak="kan" title="Du ser hvordan den løses. Teller ikke som svakt, og oppgaven kommer ikke igjen.">Jeg kan den</button> '}<span class="small"><strong>Eller hva gikk galt?</strong></span> ${Object.entries(OKT_ARSAK).map(([k,a])=>`<button class="btn small sec" data-arsak="${k}">${a.navn}</button>`).join(' ')} <button class="btn small ghost" data-arsak="">Ikke prøvd</button>`;
     main.querySelectorAll('.okt-bar .row, .cq-foot').forEach(el=>{ el.innerHTML = html; });
     main.querySelectorAll('[data-arsak]').forEach(x=>x.onclick = ()=>videre(x.dataset.arsak||null)); };
   b.onclick = neste; const b2 = main.querySelector('#okt-neste2'); if(b2) b2.onclick = neste;
@@ -5029,7 +5036,7 @@ function nesteRep(qids){ let min = Infinity;
 async function oktAvslutt(s){
   const id = s.oktId, L = oktLogg(s).filter(x=>x.okt===id && id!=null);
   const naa = oktNaaExact(oktStats(s)), fra = s.oktStart ? s.oktStart.naa : naa;
-  s.kvittering = L.length ? {min: L.reduce((a,x)=>a+(x.min||0),0), n:L.length, ok:L.filter(x=>x.ok).length, delta: Math.round((naa-fra)*10)/10, naa: Math.round(naa), neste: nesteKontroll(s, L.map(x=>x.type)), ts:Date.now()} : null;
+  s.kvittering = L.length ? {min: L.reduce((a,x)=>a+(x.min||0),0), n:L.length, ok:L.filter(x=>x.ok && !x.kan).length, delta: Math.round((naa-fra)*10)/10, naa: Math.round(naa), neste: nesteKontroll(s, L.map(x=>x.type)), ts:Date.now()} : null;
   if(s.kvittering && s.sisteKontroll && L.some(x=>x.kt)){ s.kvittering.kt = L.filter(x=>x.kt).map(x=>({tid:x.type, ok:x.ok})); }
   if(L.length && s.sesjon) s.ferdig = (s.ferdig||[]).concat([{d:todayStr(), tittel:s.sesjon.tittel, min:L.reduce((a,x)=>a+(x.min||0),0), mal:s.sesjon.mal, qs:s.sesjon.qs.slice(), ts:Date.now()}]).slice(-30);
   if(s.kvittering && s.sesjon){ const gj = new Set(L.map(x=>x.q)); s.kvittering.igjenSes = s.sesjon.qs.filter(id=>!gj.has(id)).length; s.kvittering.tittel = s.sesjon.tittel; }
