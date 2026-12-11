@@ -284,3 +284,10 @@ Du velger selv hva du gjør rett i planen, i tillegg til den automatiske priorit
 - **Når du gjør noe igjen,** tas kladden i svarfeltene bort, så du starter med tomme felt. Historikken og de tidligere svarene i den beholdes.
 - **Har du en økt i gang,** spør siden før den legger den bort. Velger du den samme økten, fortsetter du der du var.
 - Det egne kortet «Velg oppgaver selv» på Økt-siden, som kom tidligere samme dag, er tatt bort igjen. Planen gjør den samme jobben.
+
+## Python i oppgaven og enklere sider (11.12)
+
+- Hver deloppgave der Python hjelper, har en «Python»-knapp ved siden av Hint, Vis kompendium og Fasit. Den åpner ett trinn om gangen: malen oppgaven bygger på, skjelettet (stegene i programmet, uten tall), og til slutt hele koden med kopier-knapp. Koden skrives i JupyterHub, og svaret føres inn i feltet. Når tre deloppgaver av samme type er løst, står det «Sett opp koden selv» før skjelettet.
+- Koden ligger i `verktoy/pyq.js`. `node verktoy/pyq_bygg.js` kjører hvert program i Python, sammenligner utskriften med fasiten i `bank.js`, og limer blokken inn i `index.html` bare når alt stemmer (60 programmer i første runde: dobbeltintegral, polar, trippel/sylinder/kule, div og curl, fluks og Gauss).
+- Stripa «Python-malen for dette» over oppgaven er fjernet. Malene øves fortsatt under Python-pugging.
+- Enklere sider: Økt viser bare anbefalt økt og Start. «Velg en annen økt», «Pensum og framgang», «Prøveeksamen» og «Detaljer og innstillinger» (med øktlengde) er nedtrekk. Linjen med tema, vekt og score over oppgaven i en økt er fjernet. Hjem har mistet forklaringstekster, statuslinjene på fagkortet og «Eksamener og frister».
