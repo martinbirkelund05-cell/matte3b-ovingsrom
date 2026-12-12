@@ -136,6 +136,7 @@ textarea.code{width:100%;min-height:160px;font-family:var(--mono);font-size:13px
 .que .formulation mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .cq .fld{max-width:100%}.cq .fld input[type=text]{min-width:0;width:280px;max-width:100%;flex:0 1 280px}
 .que .formulation .qtitle{font-weight:600;margin:0 0 8px}
+.qkilde{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:1.05rem}.qk-m{font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px}.qk-m.eks{background:#c6282818;color:#c62828}.qk-m.ov{background:#1565c018;color:#1565c0}
 .que .formulation .qtext{max-width:none;font-size:15px;line-height:1.6}
 .que .formulation .qtext pre{background:var(--surface);color:var(--fg)}
 .que .formulation .fig{background:var(--surface)}
@@ -1397,9 +1398,23 @@ function pyBoxHtml(q, mode){
     : self ? 'Skriv inn svaret i cellen og velg om du fikk det til eller ikke.' : 'Skriv inn svaret i cellen og trykk «Sjekk».';
   return `<div class="pybox"><span class="py-ic">Py</span><div><strong>Python-oppgave – løses i JupyterHub.</strong> ${how}</div></div>`;
 }
+// ---------- Hvor oppgaven kommer fra: øving eller eksamen, og hvilken oppgave ----------
+const KILDE_SETT = {Ord25:'eksamen 2025', 'Prøve25':'prøveeksamen 2025', Feb26:'kont. februar 2026', Mai26:'kont. mai 2026'};
+const KILDE_VAR = {VF:[['Ord25','11'],['Feb26','13']], VG:[['Mai26','12'],['Ord25','13']], VP:[['Ord25','9'],['Feb26','9'],['Mai26','8']], VK:[['Ord25','12']]};
+const KILDE_TEMA = {felt:'Div, curl og identiteter', trippel:'Trippel, sylinder og kule', polar:'Polarkoordinater', arbeid:'Linjeintegral og arbeid', kurve:'Kurve og buelengde', dobbel:'Dobbeltintegral og tyngdepunkt'};
+const erEksQ = q => !!q.variant && fagOf(q)==='matte';
+function qKilde(q){ if(fagOf(q)!=='matte') return null; const o = String(q.oving);
+  if(!q.variant) return {eks:false, t: q.oving>10 ? `Repetisjonsøving ${q.oving-10}, oppgave ${q.nr}` : `Øving ${q.oving}, oppgave ${q.nr}`};
+  if(/^PX/.test(o)) return {eks:true, t:`Prøveeksamen ${o.slice(2)}, oppgave ${q.nr}`, u:'nye tall'};
+  let L = KILDE_VAR[o]; const tema = !L;
+  if(!L){ const r = MONSTER.rader.find(x=>x[0]===KILDE_TEMA[q.topic]); L = r ? MONSTER.sett.map((x,i)=>[x[1], r[1][i]]).filter(x=>x[1]) : []; }
+  const liste = L.map(x=>`${KILDE_SETT[x[0]]} oppgave ${x[1].replace(/, ([^,]*)$/,' og $1')}`);
+  const tekst = liste.length>1 ? liste.slice(0,-1).join(', ')+' og '+liste[liste.length-1] : liste[0];
+  return {eks:true, t: !tekst ? 'Eksamenstype' : (tema ? 'Tema fra ' : 'Samme type som ')+tekst, u:'nye tall'}; }
+function qKildeHtml(q){ const k = qKilde(q); return k ? `<p class="qkilde"><span class="qk-m ${k.eks?'eks':'ov'}">${k.eks?'Eksamensoppgave':'Øvingsoppgave'}</span><strong>${esc(k.t)}</strong>${k.u?`<span class="small muted">${k.u}</span>`:''}</p>` : ''; }
 function queHtml(q, mode, st, idAttr){
-  if(isNew(q)) return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation"><p class="qtitle">${mdInline(q.title)}</p><div class="qtext wide" ${mode==='ov'?'id="qtext"':''}>${renderSegs(q, mode)}</div></div></div></div>`;
-  return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation">${isPy(q)?pyBoxHtml(q, mode):(mode==='ov'&&q.fields.some(f=>!isAuto(f))?`<div class="pybox paper"><span class="py-ic">✎</span><div><strong>Løses på papir.</strong> Noter gjerne svaret i cellen og velg «Fikk til» eller «Fikk ikke til».</div></div>`:'')}<p class="qtitle">${esc(q.title)}</p><div class="qtext" ${mode==='ov'?'id="qtext"':''}>${renderText(q, mode)}</div></div></div></div>`;
+  if(isNew(q)) return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation">${qKildeHtml(q)}<p class="qtitle">${mdInline(q.title)}</p><div class="qtext wide" ${mode==='ov'?'id="qtext"':''}>${renderSegs(q, mode)}</div></div></div></div>`;
+  return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation">${qKildeHtml(q)}${isPy(q)?pyBoxHtml(q, mode):(mode==='ov'&&q.fields.some(f=>!isAuto(f))?`<div class="pybox paper"><span class="py-ic">✎</span><div><strong>Løses på papir.</strong> Noter gjerne svaret i cellen og velg «Fikk til» eller «Fikk ikke til».</div></div>`:'')}<p class="qtitle">${esc(q.title)}</p><div class="qtext" ${mode==='ov'?'id="qtext"':''}>${renderText(q, mode)}</div></div></div></div>`;
 }
 function setInfoState(root, q, res){
   const st = stateOf(q, res); const el = root.querySelector(`.que[data-q="${q.id}"] .info .state`);
@@ -1806,7 +1821,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '12.12 kl. 10.00';
+const APP_VER = '12.12 kl. 13.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2698,7 +2713,7 @@ function renderOkt(main){
   <div class="card okt-hero">
     ${slT?`<div class="okt-sliter">To bom på rad i ${esc(OKT_BY[slT].navn)}. Før du går videre: ${erM?'les det løste eksempelet':'se gjennom løsningsforslaget'}${erM&&slQ&&slQ.refs&&slQ.refs[0]?` i <a href="#komp-${esc(slQ.refs[0].key)}">kompendiet §${esc(slQ.refs[0].key)}</a>`:''}${erM?', og gå gjennom «Steg for steg» på':' til'} <a href="#q-${esc(sisteL.q)}">oppgaven du bommet på</a>.${slX&&slX.t.pre.length?` Sitter ikke grunnlaget, bytt tema til forkunnskapen: ${slX.t.pre.map(p=>`<button class="btn small sec" data-fokus="${p}">${esc(OKT_BY[p].navn)}</button>`).join(' ')}`:''}</div>`:''}
     ${fkT?`<div class="okt-forklar"><strong>Forklar for makker (10 min).</strong> Forklar høyt, uten notater: <ul>${OKT_FORKLAR[fkT].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Det du ikke får forklart, er det du må øve mer på. <button class="btn small sec" id="okt-forklart">Forklart</button></div>`:''}
-    ${ses ? `<div class="small muted">${iGang?(erAktiv?'Økt i gang':'Pauset økt'):(s.fokus && s.fokus!=='auto' ? 'Tema du har valgt selv' : 'Anbefalt økt')}</div><h1 style="margin:2px 0 6px">${esc(ses.tittel)}</h1>
+    ${ses ? `<div class="small muted">${iGang?(erAktiv?'Økt i gang':'Pauset økt'):(s.fokus && s.fokus!=='auto' ? 'Tema du har valgt selv' : 'Anbefalt økt')}${erM && ses.qs.length ? ' · '+(ses.qs.every(erEksQ)?'eksamensoppgaver':ses.qs.some(erEksQ)?'eksamens- og øvingsoppgaver':'øvingsoppgaver') : ''}</div><h1 style="margin:2px 0 6px">${esc(ses.tittel)}</h1>
     <p class="okt-meta">${iGang?`<span>ca. ${fmtT(ses.min)} igjen</span><span>${oktDelTekst(s)}</span>`:`<span>ca. ${fmtT(ses.min)}</span><span>${ses.qs.length} ${ses.qs.length===1?'oppgave':'oppgaver'}</span>`}</p>
     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary big" id="okt-start">${iGang?(erAktiv?'Fortsett økt':'Gjenoppta økt'):'Start økt'}</button>${iGang?'<button class="btn ghost" id="okt-slutt">Avslutt for i dag</button>':''}</div>
 `
@@ -4398,7 +4413,7 @@ function engineActs(){
   // Øving i alle fag legges inn som økter, hentet fra øktløpet (samme rekkefølge og samme innhold som på Økt-siden)
   if(t <= lastStudy('matte')){ const alleF = oktFast().flatMap(g=>g.okter.map(o=>({g, o}))), nF = alleF.length;
     alleF.forEach(({g, o}, k)=>out.push({id:o.id, fag:'matte', type:'okt', fast:true, tema:g.tema, farge:g.farge, min:Math.max(10, Math.round(o.min/5)*5), pri: k < Math.ceil(nF*0.7) ? 1 : 2, order:k, due:lastStudy('matte'),
-      qids:o.qs.map(q=>q.id), eks:!!o.eks, t:`${o.eks?'Eksamensoppgaver':'Matte-økt'}: ${o.tittel}`, g:`${g.tittel}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel.replace(/^Eksamensoppgaver: /,''), link:'#okt-plan-'+o.id})); }
+      qids:o.qs.map(q=>q.id), eks:!!o.eks, t:`${o.eks?'Eksamensoppgaver':'Øvingsoppgaver'}: ${o.tittel}`, g:`${g.tittel}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel.replace(/^Eksamensoppgaver: /,''), link:'#okt-plan-'+o.id})); }
   FAG_ORDER.forEach(f=>{ if(f==='matte' || t > lastStudy(f)) return; iFag(f, ()=>{
     const s = oktState(), G = oktLop(s, oktStats(s), {plan:true}), alle = G.flatMap(g=>g.okter.map(o=>({g, o}))), n = alle.length, manuelle = ACTS.filter(a=>a.fag===f).length || 1;
     alle.forEach(({g, o}, k)=>out.push({id:`okt-${f}-${g.id}-${k}`, fag:f, type:'okt', min:Math.max(10, Math.round(o.min/5)*5), pri: g.hard || k < Math.ceil(n*0.7) ? 1 : 2,
