@@ -1806,7 +1806,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '11.12 kl. 13.45';
+const APP_VER = '12.12 kl. 10.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -1941,7 +1941,8 @@ function schedule(items, ps, today, doneToday){
   const byFag = {}; FAG_ORDER.forEach(f=>byFag[f] = items.filter(p=>p.a.fag===f).sort((x,y)=>x.a.order-y.a.order));
   const edf = (x,y)=> (x.a.due<y.a.due?-1:x.a.due>y.a.due?1:0) || (x.a.pri-y.a.pri) || (FAG_ORDER.indexOf(x.a.fag)-FAG_ORDER.indexOf(y.a.fag)) || (x.a.order-y.a.order);
   const hel = p => p.a.type==='px' || p.a.type==='examscore' || p.a.fast;   // hele eksamenssett deles ikke
-  const eligible = (p,d) => !placed.has(p.a.id) && (!p.a.earliest || p.a.earliest<=d) && d<=lastStudy(p.a.fag);
+  const eksRest = () => items.some(x=>x.a.eks && !placed.has(x.a.id));   // pensumøktene legges ikke inn før eksamensoppgavene har fått plass
+  const eligible = (p,d) => !placed.has(p.a.id) && (!p.a.earliest || p.a.earliest<=d) && d<=lastStudy(p.a.fag) && !(p.a.fast && !p.a.eks && eksRest());
   for(const d of days){
     const cap = capOf(d, ps); let left = cap - (d===today ? doneToday : 0);
     if(left<10) continue;
@@ -2083,7 +2084,7 @@ function renderGjoremal(main){
     return `<div class="weekhd"><h3 style="margin:0">${d===t?'I dag · ':''}${fmtD(d)}</h3><span class="small muted">${fmtMin(m)}</span></div>
     <div class="todo">${ps2.map(p=>actItemHtml(p.a,{rem:p.rem, del:p.del, from: d===t && p.a.due<t ? p.a.due : null, late: p.a.due<d && p.a.due>=t})).join('')}</div>`; }).join('');
   main.innerHTML = `<div class="row between"><h1>Plan</h1><a class="btn small" href="#kalender">Vis i kalender</a></div>
-  <p class="small muted" style="margin:0 0 10px">Øktene er de samme for alle som bruker siden. Fargen viser hvilken del av pensum økten hører til. Dagene fylles etter studietiden du har satt.</p>
+  <p class="small muted" style="margin:0 0 10px">Eksamensoppgavene kommer først, pensumøktene etterpå. Øktene er de samme for alle som bruker siden. Fargen viser hvilken del av pensum økten hører til. Dagene fylles etter studietiden du har satt.</p>
   <div class="row between" style="margin:10px 0 6px">${capControlHtml(t)}<span class="small muted">Ugjort flyttes til neste ledige dag</span></div>${overflowHtml(P)}
   ${foldSec('g-plan', 'Dag for dag', `${days.length} studiedager fordelt på ${daysTo(FAG.matte.exam)} kalenderdager til siste eksamen`, planHtml || '<p class="muted small" style="margin:0">Ingenting igjen i planen.</p>', true)}
   ${P.excluded.length?foldSec('g-ned', `Nedprioritert (${P.excluded.length})`, 'får ikke plass med dagens studietid', `<div class="todo">${P.excluded.map(p=>actItemHtml(p.a,{rem:p.rem})).join('')}</div>`, false):''}
@@ -2562,8 +2563,9 @@ function oktLop(s, st, opt){
     const eldst = oktQs(x.t.id).filter(q=>oktOrig(q) && !q.ovpdf && q.id!==k.q).sort((a,b)=>selvLost(a)-selvLost(b)).slice(0,2);
     legg({id:'rep-'+x.t.id, tema:x.t.id, tittel:'Trenger repetisjon: '+x.t.navn, under:'du bommet på kontrolltesten · ny kontroll etterpå'}, [QBY[k.q]].concat(eldst).filter(Boolean)); });
   if(f==='matte'){ levG(); ktG(); repG();
-    const FG = oktFast().map(g=>Object.assign({}, g, {okter:g.okter.filter(o=>!oktFastGjort(s, o.qs.map(q=>q.id)))})).filter(g=>g.okter.length);
-    if(s.fokus!=='auto') FG.sort((a,b)=>(b.id===s.fokus)-(a.id===s.fokus));
+    const FG = oktFast().map(g=>Object.assign({}, g, {okter:g.okter.filter(o=>!oktFastGjort(s, o.qs.map(q=>q.id)))
+      .map(o=>{ if(!o.eks) return o; const qs = o.qs.filter(q=>!oktMestret(s, q)); return qs.length===o.qs.length ? o : Object.assign({}, o, {qs, min:qs.reduce((a,q)=>a+qEst0(q),0), felt:qs.reduce((a,q)=>a+q.fields.length,0)}); })})).filter(g=>g.okter.length);
+    if(s.fokus!=='auto') FG.sort((a,b)=>(b.tema===s.fokus)-(a.tema===s.fokus));
     FG.forEach(g=>G.push(g)); return G; }
   if(s.fokus!=='auto'){ const x = st.find(y=>y.t.id===s.fokus); if(x) temaG(x); }
   levG(); ktG(); repG(); oktBlokkRekke(st).forEach(temaG);
@@ -2585,14 +2587,19 @@ function oktFast(){ if(OKT_FAST) return OKT_FAST;
   return OKT_FAST = iFag('matte', ()=>{ const T = oktTyper().slice().sort((a,b)=>(b.W-a.W) || a.id.localeCompare(b.id)), by = {}; T.forEach(t=>by[t.id]=t);
     const rekke = [], lagt = new Set(), legg = (t, sti)=>{ if(lagt.has(t.id) || sti.has(t.id)) return; sti.add(t.id); (t.pre||[]).map(p=>by[p]).filter(Boolean).forEach(p=>legg(p, sti)); lagt.add(t.id); rekke.push(t); };
     T.forEach(t=>legg(t, new Set()));
-    return rekke.map((t, ti)=>{ const qs = oktQs(t.id).filter(oktOrig), okter = []; let c = [], m = 0;
+    const eksQ = q => q.variant && !/^PX/.test(String(q.oving)) && !/^(Løst eksempel|Med hull)/.test(q.title||'');
+    const bygg = (t, eks)=>{ const qs = oktQs(t.id).filter(q=>eks ? eksQ(q) : (oktOrig(q) && !q.variant)), okter = []; let c = [], m = 0;
       qs.forEach(q=>{ const e = qEst0(q); if(c.length && m+e > 45*1.15 && !(oppgNokkel(q) && oppgNokkel(q)===oppgNokkel(c[c.length-1]))){ okter.push(c); c = []; m = 0; } c.push(q); m += e; }); if(c.length) okter.push(c);
-      const g = {id:t.id, tema:t.id, fast:true, farge:OKT_FARGER[T.indexOf(t) % OKT_FARGER.length], tittel:t.navn, under:`teller ${Math.round(t.W/72*100)} %`};
-      g.okter = okter.map((c, k)=>({id:`okt-matte-${t.id}-${k}`, qs:c, min:c.reduce((a,q)=>a+qEst0(q),0), felt:c.reduce((a,q)=>a+q.fields.length,0), tittel:oktTittel(c), farge:g.farge}));
-      return g; }).filter(g=>g.okter.length); }); }
+      const g = {id:(eks?'eks-':'')+t.id, tema:t.id, fast:true, eks, farge:OKT_FARGER[T.indexOf(t) % OKT_FARGER.length], tittel:(eks?'Eksamensoppgaver: ':'')+t.navn, under:`teller ${Math.round(t.W/72*100)} %`};
+      g.okter = okter.map((c, k)=>({id:`okt-matte-${eks?'eks-':''}${t.id}-${k}`, qs:c, eks, min:c.reduce((a,q)=>a+qEst0(q),0), felt:c.reduce((a,q)=>a+q.fields.length,0), tittel:oktTittel(c).replace(/^Selv: (.)/,(m,a)=>a.toUpperCase()), farge:g.farge}));
+      return g; };
+    // Eksamensoppgavene først (oppgavetypene fra eksamenssettene), pensumøktene fra øvingene etterpå
+    return rekke.map(t=>bygg(t, true)).concat(rekke.map(t=>bygg(t, false))).filter(g=>g.okter.length); }); }
 const oktFastKey = qids => qids.join(',');
 // Gjort = gjennomført som økt, eller alle oppgavene er løst (eller merket «Jeg kan den»)
-function oktFastGjort(s, qids){ const ts = ((s||{}).fastGjort||{})[oktFastKey(qids)]; if(ts) return ts;
+const oktMestret = (s, q) => !!q && ((questionScore(q)||0)>=OKT_MAL || oktKan(s, q));
+function oktFastGjort(s, qids){ const eks = qids.every(id=>QBY[id] && QBY[id].variant);   // eksamensøkter er først gjort når oppgavene er mestret
+  const ts = !eks && ((s||{}).fastGjort||{})[oktFastKey(qids)]; if(ts) return ts;
   return qids.every(id=>{ const q = QBY[id]; return q && ((questionScore(q)||0)>=OKT_MAL || oktKan(s, q)); }) ? 1 : 0; }
 function oktNeste(s, st){
   const G = oktLop(s, st), g = G.find(x=>x.okter.length); if(!g) return null;
@@ -4390,8 +4397,8 @@ function engineActs(){
     out.push({id:k, fag:v.fag, type:'manual', egen:true, min:v.min||30, pri:1, order:900, due:v.due||lastStudy(v.fag), t:v.t, g:'Egen oppgave', link:'#gjoremal'}); });
   // Øving i alle fag legges inn som økter, hentet fra øktløpet (samme rekkefølge og samme innhold som på Økt-siden)
   if(t <= lastStudy('matte')){ const alleF = oktFast().flatMap(g=>g.okter.map(o=>({g, o}))), nF = alleF.length;
-    alleF.forEach(({g, o}, k)=>out.push({id:o.id, fag:'matte', type:'okt', fast:true, tema:g.id, farge:g.farge, min:Math.max(10, Math.round(o.min/5)*5), pri: k < Math.ceil(nF*0.7) ? 1 : 2, order:k, due:lastStudy('matte'),
-      qids:o.qs.map(q=>q.id), t:`Matte-økt: ${o.tittel}`, g:`${g.tittel}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel, link:'#okt-plan-'+o.id})); }
+    alleF.forEach(({g, o}, k)=>out.push({id:o.id, fag:'matte', type:'okt', fast:true, tema:g.tema, farge:g.farge, min:Math.max(10, Math.round(o.min/5)*5), pri: k < Math.ceil(nF*0.7) ? 1 : 2, order:k, due:lastStudy('matte'),
+      qids:o.qs.map(q=>q.id), eks:!!o.eks, t:`${o.eks?'Eksamensoppgaver':'Matte-økt'}: ${o.tittel}`, g:`${g.tittel}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel.replace(/^Eksamensoppgaver: /,''), link:'#okt-plan-'+o.id})); }
   FAG_ORDER.forEach(f=>{ if(f==='matte' || t > lastStudy(f)) return; iFag(f, ()=>{
     const s = oktState(), G = oktLop(s, oktStats(s), {plan:true}), alle = G.flatMap(g=>g.okter.map(o=>({g, o}))), n = alle.length, manuelle = ACTS.filter(a=>a.fag===f).length || 1;
     alle.forEach(({g, o}, k)=>out.push({id:`okt-${f}-${g.id}-${k}`, fag:f, type:'okt', min:Math.max(10, Math.round(o.min/5)*5), pri: g.hard || k < Math.ceil(n*0.7) ? 1 : 2,

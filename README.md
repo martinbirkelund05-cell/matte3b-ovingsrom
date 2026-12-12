@@ -306,3 +306,7 @@ Når du går videre fra en oppgave i en økt uten riktig svar, er første valg �
 ## Like gjøremål for alle, med farge per pensumdel (11.12)
 
 Matteøktene i planen er en fast liste (`oktFast`): den bygges bare fra oppgavebanken og temaenes vekt, ikke fra historikken. Alle får samme økter, titler, varighet og rekkefølge. Det personlige er om økten er gjort (gjennomført, eller alle oppgavene løst eller merket «Jeg kan den») og hvilke dager øktene havner på, som følger studietiden hver enkelt har satt. Økt-siden anbefaler første økt i lista som ikke er gjort. Hvert tema har sin farge på prikken og temanavnet. Kontrolltester ligger ikke lenger som egne gjøremål, men kommer fortsatt først i øktene.
+
+## Eksamensoppgavene først
+
+Den faste øktlista i matte starter nå med eksamensoppgavene: oppgavetypene fra eksamenssettene (del 1-typene, parametrisk flate, fluks og Gauss, PDE-flervalg og varmelikningskoden), delt i økter per tema. Pensumøktene fra øvingene kommer etterpå, og legges ikke inn i planen før eksamensøktene har fått plass. En eksamensøkt er først gjort når alle oppgavene i den er løst riktig eller merket «Jeg kan den». Anbefalt økt tar bare med oppgavene som gjenstår. Lista er fortsatt lik for alle.
