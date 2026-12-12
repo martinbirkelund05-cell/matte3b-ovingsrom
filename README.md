@@ -310,3 +310,7 @@ Matteøktene i planen er en fast liste (`oktFast`): den bygges bare fra oppgaveb
 ## Eksamensoppgavene først
 
 Den faste øktlista i matte starter nå med eksamensoppgavene: oppgavetypene fra eksamenssettene (del 1-typene, parametrisk flate, fluks og Gauss, PDE-flervalg og varmelikningskoden), delt i økter per tema. Pensumøktene fra øvingene kommer etterpå, og legges ikke inn i planen før eksamensøktene har fått plass. En eksamensøkt er først gjort når alle oppgavene i den er løst riktig eller merket «Jeg kan den». Anbefalt økt tar bare med oppgavene som gjenstår. Lista er fortsatt lik for alle.
+
+## Tydelig kilde på hver oppgave
+
+Øverst i hver matteoppgave står det nå om den er en øvingsoppgave eller en eksamensoppgave, og hvor den kommer fra: «Øving 4, oppgave 5», «Repetisjonsøving 2, oppgave 3», «Prøveeksamen 1, oppgave 3» eller hvilke eksamensoppgaver den er samme type som (for eksempel eksamen 2025 oppgave 11). Eksamenstypene har nye tall. I planen heter øktene «Eksamensoppgaver: …» eller «Øvingsoppgaver: …».
