@@ -1411,7 +1411,8 @@ function qKilde(q){ if(fagOf(q)!=='matte') return null; const o = String(q.oving
   const liste = L.map(x=>`${KILDE_SETT[x[0]]} oppgave ${x[1].replace(/, ([^,]*)$/,' og $1')}`);
   const tekst = liste.length>1 ? liste.slice(0,-1).join(', ')+' og '+liste[liste.length-1] : liste[0];
   return {eks:true, t: !tekst ? 'Eksamenstype' : (tema ? 'Tema fra ' : 'Samme type som ')+tekst, u:'nye tall'}; }
-function qKildeHtml(q){ const k = qKilde(q); return k ? `<p class="qkilde"><span class="qk-m ${k.eks?'eks':'ov'}">${k.eks?'Eksamensoppgave':'Øvingsoppgave'}</span><strong>${esc(k.t)}</strong>${k.u?`<span class="small muted">${k.u}</span>`:''}</p>` : ''; }
+function qKildeHtml(q){ const k = qKilde(q); if(k && k.eks && (q.maxp===4 || q.maxp===9)) k.u = `${String(Math.round(q.maxp/72*1000)/10).replace('.',',')} % av eksamen (${q.maxp} av 72 poeng) · ${k.u}`;   // del 1: 9 oppgaver à 4 p, del 2: 4 à 9 p
+  return k ? `<p class="qkilde"><span class="qk-m ${k.eks?'eks':'ov'}">${k.eks?'Eksamensoppgave':'Øvingsoppgave'}</span><strong>${esc(k.t)}</strong>${k.u?`<span class="small muted">${k.u}</span>`:''}</p>` : ''; }
 function queHtml(q, mode, st, idAttr){
   if(isNew(q)) return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation">${qKildeHtml(q)}<p class="qtitle">${mdInline(q.title)}</p><div class="qtext wide" ${mode==='ov'?'id="qtext"':''}>${renderSegs(q, mode)}</div></div></div></div>`;
   return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation">${qKildeHtml(q)}${isPy(q)?pyBoxHtml(q, mode):(mode==='ov'&&q.fields.some(f=>!isAuto(f))?`<div class="pybox paper"><span class="py-ic">✎</span><div><strong>Løses på papir.</strong> Noter gjerne svaret i cellen og velg «Fikk til» eller «Fikk ikke til».</div></div>`:'')}<p class="qtitle">${esc(q.title)}</p><div class="qtext" ${mode==='ov'?'id="qtext"':''}>${renderText(q, mode)}</div></div></div></div>`;
@@ -1821,7 +1822,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '12.12 kl. 13.00';
+const APP_VER = '12.12 kl. 14.30';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
