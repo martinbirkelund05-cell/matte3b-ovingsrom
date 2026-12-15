@@ -1822,7 +1822,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '12.12 kl. 14.30';
+const APP_VER = '15.12 kl. 12.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -1958,7 +1958,7 @@ function schedule(items, ps, today, doneToday){
   const edf = (x,y)=> (x.a.due<y.a.due?-1:x.a.due>y.a.due?1:0) || (x.a.pri-y.a.pri) || (FAG_ORDER.indexOf(x.a.fag)-FAG_ORDER.indexOf(y.a.fag)) || (x.a.order-y.a.order);
   const hel = p => p.a.type==='px' || p.a.type==='examscore' || p.a.fast;   // hele eksamenssett deles ikke
   const eksRest = () => items.some(x=>x.a.eks && !placed.has(x.a.id));   // pensumøktene legges ikke inn før eksamensoppgavene har fått plass
-  const eligible = (p,d) => !placed.has(p.a.id) && (!p.a.earliest || p.a.earliest<=d) && d<=lastStudy(p.a.fag) && !(p.a.fast && !p.a.eks && eksRest());
+  const eligible = (p,d) => !placed.has(p.a.id) && (!p.a.earliest || p.a.earliest<=d) && d<=lastStudy(p.a.fag) && !(p.a.fast && !p.a.eks && !p.a.forst && eksRest());
   for(const d of days){
     const cap = capOf(d, ps); let left = cap - (d===today ? doneToday : 0);
     if(left<10) continue;
@@ -2610,12 +2610,26 @@ function oktFast(){ if(OKT_FAST) return OKT_FAST;
       g.okter = okter.map((c, k)=>({id:`okt-matte-${eks?'eks-':''}${t.id}-${k}`, qs:c, eks, min:c.reduce((a,q)=>a+qEst0(q),0), felt:c.reduce((a,q)=>a+q.fields.length,0), tittel:oktTittel(c).replace(/^Selv: (.)/,(m,a)=>a.toUpperCase()), farge:g.farge}));
       return g; };
     // Eksamensoppgavene først (oppgavetypene fra eksamenssettene), pensumøktene fra øvingene etterpå
-    return rekke.map(t=>bygg(t, true)).concat(rekke.map(t=>bygg(t, false))).filter(g=>g.okter.length); }); }
+    // Aller først: øvingsoppgavene de store eksamensoppgavene er bygd på (pensum er arbeidskravene). Fast liste, lik for alle.
+    const forst = OKT_FORST.map(([tittel, ids], k)=>{ const c = ids.map(id=>QBY[id]).filter(Boolean); if(!c.length) return null;
+      const ov = [...new Set(c.map(q=>q.oving))].map(o=>`Øving ${o} oppg. ${c.filter(q=>q.oving===o).map(q=>q.nr).join(', ')}`).join(' · ');
+      return {id:'forst-'+k, tema:oktTypeOf(c[0]), fast:true, forst:true, farge:'#b71c1c', tittel:ov, under:'øvingsoppgavene eksamen er bygd på',
+        okter:[{id:'okt-matte-forst-'+k, qs:c, forst:true, min:c.reduce((a,q)=>a+qEst0(q),0), felt:c.reduce((a,q)=>a+q.fields.length,0), tittel, farge:'#b71c1c'}]}; }).filter(Boolean);
+    return forst.concat(rekke.map(t=>bygg(t, true)), rekke.map(t=>bygg(t, false))).filter(g=>g.okter.length); }); }
+const OKT_FORST = [
+  ['Fluks ut av sylinder og parameterflate', ['o5q5','o4q5']],
+  ['Endelig volum-metode i 1D', ['o7q1','o7q2']],
+  ['Utledning med hull og varmelikningskode', ['o6q9','o6q4']],
+  ['Delaunay-koden', ['o2q18','o4q1']],
+  ['Flervalg: integraler og koordinater', ['o2q2','o2q12','o3q6','o3q7','o4q2']],
+  ['Flervalg: vektorfelt og PDE', ['o4q9','o4q10','o4q12','o5q4','o6q1','o6q2']]];
+const OKT_FORST_KEYS = new Set(OKT_FORST.map(x=>x[1].join(',')));
 const oktFastKey = qids => qids.join(',');
 // Gjort = gjennomført som økt, eller alle oppgavene er løst (eller merket «Jeg kan den»)
 const oktMestret = (s, q) => !!q && ((questionScore(q)||0)>=OKT_MAL || oktKan(s, q));
 function oktFastGjort(s, qids){ const eks = qids.every(id=>QBY[id] && QBY[id].variant);   // eksamensøkter er først gjort når oppgavene er mestret
   const ts = !eks && ((s||{}).fastGjort||{})[oktFastKey(qids)]; if(ts) return ts;
+  if(OKT_FORST_KEYS.has(oktFastKey(qids))) return 0;   // «Viktigst før eksamen» er først gjort når økten er gjennomført, selv om oppgavene er løst før
   return qids.every(id=>{ const q = QBY[id]; return q && ((questionScore(q)||0)>=OKT_MAL || oktKan(s, q)); }) ? 1 : 0; }
 function oktNeste(s, st){
   const G = oktLop(s, st), g = G.find(x=>x.okter.length); if(!g) return null;
@@ -4414,7 +4428,7 @@ function engineActs(){
   // Øving i alle fag legges inn som økter, hentet fra øktløpet (samme rekkefølge og samme innhold som på Økt-siden)
   if(t <= lastStudy('matte')){ const alleF = oktFast().flatMap(g=>g.okter.map(o=>({g, o}))), nF = alleF.length;
     alleF.forEach(({g, o}, k)=>out.push({id:o.id, fag:'matte', type:'okt', fast:true, tema:g.tema, farge:g.farge, min:Math.max(10, Math.round(o.min/5)*5), pri: k < Math.ceil(nF*0.7) ? 1 : 2, order:k, due:lastStudy('matte'),
-      qids:o.qs.map(q=>q.id), eks:!!o.eks, t:`${o.eks?'Eksamensoppgaver':'Øvingsoppgaver'}: ${o.tittel}`, g:`${g.tittel}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel.replace(/^Eksamensoppgaver: /,''), link:'#okt-plan-'+o.id})); }
+      qids:o.qs.map(q=>q.id), eks:!!o.eks, forst:!!o.forst, t:`${o.forst?'Viktigst før eksamen':o.eks?'Eksamensoppgaver':'Øvingsoppgaver'}: ${o.tittel}`, g:`${g.tittel}. ${o.qs.length} ${o.qs.length===1?'oppgave':'oppgaver'}, ${o.felt} deloppgaver.`, mal:g.tittel.replace(/^Eksamensoppgaver: /,''), link:'#okt-plan-'+o.id})); }
   FAG_ORDER.forEach(f=>{ if(f==='matte' || t > lastStudy(f)) return; iFag(f, ()=>{
     const s = oktState(), G = oktLop(s, oktStats(s), {plan:true}), alle = G.flatMap(g=>g.okter.map(o=>({g, o}))), n = alle.length, manuelle = ACTS.filter(a=>a.fag===f).length || 1;
     alle.forEach(({g, o}, k)=>out.push({id:`okt-${f}-${g.id}-${k}`, fag:f, type:'okt', min:Math.max(10, Math.round(o.min/5)*5), pri: g.hard || k < Math.ceil(n*0.7) ? 1 : 2,
