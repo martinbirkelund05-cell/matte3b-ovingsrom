@@ -939,7 +939,14 @@ function toast(msg){ const t=document.createElement('div'); t.className='toast';
 // ---------- Sammenligning av svar ----------
 const FUNCS = new Set(['sin','cos','tan','asin','acos','atan','atan2','sinh','cosh','tanh','exp','log','log10','sqrt','abs','ln','cbrt','sign','floor','ceil','round','max','min']);
 const CONSTS = new Set(['pi','e','i','Infinity','NaN','true','false']);
-function normalize(s){ return String(s).trim().replace(/\*\*/g,'^').replace(/\bln\(/g,'log(').replace(/\bepsilon_0\b/g,'eps0').replace(/\\/g,'').replace(/,(?=\d)/g,'.').replace(/\s+/g,''); }
+// Desimalkomma (1,5) gjøres om til punktum, men ikke i en liste [0,0,1] eller mellom argumentene til en funksjon: der skiller kommaet verdiene
+function desimalKomma(s){ const st = []; let ut = '';
+  for(let k=0;k<s.length;k++){ const c = s[k];
+    if(c==='[') st.push('L'); else if(c==='(') st.push(/[A-Za-z_]/.test(s[k-1]||'') ? 'F' : 'P'); else if(c===']' || c===')') st.pop();
+    const topp = st[st.length-1];
+    ut += (c===',' && /\d/.test(s[k+1]||'') && topp!=='L' && topp!=='F') ? '.' : c; }
+  return ut; }
+function normalize(s){ return desimalKomma(String(s).trim().replace(/\*\*/g,'^').replace(/\bln\(/g,'log(').replace(/\bepsilon_0\b/g,'eps0').replace(/\\/g,'').replace(/\s+/g,'')); }
 function freeVars(node){ const vars = new Set(); node.traverse((n, path, parent)=>{ if(n.isSymbolNode){ if(parent && parent.isFunctionNode && parent.fn === n) return; if(!FUNCS.has(n.name) && !CONSTS.has(n.name)) vars.add(n.name); } }); return vars; }
 function toNumArray(v){ if(v && v.isMatrix) v = v.toArray(); if(Array.isArray(v)) return v.flat(Infinity).map(x=>toNum(x)); return [toNum(v)]; }
 function toNum(x){ if(typeof x==='number') return x; if(x && x.isComplex){ return Math.abs(x.im) < 1e-9 ? x.re : NaN; } if(x && typeof x.valueOf==='function'){ const v = x.valueOf(); if(typeof v==='number') return v; } return Number(x); }
@@ -1822,7 +1829,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '15.12 kl. 12.00';
+const APP_VER = '15.12 kl. 13.45';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
