@@ -765,6 +765,8 @@ const oppgNokkel = q => { const m = /^(mH\d+)-(\d+)[a-z]?$/.exec(q.id||''); retu
 window.OPPGFIG = {o4q9:1, o5q5:1, o5q8:1, o5q9:1, r4q9:1, r5q5:1, r5q8:1, r5q9:1};
 </script>
 <script src="bank_var.js?v=0112c"></script>
+<script src="bank_utl.js?v=1512a"></script>
+<script src="bank_o9.js?v=1512a"></script>
 <script src="vendor/math.js"></script>
 <script>
 window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: false }, options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','input'] }, svg: { fontCache: 'global' } };
@@ -1320,7 +1322,7 @@ function fieldHtml(q, i, mode){
   const f = q.fields.find(x=>x.i===i); if(!f) return '';
   const id = `fld_${q.id}_${i}`; const multi = q.fields.length>1; const tag = multi ? `<span class="tag">${i}</span>` : '';
   const chk = mode==='ov' ? `<button class="btn small chk" data-q="${q.id}" data-i="${i}">Sjekk</button>` : '';
-  if(f.kind==='choice') return `<span class="fld" data-q="${q.id}" data-i="${i}">${tag}<select id="${id}"><option value="">– velg –</option>${f.options.map(o=>`<option>${esc(o)}</option>`).join('')}</select>${chk}<span class="st"></span></span>`;
+  if(f.kind==='choice') return `<span class="fld" data-q="${q.id}" data-i="${i}">${tag}<select id="${id}"><option value="">– velg –</option>${(f.bland ? f.options.map(o=>[Math.random(), o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]) : f.options).map(o=>`<option>${esc(o)}</option>`).join('')}</select>${chk}<span class="st"></span></span>`;
   if(f.kind==='code') return `<span class="fld" data-q="${q.id}" data-i="${i}" style="display:block">${tag}<textarea class="code" id="${id}" aria-label="Koden din (rettes ikke automatisk)"></textarea></span>`;
   if(f.kind==='confirm') return `<span class="fld" data-q="${q.id}" data-i="${i}">${tag}<input type="text" id="${id}" autocomplete="off" spellcheck="false" aria-label="Svaret ditt (rettes ikke automatisk)"><span class="st"></span></span>`;
   if(f.kind==='self') return `<span class="fld" data-q="${q.id}" data-i="${i}">${tag}<input type="text" id="${id}"><span class="st muted">vurderes mot fasit under</span></span>`;
@@ -1411,6 +1413,7 @@ const KILDE_VAR = {VF:[['Ord25','11'],['Feb26','13']], VG:[['Mai26','12'],['Ord2
 const KILDE_TEMA = {felt:'Div, curl og identiteter', trippel:'Trippel, sylinder og kule', polar:'Polarkoordinater', arbeid:'Linjeintegral og arbeid', kurve:'Kurve og buelengde', dobbel:'Dobbeltintegral og tyngdepunkt'};
 const erEksQ = q => !!q.variant && fagOf(q)==='matte';
 function qKilde(q){ if(fagOf(q)!=='matte') return null; const o = String(q.oving);
+  if(q.kilde) return {eks:true, t:q.kilde, u:q.nye?'nye tall':''};
   if(!q.variant) return {eks:false, t: q.oving>10 ? `Repetisjonsøving ${q.oving-10}, oppgave ${q.nr}` : `Øving ${q.oving}, oppgave ${q.nr}`};
   if(/^PX/.test(o)) return {eks:true, t:`Prøveeksamen ${o.slice(2)}, oppgave ${q.nr}`, u:'nye tall'};
   let L = KILDE_VAR[o]; const tema = !L;
@@ -1418,7 +1421,7 @@ function qKilde(q){ if(fagOf(q)!=='matte') return null; const o = String(q.oving
   const liste = L.map(x=>`${KILDE_SETT[x[0]]} oppgave ${x[1].replace(/, ([^,]*)$/,' og $1')}`);
   const tekst = liste.length>1 ? liste.slice(0,-1).join(', ')+' og '+liste[liste.length-1] : liste[0];
   return {eks:true, t: !tekst ? 'Eksamenstype' : (tema ? 'Tema fra ' : 'Samme type som ')+tekst, u:'nye tall'}; }
-function qKildeHtml(q){ const k = qKilde(q); if(k && k.eks && (q.maxp===4 || q.maxp===9)) k.u = `${String(Math.round(q.maxp/72*1000)/10).replace('.',',')} % av eksamen (${q.maxp} av 72 poeng) · ${k.u}`;   // del 1: 9 oppgaver à 4 p, del 2: 4 à 9 p
+function qKildeHtml(q){ const k = qKilde(q); if(k && k.eks && (q.maxp===4 || q.maxp===9)) k.u = `${String(Math.round(q.maxp/72*1000)/10).replace('.',',')} % av eksamen (${q.maxp} av 72 poeng) ${k.u?' · '+k.u:''}`;   // del 1: 9 oppgaver à 4 p, del 2: 4 à 9 p
   return k ? `<p class="qkilde"><span class="qk-m ${k.eks?'eks':'ov'}">${k.eks?'Eksamensoppgave':'Øvingsoppgave'}</span><strong>${esc(k.t)}</strong>${k.u?`<span class="small muted">${k.u}</span>`:''}</p>` : ''; }
 function queHtml(q, mode, st, idAttr){
   if(isNew(q)) return `<div class="que" data-q="${q.id}" ${idAttr||''}>${infoHtml(q, st)}<div class="content"><div class="formulation">${qKildeHtml(q)}<p class="qtitle">${mdInline(q.title)}</p><div class="qtext wide" ${mode==='ov'?'id="qtext"':''}>${renderSegs(q, mode)}</div></div></div></div>`;
@@ -1829,7 +1832,7 @@ document.addEventListener('click', e=>{
 // =====================================================================
 // ---------- Studieplattform: fag, aktiviteter, plan og kalender ----------
 // =====================================================================
-const APP_VER = '15.12 kl. 13.45';
+const APP_VER = '15.12 kl. 14.00';
 const FAG = {
   mek:  { key:'mek',  kode:'MEKA1101', navn:'Mekanikk 1',        kort:'Mekanikk',       canvas:'MEKA1101-26H :: Mekanikk 1',      sem:'MEKA1101-26H', exam:'2026-12-04', tid:'kl. 09:00–13:00 (4 t), oppmøte 30 min før', form:'Skriftlig, Inspera + håndberegninger på ark. Hjelpemiddel D: enkel kalkulator og vedlagt formelark.', farge:'#7b3f98' },
   fem:  { key:'fem',  kode:'MEPA2314', navn:'Elementmetoden',    kort:'Elementmetoden', canvas:'MEPA2314-26H :: Elementmetoden',   sem:'MEPA2314-26H', exam:'2026-12-11', tid:'tidspunkt ikke oppgitt i Canvas', form:'Muntlig eksamen (teller 40 %). Prosjektmappen teller 60 %.', farge:'#1f6f78' },
@@ -2604,6 +2607,7 @@ function qGrunn(q){ const siste = q.fields.map(f=>{ const a = STATE.attempts[fie
 // ---------- Fast øktliste i matte: lik for alle som bruker siden ----------
 // Bygges bare fra oppgavebanken og temaenes vekt, aldri fra historikken: samme økter, titler, varighet og
 // rekkefølge for alle. Det personlige er bare om økten er gjort. Hver del av pensum har sin farge.
+const OKT_TERP = ['VU', 'VN', 'VP', 'VK'];   // sett som kan terpes rett fra Økt-siden
 const OKT_FARGER = ['#1565c0','#c62828','#2e7d32','#ef6c00','#6a1b9a','#00838f','#ad1457','#827717','#4527a0','#00695c','#d84315','#283593','#558b2f','#6d4c41','#0277bd','#9e9d24','#546e7a','#8e24aa'];
 let OKT_FAST = null;
 function oktFast(){ if(OKT_FAST) return OKT_FAST;
@@ -2746,6 +2750,7 @@ function renderOkt(main){
   ${nDue && !s.cur && !natt ? `<div class="card okt-feilk"><div><strong>Tren på feilene mine</strong><div class="small muted">${nDue} ${nDue===1?'oppgave':'oppgaver'} du bommet på, så fasit på, eller er i ferd med å glemme · ca. ${fmtT(dueMin)}</div></div><button class="btn sec" id="okt-feil">Start</button></div>` : ''}
   ${OKT_FAG==='fem'?'<div class="card okt-feilk"><div><strong>Prøvemuntlig</strong><div class="small muted">10 spørsmål: forklar høyt i 2 minutter, og sammenlign med vurderingspunktene</div></div><a class="btn sec" href="#muntlig">Start</a></div>':''}
   ${erM?`<details class="fsec" data-fold="okt-prove" ${foldOpen('okt-prove', false)?'open':''}><summary><span class="fs-t">Prøveeksamen</span><span class="fs-s">4 timer i prøvemodus</span></summary><div class="fs-b fs-kort">${oktProveHtml()}</div></details>`:''}
+  ${erM?`<details class="fsec" data-fold="okt-terp" ${foldOpen('okt-terp', false)?'open':''}><summary><span class="fs-t">Terp eksamenstyper</span><span class="fs-s">utledning med nedtrekk · oppgave 9-typene</span></summary><div class="fs-b">${OKT_TERP.filter(k=>SETS[k]).map(k=>{ const qs = Q.filter(q=>q.oving===k), n = qs.filter(q=>(questionScore(q)||0)>=OKT_MAL).length; return `<div class="row between" style="gap:10px;padding:6px 0"><div><a href="#oving-${k}">${esc(SETS[k].navn)}</a><div class="small muted">${n} av ${qs.length} mestret</div></div><button class="btn small sec" data-terp="${k}">Terp</button></div>`; }).join('')}<p class="small muted" style="margin:8px 0 0">Alternativene stokkes hver gang. Oppgavene du ikke har mestret, kommer først.</p></div></details>`:''}
   <details class="fsec" data-fold="okt-det" ${foldOpen('okt-det', false)?'open':''}><summary><span class="fs-t">Detaljer og innstillinger</span><span class="fs-s">øktlengde · estimat · hvordan økter velges</span></summary><div class="fs-b">
     ${iGang?'':`<div class="okt-ctl small" style="margin:0 0 10px"><span>Lengde på øktene:</span> ${[[15,'15 min'],[25,'25 min'],[45,'45 min'],[60,'1 t']].map(([m,l])=>`<button class="chip ${(+s.lengde||45)===m?'on':''}" data-lengde="${m}">${l}</button>`).join('')}</div>`}
     <div class="small" style="margin:0 0 10px">${status}</div>
@@ -2767,6 +2772,7 @@ function renderOkt(main){
   main.querySelectorAll('[data-fokus]').forEach(x=>x.onclick = async ()=>{ const s2 = oktState(); s2.fokus = x.dataset.fokus; if(!iGang){ s2.cur = null; s2.sesjon = null; } await oktSave(s2); PLAN_CACHE = null; route(); window.scrollTo({top:0, behavior:'smooth'}); });
   main.querySelectorAll('[data-levert]').forEach(x=>x.onclick = async ()=>{ if(!confirm('Har du levert øvingen i Capquiz?')) return; await saveDoc('todos', x.dataset.levert, {done:true, ts:Date.now()}); PLAN_CACHE = null; route(); });
   const fk = $('#okt-forklart'); if(fk) fk.onclick = async ()=>{ const s2 = oktState(); s2.forklart = Object.assign({}, s2.forklart, {[fkT]: todayStr()}); await oktSave(s2); route(); };
+  main.querySelectorAll('[data-terp]').forEach(x=>x.onclick = ()=>{ const k = x.dataset.terp, qs = Q.filter(q=>q.oving===k).map((q,i)=>[(questionScore(q)||0)>=OKT_MAL ? 1 : 0, Math.random(), q]).sort((a,b)=>a[0]-b[0] || a[1]-b[1]).map(r=>r[2]); oktStartListe('matte', qs.map(q=>q.id), 'Terping: '+SETS[k].navn, 'Terping'); });
   main.querySelectorAll('[data-lopstart]').forEach(x=>x.onclick = ()=>{ const [gi, oi] = x.dataset.lopstart.split(':').map(Number), g = G[gi], o = g && g.okter[oi]; if(o) oktStartListe(OKT_FAG, o.qs.map(q=>q.id), o.tittel, g.tittel+' · '+g.under); });
   main.querySelectorAll("[data-oktigjen]").forEach(x=>x.onclick = ()=>oktStartListe(OKT_FAG, x.dataset.oktigjen.split(','), x.dataset.tittel, 'Gjort igjen'));
 }
