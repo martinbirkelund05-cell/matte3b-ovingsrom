@@ -316,3 +316,9 @@ Den faste øktlista i matte starter nå med eksamensoppgavene: oppgavetypene fra
 Øverst i hver matteoppgave står det nå om den er en øvingsoppgave eller en eksamensoppgave, og hvor den kommer fra: «Øving 4, oppgave 5», «Repetisjonsøving 2, oppgave 3», «Prøveeksamen 1, oppgave 3» eller hvilke eksamensoppgaver den er samme type som (for eksempel eksamen 2025 oppgave 11). Eksamenstypene har nye tall. I planen heter øktene «Eksamensoppgaver: …» eller «Øvingsoppgaver: …».
 
 Eksamensoppgavene viser også hvor stor del av eksamen oppgaven utgjør: 5,6 % (4 av 72 poeng) for del 1-typene og 12,5 % (9 av 72 poeng) for del 2-typene.
+
+## Terp utledning med nedtrekk og oppgave 9-typene
+
+- `bank_utl.js`: oppgave 10 fra eksamen 2025 (varmelikningen), kont. februar 2026 (konveksjon–diffusjon) og kont. mai 2026 (Maxwell), skrevet av med de samme nedtrekksalternativene som på eksamen. Fasiten for 2025 er den som er markert i løsningsforslaget. Løsningsforslagene for 2026 viser ikke svarene på oppgave 10, så de er satt ut fra øving 6 oppgave 9 og kompendiet.
+- `bank_o9.js` (lages av `python3 verktoy/gen_o9.py`): oppgave 9 fra begge konteksamenene 2026 og fem til seks nye av hver type, alle svar kontrollert med sympy.
+- På Økt-siden ligger nedtrekket «Terp eksamenstyper». «Terp» starter en økt med settet, de umestrede oppgavene først, og alternativene stokkes hver gang.
